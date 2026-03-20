@@ -820,12 +820,17 @@
 
   /* CALENDAR GRID */
   .cal-grid-cell {
-    min-height: 90px;
+    height: 100px;
+    min-height: 100px;
+    max-height: 100px;
+    min-width: 0;
     padding: 6px;
     border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     cursor: pointer;
     transition: background 0.1s;
+    overflow: hidden;
+    box-sizing: border-box;
   }
   .cal-grid-cell:hover { background: var(--bg3); }
   .cal-grid-cell:nth-child(7n) { border-right: none; }
@@ -866,6 +871,8 @@
     color: var(--text3);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    min-width: 0;
+    overflow: hidden;
   }
   /* Week view */
   .week-row {
@@ -1168,8 +1175,8 @@
             <button class="btn" onclick="calNextMonth()" style="padding:8px 12px">→</button>
           </div>
           <div style="display:flex;gap:4px">
-            <button class="btn" id="cal-tab-month" onclick="calSetView('month')" style="opacity:1">Month</button>
-            <button class="btn" id="cal-tab-week" onclick="calSetView('week')" style="opacity:0.5">Week</button>
+            <button class="btn" id="cal-tab-month" onclick="calSetView('month')" style="opacity:0.5">Month</button>
+            <button class="btn" id="cal-tab-week" onclick="calSetView('week')" style="opacity:1">Week</button>
             <button class="btn" onclick="loadCalendar()">↻ Refresh</button>
           </div>
         </div>
@@ -1180,23 +1187,32 @@
         <p id="cal-ai-text"></p>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 260px;gap:16px">
+      <!-- Layout size slider -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2)">
+        <span style="font-size:11px;color:var(--text3);white-space:nowrap">◀ Grid</span>
+        <input type="range" id="cal-size-slider" min="1" max="5" value="3" step="1"
+          style="flex:1;accent-color:var(--accent);cursor:pointer"
+          oninput="calAdjustLayout(this.value)">
+        <span style="font-size:11px;color:var(--text3);white-space:nowrap">Sidebar ▶</span>
+      </div>
+
+      <div style="display:grid;gap:16px;align-items:start" id="cal-layout">
 
         <!-- Month / Week grid -->
-        <div class="card" style="padding:0;overflow:hidden">
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--bg3);border-bottom:1px solid var(--border)" id="cal-dow-row"></div>
-          <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr)"></div>
+        <div class="card" style="padding:0;overflow:hidden;min-width:0" id="cal-grid-card">
+          <div id="cal-dow-row" style="background:var(--bg3);border-bottom:1px solid var(--border)"></div>
+          <div id="cal-grid"></div>
         </div>
 
         <!-- Sidebar -->
-        <div>
+        <div id="cal-sidebar" style="min-width:0">
           <div class="card" style="margin-bottom:12px;overflow:hidden">
             <div class="card-header"><span class="card-title" id="cal-selected-label">Today</span></div>
-            <div id="cal-today-list" style="max-height:280px;overflow-y:auto"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+            <div id="cal-today-list" style="overflow-y:auto"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
           </div>
           <div class="card" style="overflow:hidden">
             <div class="card-header"><span class="card-title">Upcoming (7 days)</span></div>
-            <div id="cal-upcoming-list" style="max-height:340px;overflow-y:auto"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+            <div id="cal-upcoming-list" style="overflow-y:auto"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
           </div>
         </div>
 
@@ -1771,7 +1787,7 @@ function renderEmails(emails, container, limit) {
 // ═══════════════════════════════════════════════════
 let calData = { todayEvents:[], upcomingEvents:[] };
 let calViewDate = new Date();
-let calView = 'month';
+let calView = 'week';
 let calSelectedDate = new Date();
 
 async function loadCalendar() {
@@ -1821,6 +1837,8 @@ function renderMonthGrid() {
   const subtitle = document.getElementById('cal-subtitle');
   if (subtitle) subtitle.textContent = `Google Calendar · ${months[calViewDate.getMonth()]} ${calViewDate.getFullYear()}`;
 
+  dowRow.style.display = 'grid';
+  dowRow.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
   dowRow.innerHTML = dow.map(d => `<div class="cal-dow-cell">${d}</div>`).join('');
 
   const year = calViewDate.getFullYear();
@@ -1874,6 +1892,8 @@ function renderMonthGrid() {
     }
   }
 
+  grid.style.display = 'grid';
+  grid.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
   grid.innerHTML = html;
 }
 
@@ -1902,6 +1922,8 @@ function renderWeekGrid() {
     subtitle.textContent = `Google Calendar · Week of ${startOfWeek.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
   }
 
+  dowRow.style.display = 'grid';
+  dowRow.style.gridTemplateColumns = '52px repeat(7, minmax(0, 1fr))';
   dowRow.innerHTML = `<div class="cal-dow-cell" style="border-right:1px solid var(--border)"></div>` +
     weekDays.map(d => {
       const isToday = d.toDateString() === today.toDateString();
@@ -1939,7 +1961,8 @@ function renderWeekGrid() {
   }
 
   grid.style.display = 'block';
-  grid.style.gridTemplateColumns = '';
+  grid.style.gridTemplateColumns = 'none';
+  grid.style.width = '100%';
   grid.innerHTML = html;
 }
 
@@ -1965,7 +1988,7 @@ function calSetView(v) {
   document.getElementById('cal-tab-week').style.opacity  = v === 'week'  ? '1' : '0.5';
   if (v === 'month') {
     const grid = document.getElementById('cal-grid');
-    if (grid) { grid.style.display = 'grid'; grid.style.gridTemplateColumns = 'repeat(7,1fr)'; }
+    if (grid) { grid.style.display = 'grid'; grid.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))'; }
   }
   renderCalendarGrid();
 }
@@ -1982,6 +2005,21 @@ function calNextMonth() {
   renderCalendarGrid();
 }
 
+function calAdjustLayout(val) {
+  const layout = document.getElementById('cal-layout');
+  const todayList = document.getElementById('cal-today-list');
+  const upcomingList = document.getElementById('cal-upcoming-list');
+  if (!layout) return;
+  // val 1 = biggest grid, val 5 = biggest sidebar
+  const gridFr    = [5, 4, 3, 2, 1][val - 1];
+  const sidebarPx = [180, 240, 300, 380, 480][val - 1];
+  layout.style.gridTemplateColumns = `${gridFr}fr ${sidebarPx}px`;
+  const todayH    = [140, 180, 240, 320, 400][val - 1];
+  const upcomingH = [180, 240, 300, 400, 500][val - 1];
+  if (todayList)    todayList.style.maxHeight    = todayH + 'px';
+  if (upcomingList) upcomingList.style.maxHeight = upcomingH + 'px';
+}
+  
 function calGoToday() {
   calViewDate = new Date();
   calSelectedDate = new Date();
@@ -2568,6 +2606,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   renderTodos();
   initOverviewChart();
   renderLinkedInCalendar();
+  calAdjustLayout(3);
   loadAll();
 
   // Auto-refresh emails + calendar every 1 minute
