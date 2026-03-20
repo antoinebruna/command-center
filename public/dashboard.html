@@ -969,8 +969,14 @@
         </div>
         <div class="page-actions">
           <button class="btn" onclick="loadAll()">↻ Refresh all</button>
-          <button class="btn btn-primary" onclick="showPanel('emails', document.querySelector('[onclick*=\'emails\']'))">Open inbox</button>
+          <button class="btn btn-primary" onclick="showPanel('emails', document.querySelector('.nav-item:nth-child(5)'))">Open inbox</button>
         </div>
+      </div>
+
+      <!-- AI BRIEFING -->
+      <div class="ai-summary" id="ai-briefing">
+        <div class="ai-summary-label">⚡ AI briefing</div>
+        <p id="briefing-text">Loading your daily briefing…</p>
       </div>
 
       <!-- TOP KPIs -->
@@ -1003,7 +1009,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Recent emails</span>
-            <button class="card-action" onclick="showPanel('emails', document.querySelector('[onclick*=\'emails\']'))">View all →</button>
+            <button class="card-action" onclick="showPanel('emails', document.querySelector('.nav-item:nth-child(5)'))">View all →</button>
           </div>
           <div id="overview-emails"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div></div>
         </div>
@@ -1012,7 +1018,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Today's schedule</span>
-            <button class="card-action" onclick="showPanel('calendar', document.querySelector('[onclick*=\'calendar\']'))">Full calendar →</button>
+            <button class="card-action" onclick="showPanel('calendar', document.querySelector('.nav-item:nth-child(6)'))">Full calendar →</button>
           </div>
           <div id="overview-calendar"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div></div>
         </div>
@@ -1024,7 +1030,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Priority actions</span>
-            <button class="card-action" onclick="showPanel('todos', document.querySelector('[onclick*=\'todos\']'))">View all →</button>
+            <button class="card-action" onclick="showPanel('todos', document.querySelector('.nav-item:nth-child(7)'))">View all →</button>
           </div>
           <div id="overview-todos">
             <div class="loading-shimmer"></div><div class="loading-shimmer" style="width:75%"></div>
@@ -1035,7 +1041,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Revenue (6mo)</span>
-            <button class="card-action" onclick="showPanel('sales', document.querySelector('[onclick*=\'sales\']'))">Full view →</button>
+            <button class="card-action" onclick="showPanel('sales', document.querySelector('.nav-item:nth-child(10)'))">Full view →</button>
           </div>
           <div class="chart-wrap" style="height:180px">
             <canvas id="overview-chart"></canvas>
@@ -1062,6 +1068,7 @@
         <div class="ai-summary-label">⚡ Email recap</div>
         <p id="email-ai-text">Summarising your inbox…</p>
       </div>
+      <button class="btn btn-primary" onclick="summariseEmails()" style="margin-bottom:16px">✦ AI recap of inbox</button>
 
       <div class="card">
         <div id="emails-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:85%"></div><div class="loading-shimmer" style="width:70%"></div></div>
@@ -1086,6 +1093,7 @@
         <div class="ai-summary-label">⚡ Day brief</div>
         <p id="cal-ai-text"></p>
       </div>
+      <button class="btn btn-primary" onclick="summariseCal()" style="margin-bottom:16px">✦ AI brief my day</button>
 
       <div class="grid-2">
         <div class="card">
@@ -1514,6 +1522,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ═══════════════════════════════════════════════════
 // NAVIGATION
@@ -1574,9 +1583,10 @@ function signOut() {
 }
 
 // ═══════════════════════════════════════════════════
-// GMAIL — NO AI, raw data display only
+// GMAIL — sectioned inbox matching your custom labels
 // ═══════════════════════════════════════════════════
 let emailData = [];
+let emailSections = [];
 
 async function loadEmails() {
   const emailsList = document.getElementById('emails-list');
@@ -1593,73 +1603,105 @@ async function loadEmails() {
       showConnectPrompt(overviewEmails, 'Gmail', '/api/auth?action=login');
       return;
     }
-    if (data.error) {
-      showError(emailsList, data.error);
-      return;
-    }
+    if (data.error) { showError(emailsList, data.error); return; }
 
     emailData = data.emails || [];
+    emailSections = data.sections || [];
     const unread = data.unreadCount || 0;
+
     document.getElementById('email-badge').textContent = unread;
     document.getElementById('kpi-emails').textContent = unread;
-    document.getElementById('kpi-emails-delta').innerHTML = `<span style="color:var(--text3)">${emailData.length} loaded</span>`;
+    document.getElementById('kpi-emails-delta').innerHTML = `<span style="color:var(--text3)">${unread} unread</span>`;
 
-    // Hide AI recap button — no API
-    const recapBtn = document.getElementById('email-recap-btn');
-    if (recapBtn) recapBtn.style.display = 'none';
-
-    // Show smart summary from raw data — no AI needed
-    showEmailSummary(emailData);
-
-    renderEmails(emailData, emailsList, 20);
+    renderSectionedEmails(emailSections, emailsList);
     renderEmails(emailData, overviewEmails, 4);
+    showEmailSummary(emailSections);
   } catch(e) {
     showError(emailsList, e.message);
   }
 }
 
-function showEmailSummary(emails) {
+function renderSectionedEmails(sections, container) {
+  if (!container) return;
+  if (!sections || !sections.length) {
+    container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:12px 0">No emails found.</div>';
+    return;
+  }
+
+  const sectionColors = {
+    unread:  '#6c63ff',
+    urgent:  '#34d399',
+    reply:   '#fbbf24',
+    invest:  '#fbbf24',
+    clients: '#f87171',
+  };
+
+  container.innerHTML = sections.map(sec => {
+    const dot = sectionColors[sec.key] || '#9896b0';
+    const emailsHtml = sec.emails.length
+      ? sec.emails.map((e, i) => buildEmailRow(e, i)).join('')
+      : `<div style="color:var(--text3);font-size:12px;padding:10px 0 4px">No emails in this section.</div>`;
+
+    return `
+      <div style="margin-bottom:24px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+          <div style="width:8px;height:8px;border-radius:50%;background:${dot};flex-shrink:0"></div>
+          <span style="font-family:var(--font-head);font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px">${sec.label}</span>
+          <span style="font-size:11px;color:var(--text3);margin-left:auto">${sec.emails.length}${sec.count > sec.emails.length ? '+' : ''}</span>
+        </div>
+        ${emailsHtml}
+      </div>`;
+  }).join('');
+}
+
+function buildEmailRow(e, i) {
+  const colors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa'];
+  const initials = (e.from||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  const color = colors[i % colors.length];
+  return `<div class="email-item">
+    <div class="email-avatar" style="background:${color}20;color:${color}">${initials}</div>
+    <div class="email-content">
+      <div class="email-from" style="${e.unread?'font-weight:600':''}">${e.from}</div>
+      <div class="email-subject">${e.subject}</div>
+      <div class="email-preview">${e.preview}</div>
+    </div>
+    <div class="email-meta">
+      <div class="email-time">${e.time}</div>
+      ${e.unread ? '<div class="email-unread" style="margin-top:4px"></div>' : ''}
+    </div>
+  </div>`;
+}
+
+function showEmailSummary(sections) {
   const box = document.getElementById('email-ai-summary');
   const txt = document.getElementById('email-ai-text');
-  if (!box || !txt || !emails.length) return;
+  if (!box || !txt) return;
   box.style.display = 'block';
 
-  const unread = emails.filter(e => e.unread);
-  const urgent = emails.filter(e => e.tag === 'urgent');
-  const investor = emails.filter(e => e.tag === 'investor');
-  const clients = emails.filter(e => e.tag === 'client');
+  const get = key => sections.find(s => s.key === key);
+  const unreadSec  = get('unread');
+  const urgentSec  = get('urgent');
+  const replySec   = get('reply');
+  const clientsSec = get('clients');
+  const investSec  = get('invest');
 
-  let summary = `You have <strong>${unread.length} unread email${unread.length !== 1 ? 's' : ''}</strong> out of ${emails.length} loaded.`;
-  if (urgent.length) summary += ` <strong>${urgent.length} marked urgent</strong>: ${urgent.slice(0,2).map(e=>e.from).join(', ')}.`;
-  if (investor.length) summary += ` <strong>${investor.length} investor thread${investor.length>1?'s':''}</strong>: ${investor.slice(0,2).map(e=>e.from).join(', ')}.`;
-  if (clients.length) summary += ` <strong>${clients.length} client email${clients.length>1?'s':''}</strong> pending.`;
-  if (unread.length > 0) summary += ` Latest unread: <strong>${unread[0].from}</strong> — ${unread[0].subject}.`;
+  let parts = [];
+  if (unreadSec?.emails.length)  parts.push(`<strong>${unreadSec.emails.length} unread</strong>`);
+  if (urgentSec?.emails.length)  parts.push(`<strong>${urgentSec.emails.length} urgent</strong>`);
+  if (replySec?.emails.length)   parts.push(`<strong>${replySec.emails.length} need reply</strong>`);
+  if (clientsSec?.emails.length) parts.push(`<strong>${clientsSec.emails.length} client</strong>`);
+  if (investSec?.emails.length)  parts.push(`<strong>${investSec.emails.length} investment</strong>`);
 
-  txt.innerHTML = summary;
+  let summary = parts.join(' · ') + '.';
+  if (unreadSec?.emails[0]) summary += ` Latest: <strong>${unreadSec.emails[0].from}</strong> — ${unreadSec.emails[0].subject}.`;
+
+  txt.innerHTML = summary || 'All sections loaded.';
 }
 
 function renderEmails(emails, container, limit) {
   if (!container) return;
-  const colors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa'];
   if (!emails.length) { container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:12px 0">No emails found.</div>'; return; }
-  container.innerHTML = emails.slice(0, limit).map((e, i) => {
-    const initials = (e.from||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
-    const color = colors[i % colors.length];
-    const tagHtml = e.tag && e.tag !== 'none' ? `<span class="email-tag tag-${e.tag}">${e.tag}</span>` : '';
-    return `<div class="email-item">
-      <div class="email-avatar" style="background:${color}20;color:${color}">${initials}</div>
-      <div class="email-content">
-        <div class="email-from" style="${e.unread?'font-weight:600':''}">${e.from}</div>
-        <div class="email-subject">${e.subject}</div>
-        <div class="email-preview">${e.preview}</div>
-      </div>
-      <div class="email-meta">
-        <div class="email-time">${e.time}</div>
-        ${tagHtml}
-        ${e.unread ? '<div class="email-unread" style="margin-top:4px"></div>' : ''}
-      </div>
-    </div>`;
-  }).join('');
+  container.innerHTML = emails.slice(0, limit).map((e, i) => buildEmailRow(e, i)).join('');
 }
 
 // ═══════════════════════════════════════════════════
