@@ -2190,23 +2190,32 @@ function getSelectedTimezones() {
 }
 
 function formatHourInTz(h, tz) {
-  // Build a UTC instant for today at hour h in the *target* timezone.
-  // Strategy: find what UTC time corresponds to h:00 in tz by using
-  // Intl to tell us the current UTC offset for tz, then adjust.
+  // Get the UTC offset of the target timezone right now (accounts for DST).
+  // Use a known UTC instant, extract what local time that tz shows, compute
+  // the offset, then build a UTC instant that will display as h:00 in tz.
   const now = new Date();
-  // Candidate: today's date at h:00 UTC
-  const candidate = new Date(Date.UTC(
-    now.getFullYear(), now.getMonth(), now.getDate(), h, 0, 0
-  ));
-  // What hour does that UTC instant look like in the target tz?
-  const tzHour = parseInt(
-    new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: tz })
-      .format(candidate), 10
-  );
-  // Shift the candidate by the difference so it lands on h:00 in tz
-  const offsetMs = (h - tzHour) * 3600000;
-  const adjusted = new Date(candidate.getTime() + offsetMs);
-  return adjusted.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+  const utcMidnight = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+
+  // Ask Intl what hour+minute UTC midnight appears as in the target tz
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz
+  }).formatToParts(new Date(utcMidnight));
+
+  const tzH = parseInt(parts.find(p => p.type === 'hour').value, 10);
+  const tzM = parseInt(parts.find(p => p.type === 'minute').value, 10);
+
+  // UTC offset in minutes: how far ahead/behind UTC this tz is at midnight today
+  // If tzH=1, tzM=0 → tz is UTC+1 → utcMidnight + 1h = 01:00 in tz
+  // offsetFromUTC = -(tzH * 60 + tzM) to go from tz-local back to UTC
+  const tzOffsetMins = tzH * 60 + tzM;
+  // To display h:00 in tz, we need a UTC instant = (h:00 tz) - offset
+  // i.e. UTC = h*60 - tzOffsetMins (in minutes from midnight UTC)
+  const utcMins = h * 60 - tzOffsetMins;
+  const targetUtc = new Date(utcMidnight + utcMins * 60000);
+
+  return targetUtc.toLocaleTimeString('en-GB', {
+    hour: '2-digit', minute: '2-digit', timeZone: tz
+  });
 }
   
 function calRenderWithTz() {
