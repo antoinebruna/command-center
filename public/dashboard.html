@@ -2108,9 +2108,7 @@
       <!-- Active users tab -->
       <div class="tab-panel active" id="admin-tab-active">
         <div id="admin-users-list">
-          <div class="loading-shimmer" style="height:60px;margin-bottom:10px"></div>
-          <div class="loading-shimmer" style="height:60px;margin-bottom:10px"></div>
-          <div class="loading-shimmer" style="height:60px"></div>
+          <div style="color:var(--text3);font-size:13px;padding:20px 0">No active users yet.</div>
         </div>
       </div>
 
@@ -2286,7 +2284,11 @@ async function loadAdminUsers() {
   if (currentUser?.role !== 'admin') return;
   try {
     const res = await fetch('/api/users');
-    if (!res.ok) return;
+    if (!res.ok) {
+      document.getElementById('admin-users-list').innerHTML =
+        '<div style="color:var(--text3);font-size:13px;padding:20px 0">No active users yet.</div>';
+      return;
+    }
     const data = await res.json();
     adminUsersCache = data.users || [];
     renderAdminUsers();
@@ -2294,9 +2296,11 @@ async function loadAdminUsers() {
     renderPerUserLinks();
   } catch(e) {
     console.error('Admin load error:', e);
+    document.getElementById('admin-users-list').innerHTML =
+      '<div style="color:var(--text3);font-size:13px;padding:20px 0">No active users yet.</div>';
   }
 }
-
+  
 function renderAdminStats() {
   const users = adminUsersCache;
   document.getElementById('stat-total').textContent = users.length;
