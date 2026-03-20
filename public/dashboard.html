@@ -143,6 +143,8 @@
     border-right: 1px solid var(--border);
     padding: 24px 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    width: 100%;
   }
 
   .sidebar-section-label {
@@ -215,26 +217,44 @@
   .sidebar {
     display: flex;
     flex-direction: column;
-    transition: all 0.25s ease;
+    transition: width 0.25s ease;
   }
 
-  .shell.sidebar-collapsed .sidebar-section-label { display: none; }
-  .shell.sidebar-collapsed .nav-label { display: none; }
-  .shell.sidebar-collapsed .nav-badge { display: none; }
+  /* Hide text and badges — use visibility+width 0 so layout doesn't squish */
+  .nav-label {
+    transition: opacity 0.2s ease, width 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .shell.sidebar-collapsed .nav-label {
+    opacity: 0;
+    width: 0;
+    display: none;
+  }
+  .shell.sidebar-collapsed .sidebar-section-label {
+    display: none;
+  }
+  .shell.sidebar-collapsed .nav-badge {
+    display: none;
+  }
 
+  /* Center icons and remove padding that causes squishing */
   .shell.sidebar-collapsed .nav-item {
     padding: 10px 0;
     justify-content: center;
     gap: 0;
+    border-left-width: 2px;
   }
   .shell.sidebar-collapsed .nav-item .nav-icon {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     font-size: 16px;
     opacity: 0.8;
     margin: 0;
+    flex-shrink: 0;
   }
 
+  /* Collapse toggle button */
   #sidebar-toggle {
     transition: color 0.15s, background 0.15s;
     border-radius: var(--r2);
