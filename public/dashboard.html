@@ -127,6 +127,11 @@
     cursor: pointer;
   }
 
+  .topbar-user-info { display: flex; align-items: center; gap: 8px; }
+  .topbar-user-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .topbar-user-role { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; background: rgba(108,99,255,0.12); color: var(--accent2); border: 1px solid rgba(108,99,255,0.2); }
+  .topbar-user-role.admin { background: rgba(251,191,36,0.12); color: var(--accent4); border-color: rgba(251,191,36,0.2); }
+
   @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.4; }
@@ -197,6 +202,7 @@
   }
 
   .nav-badge.orange { background: var(--accent4); color: #000; }
+  .nav-badge.gold { background: rgba(251,191,36,0.15); color: var(--accent4); border: 1px solid rgba(251,191,36,0.3); }
 
   /* MAIN CONTENT */
   .main {
@@ -260,6 +266,11 @@
   }
 
   .btn-primary:hover { background: #7c73ff; border-color: #7c73ff; color: white; }
+
+  .btn-danger { background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.3); color: var(--red); }
+  .btn-danger:hover { background: rgba(248,113,113,0.2); border-color: var(--red); color: var(--red); }
+  .btn-success { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); color: var(--green); }
+  .btn-success:hover { background: rgba(52,211,153,0.2); border-color: var(--green); color: var(--green); }
 
   /* GRID LAYOUTS */
   .grid-4 {
@@ -2189,6 +2200,7 @@ function showPanel(id, navEl) {
   if (id === 'lincal') renderLinkedInCalendar();
   if (id === 'todos') renderTodos();
   if (id === 'integrations') renderIntegrations();
+  if (id === 'admin') loadAdminUsers();
 }
 
 // ═══════════════════════════════════════════════════
@@ -3017,7 +3029,6 @@ function updateNowLine() {
   // Determine which day column index is today (0=Sun..6=Sat)
   // Day cells start after 1 (or 2 if secondary TZ) time cells
   const { secondary } = getSelectedTimezones();
-  const timeCols = secondary ? 2 : 1;
 
   // Find the matching week-day-cell by checking which weekDays slot is today
   const dayCells = row.querySelectorAll('.week-day-cell');
@@ -3417,7 +3428,7 @@ async function renderIntegrations() {
       <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Live CRM pipeline, deal tracking, revenue metrics.</p>
       ${hubspotConnected
         ? `<button class="btn" style="width:100%" onclick="loadHubspot().then(()=>showToast('HubSpot refreshed'))">↻ Refresh</button>`
-        : `<input id="hs-key-input" type="password" placeholder="HubSpot Private App token…" style="width:100%;margin-bottom:8px;font-size:13px">
+        : `<input id="hs-key-input" type="password" placeholder="HubSpot Private App token…" class="form-input" style="width:100%;margin-bottom:8px">
            <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="showHubspotInstructions()">How to get your token →</button>
            <p style="font-size:11px;color:var(--text3)">Add <strong>HUBSPOT_API_KEY</strong> to Vercel environment variables then redeploy.</p>`
       }
@@ -3642,8 +3653,6 @@ function renderTodos() {
 
 function renderTodoTableHTML(byCategory, noCat) {
   let html = '';
-
-  const colWidths = ['28px','auto','120px','80px','100px','90px','100px'];
 
   const renderTable = (tasks, catLabel, catColor) => {
     if (!tasks.length) return '';
@@ -4256,8 +4265,9 @@ window.addEventListener("DOMContentLoaded", async () => {
   initTimezoneSelects();
   loadAll();
 
-  // Set main login URL in admin panel
-  document.getElementById('main-login-url').textContent = window.location.origin + '/api/auth?action=login';
+  // Set main login URL in admin panel (only if element exists)
+  const loginUrlEl = document.getElementById('main-login-url');
+  if (loginUrlEl) loginUrlEl.textContent = window.location.origin + '/api/auth?action=login';
   
   // Auto-refresh emails + calendar every 1 minute
   setInterval(() => {
