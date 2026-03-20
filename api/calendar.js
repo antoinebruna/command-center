@@ -1,0 +1,91 @@
+// api/calendar.js — fetches real Google Calendar events
+import { verifySession } from './auth.js';
+
+export default async function handler(req, res) {
+  const session = await verifySession(req);
+  if (!session) return res.status(401).json({ error: 'not authenticated' });
+  if (!session.access_token) return res.status(400).json({ error: 'no_google_token', message: 'Please sign out and sign in again to grant Calendar access.' });
+
+  try {
+    const now = new Date();
+    const startOfDay = new Date(now);
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const endDate = new Date(now);
+    endDate.setDate(endDate.getDate() + 8); // today + 7 days
+
+    const params = new URLSearchParams({
+      timeMin: startOfDay.toISOString(),
+      timeMax: endDate.toISOString(),
+      singleEvents: 'true',
+      orderBy: 'startTime',
+      maxResults: '30',
+    });
+
+    const calRes = await fetch(
+      `https://www.googleapis.com/calendar/v3/calendars/primary/events?${params}`,
+      { headers: { Authorization: `Bearer ${session.access_token}` } }
+    );
+
+    if (!calRes.ok) {
+      const err = await calRes.json();
+      return res.status(calRes.status).json({ error: err.error?.message || 'Calendar API error' });
+    }
+
+    const data = await calRes.json();
+    const todayStr = now.toDateString();
+
+    const events = (data.items || []).map(event => {
+      const start = event.start?.dateTime || event.start?.date;
+      const end = event.end?.dateTime || event.end?.date;
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+      const isToday = startDate.toDateString() === todayStr;
+      const isAllDay = !event.start?.dateTime;
+
+      const durationMs = endDate - startDate;
+      const durationMins = Math.round(durationMs / 60000);
+      const durationStr = durationMins >= 60
+        ? `${Math.floor(durationMins / 60)}h${durationMins % 60 ? ' ' + (durationMins % 60) + 'm' : ''}`
+        : `${durationMins} min`;
+
+      const timeStr = isAllDay ? 'All day'
+        : startDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+      const attendees = (event.attendees || []).filter(a => !a.self);
+      const attendeeStr = attendees.length === 0 ? 'Just you'
+        : attendees.length === 1 ? attendees[0].displayName || attendees[0].email
+        : `${attendees.length + 1} people`;
+
+      const location = event.location || (event.conferenceData ? 'Video call' : '');
+
+      // Tag detection
+      const titleLower = (event.summary || '').toLowerCase();
+      let tag = 'meeting';
+      if (titleLower.includes('call') || titleLower.includes('phone')) tag = 'call';
+      else if (titleLower.includes('lunch') || titleLower.includes('dinner') || titleLower.includes('coffee')) tag = 'personal';
+      else if (titleLower.includes('deadline') || titleLower.includes('due') || titleLower.includes('submit')) tag = 'deadline';
+
+      return {
+        id: event.id,
+        title: event.summary || '(no title)',
+        time: timeStr,
+        duration: durationStr,
+        attendees: attendeeStr,
+        location,
+        isToday,
+        isAllDay,
+        tag,
+        meetLink: event.conferenceData?.entryPoints?.[0]?.uri || null,
+      };
+    });
+
+    const todayEvents = events.filter(e => e.isToday);
+    const upcomingEvents = events.filter(e => !e.isToday);
+
+    return res.status(200).json({ todayEvents, upcomingEvents, total: events.length });
+  } catch (err) {
+    console.error('Calendar fetch error:', err);
+    return res.status(500).json({ error: err.message });
+  }
+}
