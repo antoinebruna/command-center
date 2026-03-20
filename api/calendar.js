@@ -37,21 +37,21 @@ export default async function handler(req, res) {
     const events = (data.items || []).map(event => {
       const start = event.start?.dateTime || event.start?.date;
       const end = event.end?.dateTime || event.end?.date;
-      const startDate = new Date(start);
-      const endDate = new Date(end);
-      const isToday = startDate.toDateString() === todayStr;
+      const startDt = new Date(start);
+      const endDt = new Date(end);
+      const isToday = startDt.toDateString() === todayStr;
       const isAllDay = !event.start?.dateTime;
 
-      const durationMs = endDate - startDate;
+      const durationMs = endDt - startDt;
       const durationMins = Math.round(durationMs / 60000);
       const durationStr = durationMins >= 60
         ? `${Math.floor(durationMins / 60)}h${durationMins % 60 ? ' ' + (durationMins % 60) + 'm' : ''}`
         : `${durationMins} min`;
 
       const timeStr = isAllDay ? 'All day'
-        : startDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      const dateKey = `${startDate.getFullYear()}-${String(startDate.getMonth()+1).padStart(2,'0')}-${String(startDate.getDate()).padStart(2,'0')}`;
-      const dayLabel = startDate.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
+        : startDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const dateKey = `${startDt.getFullYear()}-${String(startDt.getMonth()+1).padStart(2,'0')}-${String(startDt.getDate()).padStart(2,'0')}`;
+      const dayLabel = startDt.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
 
       const attendees = (event.attendees || []).filter(a => !a.self);
       const attendeeStr = attendees.length === 0 ? 'Just you'
@@ -68,7 +68,7 @@ export default async function handler(req, res) {
       else if (titleLower.includes('deadline') || titleLower.includes('due') || titleLower.includes('submit')) tag = 'deadline';
 
       const endTimeStr = isAllDay ? 'All day'
-        : endDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        : endDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
       return {
         id: event.id,
