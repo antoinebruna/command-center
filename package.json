@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Private CEO dashboard with Google OAuth",
   "type": "module",
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=18" },
   "dependencies": {
     "cookie": "^0.6.0",
     "jose": "^5.2.0"
