@@ -1,16 +1,18 @@
-// api/auth.js — Google OAuth handler
-// Now requests Gmail + Calendar scopes and stores tokens in session
+// api/auth.js — Google OAuth handler (multi-user edition)
+// Supports per-user Google tokens, admin-controlled access list
 import * as cookie from 'cookie';
 import { SignJWT, jwtVerify } from 'jose';
+import { isAllowed, getUser, updateLastSeen, grantAccess } from './users.js';
 
 const {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   JWT_SECRET,
-  ALLOWED_EMAIL,
+  ALLOWED_EMAIL,   // legacy single-user override — if set, still respected
 } = process.env;
 
-const BASE_URL = 'https://command-center-topaz-xi.vercel.app';
+const ADMIN_EMAIL = 'antoine@capquest.io';
+const BASE_URL = process.env.BASE_URL || 'https://command-center-topaz-xi.vercel.app';
 const REDIRECT_URI = `${BASE_URL}/api/auth?action=callback`;
 const JWT_SECRET_KEY = new TextEncoder().encode(JWT_SECRET || 'change-me');
 const COOKIE_NAME = 'dashboard_session';
@@ -22,7 +24,7 @@ const SCOPES = [
   'https://www.googleapis.com/auth/calendar.readonly',
 ].join(' ');
 
-async function makeJWT(payload) {
+export async function makeJWT(payload) {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -67,6 +69,7 @@ export default async function handler(req, res) {
   const url = new URL(req.url, `https://${req.headers.host}`);
   const action = url.searchParams.get('action');
 
+  // ── Login: kick off Google OAuth ──────────────────────────────────────────
   if (action === 'login') {
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
@@ -79,6 +82,7 @@ export default async function handler(req, res) {
     return res.redirect(302, `https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   }
 
+  // ── OAuth callback ────────────────────────────────────────────────────────
   if (action === 'callback') {
     const code = url.searchParams.get('code');
     if (!code) return res.redirect(302, '/?error=no_code');
@@ -101,18 +105,39 @@ export default async function handler(req, res) {
         headers: { Authorization: `Bearer ${tokens.access_token}` },
       });
       const user = await userRes.json();
+      const email = user.email.toLowerCase();
 
-      if (ALLOWED_EMAIL && user.email.toLowerCase() !== ALLOWED_EMAIL.toLowerCase()) {
-        return res.redirect(302, '/?error=unauthorized');
+      // ── Access control ──
+      // Legacy single-user mode (ALLOWED_EMAIL env var)
+      if (ALLOWED_EMAIL && email !== ALLOWED_EMAIL.toLowerCase()) {
+        // Auto-allow admin
+        if (email !== ADMIN_EMAIL.toLowerCase()) {
+          return res.redirect(302, '/?error=unauthorized');
+        }
       }
 
+      // Multi-user mode: check the access list
+      // Admin is always allowed; others must be on the list
+      const adminEmail = ADMIN_EMAIL.toLowerCase();
+      if (email !== adminEmail && !isAllowed(email)) {
+        return res.redirect(302, '/?error=unauthorized&email=' + encodeURIComponent(email));
+      }
+
+      // Auto-register admin on first login
+      if (email === adminEmail) {
+        grantAccess({ email, name: user.name, role: 'admin', grantedBy: 'system' });
+      }
+
+      updateLastSeen(email);
+
       const sessionToken = await makeJWT({
-        email: user.email,
+        email,
         name: user.name,
         picture: user.picture,
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,
         token_expiry: Date.now() + (tokens.expires_in * 1000),
+        role: email === adminEmail ? 'admin' : (getUser(email)?.role || 'member'),
       });
 
       res.setHeader('Set-Cookie', setCookieHeader(sessionToken));
@@ -123,6 +148,7 @@ export default async function handler(req, res) {
     }
   }
 
+  // ── Logout ────────────────────────────────────────────────────────────────
   if (action === 'logout') {
     res.setHeader('Set-Cookie', cookie.serialize(COOKIE_NAME, '', {
       httpOnly: true, secure: true, sameSite: 'lax', maxAge: 0, path: '/',
@@ -130,17 +156,27 @@ export default async function handler(req, res) {
     return res.redirect(302, '/');
   }
 
+  // ── /api/auth?action=me ───────────────────────────────────────────────────
   if (action === 'me') {
     const session = await verifySession(req);
     if (!session) return res.status(401).json({ error: 'not authenticated' });
+
+    // Check if access was revoked after login
+    if (session.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() && !isAllowed(session.email)) {
+      return res.status(403).json({ error: 'access_revoked' });
+    }
+
+    updateLastSeen(session.email);
     return res.status(200).json({
       email: session.email,
       name: session.name,
       picture: session.picture,
+      role: session.role || 'member',
       hasGoogleTokens: !!session.access_token,
     });
   }
 
+  // ── /api/auth?action=token — refresh & return Google access token ─────────
   if (action === 'token') {
     const session = await verifySession(req);
     if (!session) return res.status(401).json({ error: 'not authenticated' });
