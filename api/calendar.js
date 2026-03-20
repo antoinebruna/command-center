@@ -67,10 +67,14 @@ export default async function handler(req, res) {
       else if (titleLower.includes('lunch') || titleLower.includes('dinner') || titleLower.includes('coffee')) tag = 'personal';
       else if (titleLower.includes('deadline') || titleLower.includes('due') || titleLower.includes('submit')) tag = 'deadline';
 
+      const endTimeStr = isAllDay ? 'All day'
+        : endDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
       return {
         id: event.id,
         title: event.summary || '(no title)',
         time: timeStr,
+        endTime: endTimeStr,
         dateKey:  dateKey,
         dayLabel: dayLabel,
         duration: durationStr,
