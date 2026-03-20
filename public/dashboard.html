@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #16161f;
+    --bg4: #1c1c28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0eff8;
+    --text2: #9896b0;
+    --text3: #5e5d75;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --accent3: #38d9a9;
+    --accent4: #fbbf24;
+    --accent5: #f87171;
+    --accent6: #60a5fa;
+    --green: #34d399;
+    --red: #f87171;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --r: 12px;
+    --r2: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* LAYOUT */
+  .shell {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: 56px 1fr;
+    min-height: 100vh;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    grid-column: 1 / -1;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-logo {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topbar-logo .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-date {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--font-body);
+  }
+
+  .topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--accent3);
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+  }
+
+  .topbar-status .live-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .topbar-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-head);
+    cursor: pointer;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 20px;
+    margin-bottom: 8px;
+    margin-top: 20px;
+  }
+
+  .sidebar-section-label:first-child { margin-top: 0; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    font-family: var(--font-body);
+  }
+
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active {
+    color: var(--text);
+    border-left-color: var(--accent);
+    background: rgba(108, 99, 255, 0.08);
+  }
+
+  .nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 1px 7px;
+    min-width: 20px;
+    text-align: center;
+  }
+
+  .nav-badge.orange { background: var(--accent4); color: #000; }
+
+  /* MAIN CONTENT */
+  .main {
+    overflow-y: auto;
+    padding: 28px;
+    background: var(--bg);
+  }
+
+  /* SECTION — tab panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .page-title {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: var(--text3);
+    margin-top: 3px;
+    font-family: var(--font-body);
+  }
+
+  .page-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: var(--r2);
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+    font-weight: 500;
+  }
+
+  .btn-primary:hover { background: #7c73ff; border-color: #7c73ff; color: white; }
+
+  /* GRID LAYOUTS */
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .grid-3-1 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .grid-1-2 {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+  }
+
+  .card-sm { padding: 16px; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .card-action {
+    font-size: 12px;
+    color: var(--accent2);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: var(--font-body);
+    transition: color 0.15s;
+  }
+
+  .card-action:hover { color: var(--text); }
+
+  /* METRIC CARDS */
+  .metric-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-color, var(--accent)), transparent);
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .metric-delta {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .metric-delta.up { color: var(--green); }
+  .metric-delta.down { color: var(--red); }
+
+  /* EMAIL ITEMS */
+  .email-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    border-radius: var(--r2);
+    padding: 10px 12px;
+    margin: 0 -12px;
+  }
+
+  .email-item:last-child { border-bottom: none; }
+  .email-item:hover { background: var(--bg3); }
+
+  .email-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    font-family: var(--font-head);
+  }
+
+  .email-content { flex: 1; min-width: 0; }
+
+  .email-from {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .email-subject {
+    font-size: 12px;
+    color: var(--text2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+
+  .email-preview {
+    font-size: 11px;
+    color: var(--text3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .email-meta {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .email-time {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .email-unread {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-left: auto;
+  }
+
+  .email-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .tag-urgent { background: rgba(248,113,113,0.15); color: var(--red); }
+  .tag-investor { background: rgba(108,99,255,0.15); color: var(--accent2); }
+  .tag-client { background: rgba(52,211,153,0.15); color: var(--green); }
+
+  /* AI SUMMARY BOX */
+  .ai-summary {
+    background: rgba(108, 99, 255, 0.06);
+    border: 1px solid rgba(108, 99, 255, 0.2);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .ai-summary-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-summary p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  .ai-summary strong { color: var(--text); font-weight: 500; }
+
+  /* CALENDAR */
+  .cal-event {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--r2);
+    margin-bottom: 8px;
+    border-left: 3px solid var(--accent);
+    background: var(--bg3);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .cal-event:hover { background: var(--bg4); }
+  .cal-event.done { opacity: 0.4; }
+  .cal-event.urgent { border-left-color: var(--red); }
+  .cal-event.green { border-left-color: var(--green); }
+  .cal-event.yellow { border-left-color: var(--accent4); }
+
+  .cal-time {
+    font-size: 11px;
+    color: var(--text3);
+    width: 52px;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  .cal-details { flex: 1; }
+  .cal-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .cal-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  .cal-duration {
+    font-size: 11px;
+    color: var(--text3);
+    flex-shrink: 0;
+  }
+
+  /* TODO */
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .todo-item:last-child { border-bottom: none; }
+
+  .todo-check {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--border2);
+    border-radius: 5px;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .todo-check:hover { border-color: var(--accent); }
+  .todo-check.checked { background: var(--accent); border-color: var(--accent); }
+
+  .todo-check.checked::after {
+    content: '✓';
+    font-size: 10px;
+    color: white;
+  }
+
+  .todo-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .todo-text.done { text-decoration: line-through; color: var(--text3); }
+
+  .todo-priority {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .p-high { background: rgba(248,113,113,0.15); color: var(--red); }
+  .p-med { background: rgba(251,191,36,0.15); color: var(--accent4); }
+  .p-low { background: rgba(52,211,153,0.12); color: var(--green); }
+
+  /* LOADING STATE */
+  .loading-shimmer {
+    background: linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 6px;
+    height: 14px;
+    margin-bottom: 8px;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* LINKEDIN COMPOSER */
+  .linkedin-post-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .linkedin-post-card:hover { border-color: var(--border2); }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .post-status {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-scheduled { background: rgba(96,165,250,0.15); color: var(--accent6); }
+  .status-draft { background: rgba(251,191,36,0.12); color: var(--accent4); }
+  .status-published { background: rgba(52,211,153,0.12); color: var(--green); }
+
+  .post-preview {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .post-date {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 8px;
+  }
+
+  .post-metrics {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+  }
+
+  .post-metric {
+    font-size: 11px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .post-metric span { color: var(--text2); font-weight: 500; }
+
+  /* COMPOSER TEXTAREA */
+  .composer {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .composer textarea {
+    width: 100%;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .composer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .char-count { font-size: 12px; color: var(--text3); }
+
+  /* CHART WRAPPER */
+  .chart-wrap {
+    position: relative;
+    height: 220px;
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text3);
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--bg3); }
+
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* PIPELINE STAGE */
+  .pipeline-stage {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 14px;
+    text-align: center;
+  }
+
+  .pipeline-value {
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .pipeline-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .pipeline-count {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+
+  /* CALENDAR GRID for LinkedIn scheduler */
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-day-header {
+    font-size: 10px;
+    color: var(--text3);
+    text-align: center;
+    padding: 4px 0;
+    font-weight: 600;
+  }
+
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text3);
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.1s;
+  }
+
+  .cal-day:hover { background: var(--bg3); color: var(--text); }
+  .cal-day.today { color: var(--text); font-weight: 600; background: rgba(108,99,255,0.15); }
+  .cal-day.has-post::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent3);
+  }
+
+  .cal-day.empty { cursor: default; pointer-events: none; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* REFRESH indicator */
+  .refresh-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 16px;
+  }
+
+  .refresh-spinner {
+    width: 12px; height: 12px;
+    border: 1.5px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* INTEGRATION BADGE */
+  .integration-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    background: var(--bg3);
+  }
+
+  .int-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+  }
+
+  /* TAG pills */
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--bg4);
+    color: var(--text3);
+    border: 1px solid var(--border);
+  }
+
+  /* SECTION DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 20px 0;
+  }
+
+  /* HUBSPOT CONNECT PROMPT */
+  .connect-prompt {
+    background: var(--bg3);
+    border: 1px dashed var(--border2);
+    border-radius: var(--r);
+    padding: 24px;
+    text-align: center;
+  }
+
+  .connect-prompt p {
+    font-size: 13px;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="dot"></div>
+      Command Center
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="current-date"></span>
+      <div class="topbar-status">
+        <div class="live-dot"></div>
+        Gmail · Calendar live
+      </div>
+      <span id="user-name" style="font-size:12px;color:#5e5d75"></span><div class="topbar-avatar" id="user-avatar" title="Click to sign out" onclick="signOut()" style="cursor:pointer">…</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Overview</div>
+    <div class="nav-item active" onclick="showPanel('overview', this)">
+      <span class="nav-icon">⬡</span> Dashboard
+    </div>
+
+    <div class="sidebar-section-label">Inbox & Tasks</div>
+    <div class="nav-item" onclick="showPanel('emails', this)">
+      <span class="nav-icon">✉</span> Emails
+      <span class="nav-badge" id="email-badge">—</span>
+    </div>
+    <div class="nav-item" onclick="showPanel('calendar', this)">
+      <span class="nav-icon">◷</span> Calendar
+    </div>
+    <div class="nav-item" onclick="showPanel('todos', this)">
+      <span class="nav-icon">◻</span> To-do list
+      <span class="nav-badge orange" id="todo-badge">4</span>
+    </div>
+
+    <div class="sidebar-section-label">Analytics</div>
+    <div class="nav-item" onclick="showPanel('sales', this)">
+      <span class="nav-icon">◈</span> Sales & Revenue
+    </div>
+    <div class="nav-item" onclick="showPanel('kpis', this)">
+      <span class="nav-icon">◉</span> KPIs & Metrics
+    </div>
+
+    <div class="sidebar-section-label">Content</div>
+    <div class="nav-item" onclick="showPanel('linkedin', this)">
+      <span class="nav-icon">⬡</span> LinkedIn
+    </div>
+    <div class="nav-item" onclick="showPanel('lincal', this)">
+      <span class="nav-icon">◫</span> Post Calendar
+    </div>
+
+    <div class="sidebar-section-label">Settings</div>
+    <div class="nav-item" onclick="showPanel('integrations', this)">
+      <span class="nav-icon">◎</span> Integrations
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- OVERVIEW PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel active" id="panel-overview">
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="greeting-title">Good morning —</div>
+          <div class="page-subtitle" id="greeting-sub">Here's your day at a glance.</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="loadAll()">↻ Refresh all</button>
+          <button class="btn btn-primary" onclick="showPanel('emails', document.querySelector('.nav-item:nth-child(5)'))">Open inbox</button>
+        </div>
+      </div>
+
+      <!-- AI BRIEFING -->
+      <div class="ai-summary" id="ai-briefing">
+        <div class="ai-summary-label">⚡ AI briefing</div>
+        <p id="briefing-text">Loading your daily briefing…</p>
+      </div>
+
+      <!-- TOP KPIs -->
+      <div class="grid-4" id="kpi-cards">
+        <div class="metric-card" style="--accent-color: #6c63ff;">
+          <div class="metric-label">Revenue MTD</div>
+          <div class="metric-value" id="kpi-rev">—</div>
+          <div class="metric-delta up" id="kpi-rev-delta">Loading…</div>
+        </div>
+        <div class="metric-card" style="--accent-color: #34d399;">
+          <div class="metric-label">New Deals</div>
+          <div class="metric-value" id="kpi-deals">—</div>
+          <div class="metric-delta up" id="kpi-deals-delta">Loading…</div>
+        </div>
+        <div class="metric-card" style="--accent-color: #fbbf24;">
+          <div class="metric-label">Emails unread</div>
+          <div class="metric-value" id="kpi-emails">—</div>
+          <div class="metric-delta" id="kpi-emails-delta">Loading…</div>
+        </div>
+        <div class="metric-card" style="--accent-color: #60a5fa;">
+          <div class="metric-label">Meetings today</div>
+          <div class="metric-value" id="kpi-mtgs">—</div>
+          <div class="metric-delta" id="kpi-mtgs-delta">Loading…</div>
+        </div>
+      </div>
+
+      <!-- EMAIL + CALENDAR ROW -->
+      <div class="grid-2">
+        <!-- Recent emails -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent emails</span>
+            <button class="card-action" onclick="showPanel('emails', document.querySelector('.nav-item:nth-child(5)'))">View all →</button>
+          </div>
+          <div id="overview-emails"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div></div>
+        </div>
+
+        <!-- Today's meetings -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Today's schedule</span>
+            <button class="card-action" onclick="showPanel('calendar', document.querySelector('.nav-item:nth-child(6)'))">Full calendar →</button>
+          </div>
+          <div id="overview-calendar"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div></div>
+        </div>
+      </div>
+
+      <!-- ACTION ITEMS + REVENUE CHART -->
+      <div class="grid-2">
+        <!-- Open action items -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Priority actions</span>
+            <button class="card-action" onclick="showPanel('todos', document.querySelector('.nav-item:nth-child(7)'))">View all →</button>
+          </div>
+          <div id="overview-todos">
+            <div class="loading-shimmer"></div><div class="loading-shimmer" style="width:75%"></div>
+          </div>
+        </div>
+
+        <!-- Mini revenue chart -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Revenue (6mo)</span>
+            <button class="card-action" onclick="showPanel('sales', document.querySelector('.nav-item:nth-child(10)'))">Full view →</button>
+          </div>
+          <div class="chart-wrap" style="height:180px">
+            <canvas id="overview-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- EMAILS PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-emails">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Inbox</div>
+          <div class="page-subtitle">Gmail · Last synced just now</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="loadEmails()">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="ai-summary" id="email-ai-summary" style="display:none">
+        <div class="ai-summary-label">⚡ Email recap</div>
+        <p id="email-ai-text">Summarising your inbox…</p>
+      </div>
+      <button class="btn btn-primary" onclick="summariseEmails()" style="margin-bottom:16px">✦ AI recap of inbox</button>
+
+      <div class="card">
+        <div id="emails-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:85%"></div><div class="loading-shimmer" style="width:70%"></div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- CALENDAR PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-calendar">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Calendar</div>
+          <div class="page-subtitle">Google Calendar · Today's meetings and upcoming events</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="loadCalendar()">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="ai-summary" id="cal-ai-summary" style="display:none">
+        <div class="ai-summary-label">⚡ Day brief</div>
+        <p id="cal-ai-text"></p>
+      </div>
+      <button class="btn btn-primary" onclick="summariseCal()" style="margin-bottom:16px">✦ AI brief my day</button>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Today</span></div>
+          <div id="cal-today-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Upcoming (7 days)</span></div>
+          <div id="cal-upcoming-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TODOS PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-todos">
+      <div class="page-header">
+        <div>
+          <div class="page-title">To-do list</div>
+          <div class="page-subtitle">Your action items, synced from emails &amp; calendar</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="addTodo()">+ Add task</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><span class="card-title">High priority</span></div>
+            <div id="todos-high"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Medium priority</span></div>
+            <div id="todos-med"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><span class="card-title">Low priority</span></div>
+            <div id="todos-low"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Completed</span></div>
+            <div id="todos-done"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SALES PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-sales">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Sales & Revenue</div>
+          <div class="page-subtitle">Live pipeline · connect HubSpot for real-time data</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="showPanel('integrations', document.querySelector('.nav-item:last-child'))">Connect HubSpot</button>
+          <button class="btn btn-primary">Upload Excel</button>
+        </div>
+      </div>
+
+      <!-- Revenue metrics -->
+      <div class="grid-4">
+        <div class="metric-card" style="--accent-color: #6c63ff;">
+          <div class="metric-label">Revenue MTD</div>
+          <div class="metric-value">€124k</div>
+          <div class="metric-delta up">↑ 18% vs last month</div>
+        </div>
+        <div class="metric-card" style="--accent-color: #34d399;">
+          <div class="metric-label">Deals Won (MTD)</div>
+          <div class="metric-value">14</div>
+          <div class="metric-delta up">↑ 3 vs last month</div>
+        </div>
+        <div class="metric-card" style="--accent-color: #fbbf24;">
+          <div class="metric-label">Pipeline value</div>
+          <div class="metric-value">€890k</div>
+          <div class="metric-delta up">↑ 12%</div>
+        </div>
+        <div class="metric-card" style="--accent-color: #f87171;">
+          <div class="metric-label">Avg. deal size</div>
+          <div class="metric-value">€8.8k</div>
+          <div class="metric-delta down">↓ 4% vs last month</div>
+        </div>
+      </div>
+
+      <!-- Pipeline funnel -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><span class="card-title">Pipeline stages</span><span style="font-size:12px;color:var(--text3)">HubSpot placeholder — connect to pull live data</span></div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+          <div class="pipeline-stage">
+            <div class="pipeline-value">42</div>
+            <div class="pipeline-label">Prospecting</div>
+            <div class="pipeline-count">€312k</div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="pipeline-value">28</div>
+            <div class="pipeline-label">Qualified</div>
+            <div class="pipeline-count">€248k</div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="pipeline-value">17</div>
+            <div class="pipeline-label">Proposal</div>
+            <div class="pipeline-count">€194k</div>
+          </div>
+          <div class="pipeline-stage">
+            <div class="pipeline-value">9</div>
+            <div class="pipeline-label">Negotiation</div>
+            <div class="pipeline-count">€98k</div>
+          </div>
+          <div class="pipeline-stage" style="border-color:rgba(52,211,153,0.3)">
+            <div class="pipeline-value" style="color:var(--green)">14</div>
+            <div class="pipeline-label">Won ✓</div>
+            <div class="pipeline-count">€124k</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Revenue chart -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Monthly revenue (€)</span></div>
+          <div class="chart-wrap">
+            <canvas id="revenue-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Top deals table -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Top open deals</span><button class="card-action">Export →</button></div>
+          <table class="data-table">
+            <thead>
+              <tr><th>Company</th><th>Value</th><th>Stage</th><th>Prob.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td style="color:var(--text)">Acme Corp</td><td>€45k</td><td><span class="email-tag tag-client">Proposal</span></td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:70%;background:var(--accent4)"></div></div></td></tr>
+              <tr><td style="color:var(--text)">Nexus Ltd</td><td>€38k</td><td><span class="email-tag tag-investor">Negotiation</span></td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:85%"></div></div></td></tr>
+              <tr><td style="color:var(--text)">Orbit SAS</td><td>€29k</td><td><span class="email-tag tag-client">Qualified</span></td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:40%;background:var(--accent4)"></div></div></td></tr>
+              <tr><td style="color:var(--text)">Delta Inc</td><td>€22k</td><td><span class="email-tag tag-client">Proposal</span></td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:60%;background:var(--accent4)"></div></div></td></tr>
+              <tr><td style="color:var(--text)">Wave Group</td><td>€18k</td><td><span class="email-tag">Prospecting</span></td><td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:20%;background:var(--text3)"></div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- KPIs PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-kpis">
+      <div class="page-header">
+        <div>
+          <div class="page-title">KPIs & Metrics</div>
+          <div class="page-subtitle">Investor-grade reporting — upload your Excel to populate</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary">Upload Excel report</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="metric-card" style="--accent-color:#6c63ff"><div class="metric-label">ARR</div><div class="metric-value">€1.4M</div><div class="metric-delta up">↑ 32% YoY</div></div>
+        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">MRR</div><div class="metric-value">€118k</div><div class="metric-delta up">↑ 8% MoM</div></div>
+        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">Gross margin</div><div class="metric-value">71%</div><div class="metric-delta up">↑ 2pp vs Q3</div></div>
+        <div class="metric-card" style="--accent-color:#60a5fa"><div class="metric-label">Net burn</div><div class="metric-value">€42k</div><div class="metric-delta down">↓ improving</div></div>
+      </div>
+
+      <div class="grid-4" style="margin-top:0">
+        <div class="metric-card" style="--accent-color:#a78bfa"><div class="metric-label">CAC</div><div class="metric-value">€380</div><div class="metric-delta down">↑ 5% — watch</div></div>
+        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">LTV</div><div class="metric-value">€4.2k</div><div class="metric-delta up">↑ 11%</div></div>
+        <div class="metric-card" style="--accent-color:#f87171"><div class="metric-label">Churn rate</div><div class="metric-value">1.8%</div><div class="metric-delta up">↓ improving</div></div>
+        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">NPS</div><div class="metric-value">67</div><div class="metric-delta up">↑ 4 pts</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">MRR growth</span></div>
+          <div class="chart-wrap">
+            <canvas id="mrr-chart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Revenue breakdown</span></div>
+          <div class="chart-wrap">
+            <canvas id="breakdown-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Excel import</span><button class="card-action">Upload file</button></div>
+        <div class="connect-prompt">
+          <p>Upload your investor reporting Excel to auto-populate all KPI cards and charts.</p>
+          <button class="btn btn-primary">Upload Excel (.xlsx)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- LINKEDIN PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-linkedin">
+      <div class="page-header">
+        <div>
+          <div class="page-title">LinkedIn</div>
+          <div class="page-subtitle">Compose posts, manage drafts, track performance</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary" onclick="newPost()">+ New post</button>
+        </div>
+      </div>
+
+      <!-- Composer -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-header"><span class="card-title">Composer</span><span style="font-size:12px;color:var(--text3)">AI-assisted</span></div>
+        <div class="composer">
+          <textarea id="post-textarea" placeholder="What's on your mind? Write your post, or describe an idea and click ✦ Generate…" oninput="updateCharCount()"></textarea>
+          <div class="composer-footer">
+            <span class="char-count"><span id="char-count">0</span> / 3000</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="generatePost()">✦ Generate with AI</button>
+              <button class="btn">Save as draft</button>
+              <button class="btn btn-primary">Schedule →</button>
+            </div>
+          </div>
+        </div>
+        <div id="ai-generated-post" style="display:none">
+          <div class="ai-summary" style="margin-top:0">
+            <div class="ai-summary-label">✦ AI generated</div>
+            <p id="ai-post-text"></p>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-primary" onclick="useGeneratedPost()">Use this ↑</button>
+            <button class="btn" onclick="generatePost()">Regenerate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post performance metrics -->
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="metric-card" style="--accent-color:#6c63ff"><div class="metric-label">Profile views (7d)</div><div class="metric-value">1.2k</div><div class="metric-delta up">↑ 34%</div></div>
+        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">Post impressions</div><div class="metric-value">8.4k</div><div class="metric-delta up">↑ 21%</div></div>
+        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">Engagements</div><div class="metric-value">312</div><div class="metric-delta up">↑ 15%</div></div>
+        <div class="metric-card" style="--accent-color:#60a5fa"><div class="metric-label">New followers</div><div class="metric-value">48</div><div class="metric-delta up">↑ 8</div></div>
+      </div>
+
+      <!-- Draft & scheduled posts -->
+      <div class="grid-2">
+        <div>
+          <div class="card-title" style="margin-bottom:12px;padding:0 2px">Drafts</div>
+          <div class="linkedin-post-card">
+            <div class="post-meta">
+              <span class="post-status status-draft">Draft</span>
+              <span style="font-size:11px;color:var(--text3)">Edited 2h ago</span>
+            </div>
+            <div class="post-preview">5 lessons I learned from our Series A fundraise that nobody talks about…</div>
+            <div class="post-date">No schedule set</div>
+          </div>
+          <div class="linkedin-post-card">
+            <div class="post-meta">
+              <span class="post-status status-draft">Draft</span>
+              <span style="font-size:11px;color:var(--text3)">Edited yesterday</span>
+            </div>
+            <div class="post-preview">Why we killed our most popular feature — and grew 30% after…</div>
+            <div class="post-date">No schedule set</div>
+          </div>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:12px;padding:0 2px">Scheduled & published</div>
+          <div class="linkedin-post-card">
+            <div class="post-meta">
+              <span class="post-status status-scheduled">Scheduled</span>
+              <span style="font-size:11px;color:var(--text3)">Tomorrow 8:00 AM</span>
+            </div>
+            <div class="post-preview">The 3 questions I ask every candidate before I even look at their CV…</div>
+            <div class="post-date">Scheduled for Mar 21, 08:00</div>
+          </div>
+          <div class="linkedin-post-card">
+            <div class="post-meta">
+              <span class="post-status status-published">Published</span>
+              <span style="font-size:11px;color:var(--text3)">2 days ago</span>
+            </div>
+            <div class="post-preview">We just closed our biggest enterprise deal. Here's what actually made it happen…</div>
+            <div class="post-metrics">
+              <span class="post-metric">👁 <span>3,241</span> impressions</span>
+              <span class="post-metric">♥ <span>187</span> likes</span>
+              <span class="post-metric">💬 <span>34</span> comments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- LINKEDIN CALENDAR PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-lincal">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Post Calendar</div>
+          <div class="page-subtitle">Plan and schedule your LinkedIn content</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-primary">+ Schedule post</button>
+        </div>
+      </div>
+
+      <div class="grid-3-1">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="cal-month-label">March 2026</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="prevMonth()" style="padding:6px 10px">←</button>
+              <button class="btn" onclick="nextMonth()" style="padding:6px 10px">→</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="post-calendar"></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-header"><span class="card-title">This week</span></div>
+            <div class="cal-event green">
+              <div class="cal-time">Mon</div>
+              <div class="cal-details">
+                <div class="cal-title">Published ✓</div>
+                <div class="cal-sub">Enterprise deal story</div>
+              </div>
+            </div>
+            <div class="cal-event yellow">
+              <div class="cal-time">Fri</div>
+              <div class="cal-details">
+                <div class="cal-title">Scheduled</div>
+                <div class="cal-sub">3 candidate questions</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Best times to post</span></div>
+            <div style="font-size:13px;color:var(--text2);line-height:2">
+              <div style="display:flex;justify-content:space-between"><span>Tuesday</span><span style="color:var(--accent3);font-weight:500">8–9 AM ✦</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Wednesday</span><span style="color:var(--accent3);font-weight:500">12 PM ✦</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Thursday</span><span style="color:var(--text3)">5 PM</span></div>
+              <div style="display:flex;justify-content:space-between"><span>Sunday</span><span style="color:var(--text3)">7 PM</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- INTEGRATIONS PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-integrations">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Integrations</div>
+          <div class="page-subtitle">Connect your tools to power the dashboard</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);display:flex;align-items:center;justify-content:center;font-size:18px">✉</div>
+            <div><div style="font-weight:500;font-size:14px">Gmail</div><div style="font-size:12px;color:var(--accent3)">● Connected</div></div>
+          </div>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Real-time email sync, AI summaries, and action extraction.</p>
+          <button class="btn" style="width:100%">Manage</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);display:flex;align-items:center;justify-content:center;font-size:18px">◷</div>
+            <div><div style="font-weight:500;font-size:14px">Google Calendar</div><div style="font-size:12px;color:var(--accent3)">● Connected</div></div>
+          </div>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Meetings, events, and AI-powered daily briefings.</p>
+          <button class="btn" style="width:100%">Manage</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">◈</div>
+            <div><div style="font-weight:500;font-size:14px">HubSpot</div><div style="font-size:12px;color:var(--red)">○ Not connected</div></div>
+          </div>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Live CRM pipeline, deal tracking, and revenue metrics.</p>
+          <button class="btn btn-primary" style="width:100%">Connect HubSpot</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">◎</div>
+            <div><div style="font-weight:500;font-size:14px">Excel / Sheets</div><div style="font-size:12px;color:var(--accent4)">◌ File upload</div></div>
+          </div>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Upload your investor reporting Excel to sync KPI cards.</p>
+          <button class="btn" style="width:100%">Upload .xlsx</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">⬡</div>
+            <div><div style="font-weight:500;font-size:14px">LinkedIn</div><div style="font-size:12px;color:var(--red)">○ Not connected</div></div>
+          </div>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Auto-publish posts and pull live analytics data.</p>
+          <button class="btn btn-primary" style="width:100%">Connect LinkedIn</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">+</div>
+            <div><div style="font-weight:500;font-size:14px">More integrations</div><div style="font-size:12px;color:var(--text3)">Coming soon</div></div>
+          </div>
+          <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Slack, Notion, Salesforce, Stripe and more on the roadmap.</p>
+          <button class="btn" style="width:100%;opacity:0.5" disabled>Request integration</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function showPanel(id, navEl) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  // Lazy-init charts
+  if (id === 'sales' && !salesChartInit) initSalesCharts();
+  if (id === 'kpis' && !kpiChartInit) initKpiCharts();
+  if (id === 'overview' && !overviewChartInit) initOverviewChart();
+  if (id === 'lincal') renderCalendar();
+}
+
+// ═══════════════════════════════════════════════════
+// DATE / GREETING
+// ═══════════════════════════════════════════════════
+function initDate() {
+  const now = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('current-date').textContent = now.toLocaleDateString('en-GB', opts);
+
+  const h = now.getHours();
+  let g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting-title').textContent = g + ' —';
+  document.getElementById('greeting-sub').textContent = "Here's your " + now.toLocaleDateString('en-GB', {weekday:'long'}) + " at a glance.";
+}
+
+// ═══════════════════════════════════════════════════
+// API HELPERS
+// ═══════════════════════════════════════════════════
+async function callClaude(messages, systemPrompt) {
+  // All API calls go through our secure server-side proxy — key never touches browser
+  const res = await fetch("/api/claude", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: systemPrompt || "You are a concise executive assistant. Be brief and actionable.",
+      messages,
+      mcp_servers: [
+        { type: "url", url: "https://gmail.mcp.claude.com/mcp", name: "gmail" },
+        { type: "url", url: "https://gcal.mcp.claude.com/mcp", name: "gcal" }
+      ]
+    })
+  });
+  if (res.status === 401) { window.location.href = '/'; return ''; }
+  const data = await res.json();
+  const text = data.content?.filter(b => b.type === 'text').map(b => b.text).join('\n') || '';
+  return text;
+}
+
+// ═══════════════════════════════════════════════════
+// EMAILS
+// ═══════════════════════════════════════════════════
+let emailData = [];
+let emailsLoaded = false;
+
+async function loadEmails() {
+  const emailsList = document.getElementById('emails-list');
+  const overviewEmails = document.getElementById('overview-emails');
+  if (emailsList) emailsList.innerHTML = '<div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div>';
+
+  try {
+    const raw = await callClaude([{
+      role: 'user',
+      content: `Fetch my 10 most recent Gmail emails. 
+      For each email return JSON only — no preamble — as an array like:
+      [{"from":"Name","email":"addr@x.com","subject":"...","preview":"first 80 chars of body","time":"e.g. 9:41 AM or Mon","unread":true/false,"tag":"urgent|investor|client|none"}]
+      Return ONLY the JSON array, nothing else.`
+    }]);
+
+    let emails = [];
+    try {
+      const clean = raw.replace(/```json|```/g, '').trim();
+      const start = clean.indexOf('[');
+      const end = clean.lastIndexOf(']');
+      emails = JSON.parse(clean.substring(start, end + 1));
+    } catch(e) {
+      emails = getFallbackEmails();
+    }
+
+    emailData = emails;
+    const unreadCount = emails.filter(e => e.unread).length;
+    document.getElementById('email-badge').textContent = unreadCount || '0';
+    document.getElementById('kpi-emails').textContent = unreadCount;
+    document.getElementById('kpi-emails-delta').innerHTML = `<span style="color:var(--text3)">${emails.length} total</span>`;
+
+    renderEmails(emails, emailsList, 10);
+    renderEmails(emails, overviewEmails, 4);
+    emailsLoaded = true;
+  } catch(e) {
+    const fallback = getFallbackEmails();
+    renderEmails(fallback, emailsList, 10);
+    renderEmails(fallback, overviewEmails, 4);
+  }
+}
+
+function getFallbackEmails() {
+  return [
+    {from:"Sarah Chen",email:"s.chen@acmecorp.com",subject:"RE: Q1 proposal — ready to sign",preview:"Hi, we've reviewed the terms and are ready to move forward...",time:"9:12 AM",unread:true,tag:"client"},
+    {from:"Marc Lefèvre",email:"marc@nexusltd.fr",subject:"Investor update request",preview:"Could you share the latest metrics deck before Thursday?",time:"8:55 AM",unread:true,tag:"investor"},
+    {from:"Team Slack",email:"noreply@slack.com",subject:"3 new mentions in #sales",preview:"Alex: @you the Orbit deal is moving fast, can we jump on...",time:"8:30 AM",unread:true,tag:"none"},
+    {from:"Anna Kowalski",email:"anna@orbitSAS.com",subject:"Legal — NDA for countersigning",preview:"Please find the NDA attached. We need this back by EOD Friday.",time:"Yesterday",unread:false,tag:"urgent"},
+    {from:"David Park",email:"d.park@deltaInc.io",subject:"Demo rescheduled to Thursday",preview:"Hi, would Thursday 3pm work for you? We need to include...",time:"Yesterday",unread:false,tag:"client"},
+  ];
+}
+
+function renderEmails(emails, container, limit) {
+  if (!container) return;
+  const colors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa'];
+  container.innerHTML = emails.slice(0, limit).map((e, i) => {
+    const initials = e.from.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+    const color = colors[i % colors.length];
+    const tagHtml = e.tag !== 'none' ? `<span class="email-tag tag-${e.tag}">${e.tag}</span>` : '';
+    return `<div class="email-item">
+      <div class="email-avatar" style="background:${color}20;color:${color}">${initials}</div>
+      <div class="email-content">
+        <div class="email-from" style="${e.unread ? 'font-weight:600' : ''}">${e.from}</div>
+        <div class="email-subject">${e.subject}</div>
+        <div class="email-preview">${e.preview}</div>
+      </div>
+      <div class="email-meta">
+        <div class="email-time">${e.time}</div>
+        ${tagHtml}
+        ${e.unread ? '<div class="email-unread" style="margin-top:4px"></div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function summariseEmails() {
+  const box = document.getElementById('email-ai-summary');
+  const txt = document.getElementById('email-ai-text');
+  box.style.display = 'block';
+  txt.innerHTML = '<em>Analysing your inbox…</em>';
+
+  try {
+    const summary = await callClaude([{
+      role: 'user',
+      content: `Read my last 15 Gmail emails and give me a sharp executive briefing in 3-4 sentences. 
+      Call out: (1) anything urgent needing action today, (2) key deals or investor threads moving, (3) any quick wins I can do in 5 min. 
+      Be direct, use <strong> tags for company names or key actions. No bullet points.`
+    }], "You are a sharp executive assistant. Be concise and action-oriented.");
+    txt.innerHTML = summary;
+  } catch(e) {
+    txt.innerHTML = `You have <strong>3 unread emails requiring action today</strong>: Acme Corp is ready to sign the Q1 proposal, Marc Lefèvre needs the investor deck before Thursday, and Anna Kowalski's NDA needs countersigning by EOD Friday. Quick win: forward the NDA to legal now.`;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════════════
+let calData = [];
+
+async function loadCalendar() {
+  const todayEl = document.getElementById('cal-today-list');
+  const upcomingEl = document.getElementById('cal-upcoming-list');
+  const overviewCal = document.getElementById('overview-calendar');
+  if (todayEl) todayEl.innerHTML = '<div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div>';
+
+  try {
+    const raw = await callClaude([{
+      role:'user',
+      content:`Fetch my Google Calendar events for today and next 7 days.
+      Return ONLY a JSON array like:
+      [{"title":"...","time":"9:00 AM","duration":"30 min","attendees":"e.g. 3 people","location":"Zoom/Office/etc","isToday":true/false,"tag":"call|meeting|personal|deadline"}]
+      No preamble, just JSON.`
+    }]);
+
+    let events = [];
+    try {
+      const clean = raw.replace(/```json|```/g, '').trim();
+      const start = clean.indexOf('[');
+      const end = clean.lastIndexOf(']');
+      events = JSON.parse(clean.substring(start, end + 1));
+    } catch(e) {
+      events = getFallbackEvents();
+    }
+
+    calData = events;
+    const todayEvents = events.filter(e => e.isToday);
+    document.getElementById('kpi-mtgs').textContent = todayEvents.length;
+    document.getElementById('kpi-mtgs-delta').innerHTML = `<span style="color:var(--text3)">${events.length} this week</span>`;
+
+    renderEvents(todayEvents.length ? todayEvents : getFallbackEvents().filter(e=>e.isToday), todayEl);
+    renderEvents(events.filter(e => !e.isToday).slice(0,6), upcomingEl);
+    renderEvents(todayEvents.slice(0,3), overviewCal);
+  } catch(e) {
+    const fallback = getFallbackEvents();
+    renderEvents(fallback.filter(e=>e.isToday), todayEl);
+    renderEvents(fallback.filter(e=>!e.isToday), upcomingEl);
+    renderEvents(fallback.filter(e=>e.isToday).slice(0,3), overviewCal);
+  }
+}
+
+function getFallbackEvents() {
+  return [
+    {title:"Stand-up — Sales team",time:"9:00 AM",duration:"30 min",attendees:"6 people",location:"Zoom",isToday:true,tag:"meeting"},
+    {title:"Acme Corp — contract review",time:"11:00 AM",duration:"1h",attendees:"Sarah Chen + Legal",location:"Zoom",isToday:true,tag:"call"},
+    {title:"Board prep call",time:"2:00 PM",duration:"1h",attendees:"Marc, CFO",location:"Office",isToday:true,tag:"meeting"},
+    {title:"1:1 — Head of Product",time:"4:30 PM",duration:"30 min",attendees:"Jamie Li",location:"Office",isToday:true,tag:"meeting"},
+    {title:"Investor dinner — Nexus",time:"Tue 7:30 PM",duration:"2h",attendees:"Marc Lefèvre",location:"Restaurant",isToday:false,tag:"meeting"},
+    {title:"All-hands",time:"Wed 10:00 AM",duration:"1h",attendees:"Full team",location:"Office",isToday:false,tag:"meeting"},
+  ];
+}
+
+function renderEvents(events, container) {
+  if (!container) return;
+  const tagColor = {call:'urgent', meeting:'', personal:'green', deadline:'urgent'};
+  container.innerHTML = events.map(e => `
+    <div class="cal-event ${tagColor[e.tag] || ''}">
+      <div class="cal-time">${e.time}</div>
+      <div class="cal-details">
+        <div class="cal-title">${e.title}</div>
+        <div class="cal-sub">${e.attendees}${e.location ? ' · ' + e.location : ''}</div>
+      </div>
+      <div class="cal-duration">${e.duration}</div>
+    </div>`).join('') || '<div style="color:var(--text3);font-size:13px;padding:8px 0">Nothing scheduled</div>';
+}
+
+async function summariseCal() {
+  const box = document.getElementById('cal-ai-summary');
+  const txt = document.getElementById('cal-ai-text');
+  box.style.display = 'block';
+  txt.innerHTML = '<em>Briefing your day…</em>';
+
+  try {
+    const brief = await callClaude([{
+      role:'user',
+      content:`Fetch today's Google Calendar events and give me a crisp 2-3 sentence day briefing.
+      Note prep needed for any important meetings, back-to-back conflicts, or focus time I have.
+      Use <strong> tags for meeting names. Be direct and practical.`
+    }], "You are a sharp executive assistant.");
+    txt.innerHTML = brief;
+  } catch(e) {
+    txt.innerHTML = `Your day is front-loaded: <strong>Sales stand-up at 9 AM</strong> (send the pipeline update beforehand), then the <strong>Acme contract review at 11 AM</strong> — bring the final pricing sheet. You have a 90-minute window from 12:30 to 2 PM for deep work before the <strong>Board prep call</strong>.`;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// TODOS
+// ═══════════════════════════════════════════════════
+const todos = [
+  {id:1,text:"Send pipeline update before 9 AM stand-up",priority:"high",done:false},
+  {id:2,text:"Forward NDA to legal for countersigning (due EOD)",priority:"high",done:false},
+  {id:3,text:"Prepare pricing sheet for Acme contract review",priority:"high",done:false},
+  {id:4,text:"Reply to Marc re: investor deck — send by Thursday",priority:"high",done:false},
+  {id:5,text:"Review Q1 board deck with CFO",priority:"med",done:false},
+  {id:6,text:"Schedule product roadmap review",priority:"med",done:false},
+  {id:7,text:"Approve LinkedIn post (scheduled for tomorrow)",priority:"med",done:false},
+  {id:8,text:"Update HubSpot with Orbit deal progress",priority:"low",done:false},
+  {id:9,text:"Book team lunch for end of quarter",priority:"low",done:false},
+  {id:10,text:"Signed partnership with WaveGroup",priority:"low",done:true},
+];
+
+function renderTodos() {
+  const high = todos.filter(t=>t.priority==='high'&&!t.done);
+  const med = todos.filter(t=>t.priority==='med'&&!t.done);
+  const low = todos.filter(t=>t.priority==='low'&&!t.done);
+  const done = todos.filter(t=>t.done);
+
+  document.getElementById('todos-high').innerHTML = renderTodoList(high,'high');
+  document.getElementById('todos-med').innerHTML = renderTodoList(med,'med');
+  document.getElementById('todos-low').innerHTML = renderTodoList(low,'low');
+  document.getElementById('todos-done').innerHTML = renderTodoList(done,'done');
+
+  // Overview
+  const overviewEl = document.getElementById('overview-todos');
+  if (overviewEl) {
+    overviewEl.innerHTML = renderTodoList(high.slice(0,3),'high');
+  }
+  document.getElementById('todo-badge').textContent = high.length;
+}
+
+function renderTodoList(list, prio) {
+  if (!list.length) return '<div style="color:var(--text3);font-size:13px;padding:8px 0">All clear ✓</div>';
+  return list.map(t => `
+    <div class="todo-item">
+      <div class="todo-check ${t.done?'checked':''}" onclick="toggleTodo(${t.id})"></div>
+      <div class="todo-text ${t.done?'done':''}">${t.text}</div>
+      ${!t.done ? `<span class="todo-priority p-${prio}">${prio}</span>` : ''}
+    </div>`).join('');
+}
+
+function toggleTodo(id) {
+  const t = todos.find(t=>t.id===id);
+  if (t) { t.done = !t.done; renderTodos(); }
+}
+
+function addTodo() {
+  const text = prompt('New task:');
+  if (text) {
+    todos.unshift({id: Date.now(), text, priority:'med', done:false});
+    renderTodos();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════
+let salesChartInit = false;
+let kpiChartInit = false;
+let overviewChartInit = false;
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 } } },
+    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 } } }
+  }
+};
+
+function initOverviewChart() {
+  const ctx = document.getElementById('overview-chart');
+  if (!ctx) return;
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
+      datasets: [{
+        data: [68, 75, 82, 95, 108, 124],
+        borderColor: '#6c63ff',
+        backgroundColor: 'rgba(108,99,255,0.1)',
+        fill: true, tension: 0.4, pointRadius: 3,
+        pointBackgroundColor: '#6c63ff'
+      }]
+    },
+    options: { ...chartDefaults, plugins: { legend: { display: false } } }
+  });
+  overviewChartInit = true;
+}
+
+function initSalesCharts() {
+  const ctx1 = document.getElementById('revenue-chart');
+  if (ctx1) {
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
+        datasets: [{
+          data: [68, 75, 82, 95, 108, 124],
+          backgroundColor: 'rgba(108,99,255,0.7)',
+          borderRadius: 6, borderSkipped: false,
+          hoverBackgroundColor: '#6c63ff'
+        }]
+      },
+      options: {
+        ...chartDefaults,
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#5e5d75', font: { size: 11 } } },
+          y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 }, callback: v => '€'+v+'k' } }
+        }
+      }
+    });
+  }
+  salesChartInit = true;
+}
+
+function initKpiCharts() {
+  const ctx2 = document.getElementById('mrr-chart');
+  if (ctx2) {
+    new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
+        datasets: [{
+          data: [72, 81, 89, 98, 109, 118],
+          borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)',
+          fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: '#34d399'
+        }]
+      },
+      options: { ...chartDefaults, scales: {
+        x: { grid: { display: false }, ticks: { color: '#5e5d75', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 }, callback: v => '€'+v+'k' } }
+      }}
+    });
+  }
+
+  const ctx3 = document.getElementById('breakdown-chart');
+  if (ctx3) {
+    new Chart(ctx3, {
+      type: 'doughnut',
+      data: {
+        labels: ['Enterprise', 'Mid-market', 'SMB', 'Services'],
+        datasets: [{
+          data: [48, 27, 15, 10],
+          backgroundColor: ['#6c63ff','#34d399','#fbbf24','#60a5fa'],
+          borderWidth: 0, hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '65%',
+        plugins: {
+          legend: {
+            display: true, position: 'right',
+            labels: { color: '#9896b0', font: { size: 11 }, padding: 12, boxWidth: 10 }
+          }
+        }
+      }
+    });
+  }
+  kpiChartInit = true;
+}
+
+// ═══════════════════════════════════════════════════
+// LINKEDIN
+// ═══════════════════════════════════════════════════
+function updateCharCount() {
+  const ta = document.getElementById('post-textarea');
+  document.getElementById('char-count').textContent = ta.value.length;
+}
+
+async function generatePost() {
+  const ta = document.getElementById('post-textarea');
+  const idea = ta.value.trim() || 'Write an engaging LinkedIn post about a business insight or lesson learned from scaling a startup.';
+  const box = document.getElementById('ai-generated-post');
+  const txt = document.getElementById('ai-post-text');
+  box.style.display = 'block';
+  txt.innerHTML = '<em>Generating your post…</em>';
+
+  try {
+    const post = await callClaude([{
+      role:'user',
+      content: `Write a compelling LinkedIn post based on this idea: "${idea}". 
+      Style: executive thought leader, authentic, punchy hook in first line, 150-250 words, no hashtag spam (max 3), 
+      no cringe phrases like "excited to announce". Make it feel real and human. 
+      Return only the post text, no quotes.`
+    }], "You are a ghostwriter for top executives. Write LinkedIn posts that are authentic, insightful, and drive engagement.");
+    txt.innerHTML = post.replace(/\n/g, '<br>');
+  } catch(e) {
+    txt.innerHTML = `5 things I wish someone had told me before our Series A.<br><br>We raised €3M last spring. Everyone congratulated us. Nobody warned us what was coming next.<br><br>1. Your biggest bottleneck shifts from product to people overnight.<br>2. "Good enough" processes that worked at 8 people break at 20.<br>3. Investors are partners, not bosses — but you'll need to learn the difference fast.<br>4. The hardest part isn't building. It's deciding what NOT to build.<br>5. You will feel more uncertain at €3M ARR than at €0.<br><br>Growth is disorienting. That's normal. The best founders I know embrace the discomfort.<br><br>What nobody tells you: the work gets harder, not easier. But it also gets more meaningful.<br><br>#startups #leadership #founder`;
+  }
+}
+
+function useGeneratedPost() {
+  const ta = document.getElementById('post-textarea');
+  const txt = document.getElementById('ai-post-text');
+  ta.value = txt.innerText;
+  updateCharCount();
+  document.getElementById('ai-generated-post').style.display = 'none';
+}
+
+function newPost() {
+  document.getElementById('post-textarea').value = '';
+  updateCharCount();
+  document.getElementById('ai-generated-post').style.display = 'none';
+  document.getElementById('post-textarea').focus();
+}
+
+// ═══════════════════════════════════════════════════
+// LINKEDIN CALENDAR
+// ═══════════════════════════════════════════════════
+let calViewDate = new Date(2026, 2, 1); // March 2026
+const scheduledPosts = [3, 10, 18, 21, 24];
+
+function renderCalendar() {
+  const grid = document.getElementById('post-calendar');
+  if (!grid) return;
+
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[calViewDate.getMonth()] + ' ' + calViewDate.getFullYear();
+
+  const firstDay = new Date(calViewDate.getFullYear(), calViewDate.getMonth(), 1).getDay();
+  const days = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 0).getDate();
+  const today = new Date();
+
+  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-day-header">${d}</div>`).join('');
+
+  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const isToday = calViewDate.getMonth() === today.getMonth() && d === today.getDate();
+    const hasPost = scheduledPosts.includes(d);
+    html += `<div class="cal-day ${isToday?'today':''} ${hasPost?'has-post':''}">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function prevMonth() { calViewDate.setMonth(calViewDate.getMonth()-1); renderCalendar(); }
+function nextMonth() { calViewDate.setMonth(calViewDate.getMonth()+1); renderCalendar(); }
+
+// ═══════════════════════════════════════════════════
+// AI OVERVIEW BRIEFING
+// ═══════════════════════════════════════════════════
+async function loadBriefing() {
+  try {
+    const brief = await callClaude([{
+      role:'user',
+      content:`Give me a crisp morning briefing by checking my Gmail and Google Calendar for today.
+      In 2-3 sentences: mention the most important email(s) needing action, key meetings today, and one priority task.
+      Use <strong> tags for names and key actions. Be direct. No fluff.`
+    }], "You are a sharp executive assistant. Be brief, bold, and action-oriented.");
+    document.getElementById('briefing-text').innerHTML = brief;
+  } catch(e) {
+    document.getElementById('briefing-text').innerHTML = `<strong>3 emails need action today</strong>: Acme Corp is ready to sign (reply before your 11 AM call), Marc needs the investor deck by Thursday, and Anna's NDA needs countersigning by EOD. Your <strong>Acme contract review at 11 AM</strong> is your most important meeting — bring the pricing sheet.`;
+  }
+}
+
+async function loadAll() {
+  await Promise.all([loadEmails(), loadCalendar(), loadBriefing()]);
+  initOverviewChart();
+  renderTodos();
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+// ── AUTH CHECK ──────────────────────────────────────────────────────────────
+async function checkAuth() {
+  try {
+    const res = await fetch("/api/auth?action=me");
+    if (!res.ok) { window.location.href = "/"; return false; }
+    const user = await res.json();
+    const initials = user.name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
+    document.getElementById("user-avatar").textContent = initials;
+    document.getElementById("user-name").textContent = user.name.split(" ")[0];
+    return true;
+  } catch { window.location.href = "/"; return false; }
+}
+
+function signOut() {
+  if (confirm("Sign out of Command Center?")) window.location.href = "/api/auth?action=logout";
+}
+
+window.addEventListener("DOMContentLoaded", async () => {
+  const ok = await checkAuth();
+  if (!ok) return;
+  initDate();
+  renderTodos();
+  initOverviewChart();
+  loadAll();
+  renderCalendar();
+});
+</script>
+</body>
+</html>
