@@ -969,7 +969,7 @@
         </div>
         <div class="page-actions">
           <button class="btn" onclick="loadAll()">↻ Refresh all</button>
-          <button class="btn btn-primary" onclick="showPanel('emails', document.querySelector('.nav-item:nth-child(5)'))">Open inbox</button>
+          <button class="btn btn-primary" onclick="showPanel('emails', document.querySelector('[onclick*=\'emails\']'))">Open inbox</button>
         </div>
       </div>
 
@@ -1003,7 +1003,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Recent emails</span>
-            <button class="card-action" onclick="showPanel('emails', document.querySelector('.nav-item:nth-child(5)'))">View all →</button>
+            <button class="card-action" onclick="showPanel('emails', document.querySelector('[onclick*=\'emails\']'))">View all →</button>
           </div>
           <div id="overview-emails"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div></div>
         </div>
@@ -1012,7 +1012,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Today's schedule</span>
-            <button class="card-action" onclick="showPanel('calendar', document.querySelector('.nav-item:nth-child(6)'))">Full calendar →</button>
+            <button class="card-action" onclick="showPanel('calendar', document.querySelector('[onclick*=\'calendar\']'))">Full calendar →</button>
           </div>
           <div id="overview-calendar"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div></div>
         </div>
@@ -1024,7 +1024,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Priority actions</span>
-            <button class="card-action" onclick="showPanel('todos', document.querySelector('.nav-item:nth-child(7)'))">View all →</button>
+            <button class="card-action" onclick="showPanel('todos', document.querySelector('[onclick*=\'todos\']'))">View all →</button>
           </div>
           <div id="overview-todos">
             <div class="loading-shimmer"></div><div class="loading-shimmer" style="width:75%"></div>
@@ -1035,7 +1035,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title">Revenue (6mo)</span>
-            <button class="card-action" onclick="showPanel('sales', document.querySelector('.nav-item:nth-child(10)'))">Full view →</button>
+            <button class="card-action" onclick="showPanel('sales', document.querySelector('[onclick*=\'sales\']'))">Full view →</button>
           </div>
           <div class="chart-wrap" style="height:180px">
             <canvas id="overview-chart"></canvas>
@@ -2274,6 +2274,18 @@ window.addEventListener("DOMContentLoaded", async () => {
   initOverviewChart();
   renderLinkedInCalendar();
   loadAll();
+
+  // Auto-refresh emails + calendar every 1 minute
+  setInterval(() => {
+    loadEmails();
+    loadCalendar();
+    buildBriefing();
+  }, 60 * 1000);
+
+  // Auto-refresh HubSpot every 30 minutes
+  setInterval(() => {
+    loadHubspot();
+  }, 30 * 60 * 1000);
 });
 </script>
 </body>
