@@ -1,13 +1,7 @@
 {
   "version": 2,
-  "functions": {
-    "api/*.js": {
-      "runtime": "@vercel/node@3.0.0"
-    }
-  },
   "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1.js" },
-    { "src": "/dashboard", "dest": "/public/dashboard.html" },
+    { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/dashboard.html", "dest": "/public/dashboard.html" },
     { "src": "/", "dest": "/public/index.html" }
   ]
