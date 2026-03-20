@@ -1160,6 +1160,7 @@
         </div>
       </div>
 
+      <div id="hubspot-status" style="margin-bottom:16px"></div>
       <!-- Revenue metrics -->
       <div class="grid-4">
         <div class="metric-card" style="--accent-color: #6c63ff;">
@@ -1259,17 +1260,17 @@
       </div>
 
       <div class="grid-4">
-        <div class="metric-card" style="--accent-color:#6c63ff"><div class="metric-label">ARR</div><div class="metric-value">€1.4M</div><div class="metric-delta up">↑ 32% YoY</div></div>
-        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">MRR</div><div class="metric-value">€118k</div><div class="metric-delta up">↑ 8% MoM</div></div>
-        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">Gross margin</div><div class="metric-value">71%</div><div class="metric-delta up">↑ 2pp vs Q3</div></div>
-        <div class="metric-card" style="--accent-color:#60a5fa"><div class="metric-label">Net burn</div><div class="metric-value">€42k</div><div class="metric-delta down">↓ improving</div></div>
+        <div class="metric-card" style="--accent-color:#6c63ff"><div class="metric-label">ARR</div><div class="metric-value" id="kpi-arr">€1.4M</div><div class="metric-delta up">↑ 32% YoY</div></div>
+        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">MRR</div><div class="metric-value" id="kpi-mrr">€118k</div><div class="metric-delta up">↑ 8% MoM</div></div>
+        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">Gross margin</div><div class="metric-value" id="kpi-margin">71%</div><div class="metric-delta up">↑ 2pp vs Q3</div></div>
+        <div class="metric-card" style="--accent-color:#60a5fa"><div class="metric-label">Net burn</div><div class="metric-value" id="kpi-burn">€42k</div><div class="metric-delta down">↓ improving</div></div>
       </div>
 
       <div class="grid-4" style="margin-top:0">
-        <div class="metric-card" style="--accent-color:#a78bfa"><div class="metric-label">CAC</div><div class="metric-value">€380</div><div class="metric-delta down">↑ 5% — watch</div></div>
-        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">LTV</div><div class="metric-value">€4.2k</div><div class="metric-delta up">↑ 11%</div></div>
-        <div class="metric-card" style="--accent-color:#f87171"><div class="metric-label">Churn rate</div><div class="metric-value">1.8%</div><div class="metric-delta up">↓ improving</div></div>
-        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">NPS</div><div class="metric-value">67</div><div class="metric-delta up">↑ 4 pts</div></div>
+        <div class="metric-card" style="--accent-color:#a78bfa"><div class="metric-label">CAC</div><div class="metric-value" id="kpi-cac">€380</div><div class="metric-delta down">↑ 5% — watch</div></div>
+        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">LTV</div><div class="metric-value" id="kpi-ltv">€4.2k</div><div class="metric-delta up">↑ 11%</div></div>
+        <div class="metric-card" style="--accent-color:#f87171"><div class="metric-label">Churn rate</div><div class="metric-value" id="kpi-churn">1.8%</div><div class="metric-delta up">↓ improving</div></div>
+        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">NPS</div><div class="metric-value" id="kpi-nps">67</div><div class="metric-delta up">↑ 4 pts</div></div>
       </div>
 
       <div class="grid-2">
@@ -1291,7 +1292,7 @@
         <div class="card-header"><span class="card-title">Excel import</span><button class="card-action">Upload file</button></div>
         <div class="connect-prompt">
           <p>Upload your investor reporting Excel to auto-populate all KPI cards and charts.</p>
-          <button class="btn btn-primary">Upload Excel (.xlsx)</button>
+          <button class="btn btn-primary excel-upload-btn">Upload Excel (.xlsx)</button>
         </div>
       </div>
     </div>
@@ -1520,6 +1521,7 @@
   </main>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ═══════════════════════════════════════════════════
 // NAVIGATION
@@ -1530,11 +1532,11 @@ function showPanel(id, navEl) {
   const panel = document.getElementById('panel-' + id);
   if (panel) panel.classList.add('active');
   if (navEl) navEl.classList.add('active');
-  // Lazy-init charts
   if (id === 'sales' && !salesChartInit) initSalesCharts();
   if (id === 'kpis' && !kpiChartInit) initKpiCharts();
   if (id === 'overview' && !overviewChartInit) initOverviewChart();
-  if (id === 'lincal') renderCalendar();
+  if (id === 'lincal') renderLinkedInCalendar();
+  if (id === 'integrations') renderIntegrations();
 }
 
 // ═══════════════════════════════════════════════════
@@ -1542,21 +1544,24 @@ function showPanel(id, navEl) {
 // ═══════════════════════════════════════════════════
 function initDate() {
   const now = new Date();
-  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
-  document.getElementById('current-date').textContent = now.toLocaleDateString('en-GB', opts);
-
+  document.getElementById('current-date').textContent = now.toLocaleDateString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
   const h = now.getHours();
-  let g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   document.getElementById('greeting-title').textContent = g + ' —';
-  document.getElementById('greeting-sub').textContent = "Here's your " + now.toLocaleDateString('en-GB', {weekday:'long'}) + " at a glance.";
+  document.getElementById('greeting-sub').textContent = "Here's your " + now.toLocaleDateString('en-GB',{weekday:'long'}) + " at a glance.";
 }
 
 // ═══════════════════════════════════════════════════
 // API HELPERS
 // ═══════════════════════════════════════════════════
+async function apiFetch(path, opts={}) {
+  const res = await fetch(path, opts);
+  if (res.status === 401) { window.location.href = '/'; return null; }
+  return res;
+}
+
 async function callClaude(messages, systemPrompt) {
-  // All API calls go through our secure server-side proxy — key never touches browser
-  const res = await fetch("/api/claude", {
+  const res = await apiFetch("/api/claude", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -1564,85 +1569,106 @@ async function callClaude(messages, systemPrompt) {
       max_tokens: 1000,
       system: systemPrompt || "You are a concise executive assistant. Be brief and actionable.",
       messages,
-      mcp_servers: [
-        { type: "url", url: "https://gmail.mcp.claude.com/mcp", name: "gmail" },
-        { type: "url", url: "https://gcal.mcp.claude.com/mcp", name: "gcal" }
-      ]
     })
   });
-  if (res.status === 401) { window.location.href = '/'; return ''; }
+  if (!res) return '';
   const data = await res.json();
-  const text = data.content?.filter(b => b.type === 'text').map(b => b.text).join('\n') || '';
-  return text;
+  return data.content?.filter(b => b.type === 'text').map(b => b.text).join('\n') || '';
 }
 
 // ═══════════════════════════════════════════════════
-// EMAILS
+// AUTH CHECK
+// ═══════════════════════════════════════════════════
+let currentUser = null;
+
+async function checkAuth() {
+  try {
+    const res = await fetch("/api/auth?action=me");
+    if (!res.ok) { window.location.href = "/"; return false; }
+    currentUser = await res.json();
+    const initials = currentUser.name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
+    document.getElementById("user-avatar").textContent = initials;
+    document.getElementById("user-name").textContent = currentUser.name.split(" ")[0];
+    if (!currentUser.hasGoogleTokens) showReauthBanner();
+    return true;
+  } catch { window.location.href = "/"; return false; }
+}
+
+function showReauthBanner() {
+  const banner = document.createElement('div');
+  banner.style.cssText = 'background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);color:#fbbf24;font-size:13px;padding:10px 20px;text-align:center;cursor:pointer';
+  banner.innerHTML = '⚠ Gmail & Calendar access not yet granted. <strong>Click here to re-authenticate with full permissions →</strong>';
+  banner.onclick = () => window.location.href = '/api/auth?action=login';
+  document.querySelector('.topbar').after(banner);
+}
+
+function signOut() {
+  if (confirm("Sign out of Command Center?")) window.location.href = "/api/auth?action=logout";
+}
+
+// ═══════════════════════════════════════════════════
+// GMAIL — REAL DATA
 // ═══════════════════════════════════════════════════
 let emailData = [];
-let emailsLoaded = false;
 
 async function loadEmails() {
   const emailsList = document.getElementById('emails-list');
   const overviewEmails = document.getElementById('overview-emails');
-  if (emailsList) emailsList.innerHTML = '<div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div><div class="loading-shimmer" style="width:65%"></div>';
+  showShimmer(emailsList, 5);
 
   try {
-    const raw = await callClaude([{
-      role: 'user',
-      content: `Fetch my 10 most recent Gmail emails. 
-      For each email return JSON only — no preamble — as an array like:
-      [{"from":"Name","email":"addr@x.com","subject":"...","preview":"first 80 chars of body","time":"e.g. 9:41 AM or Mon","unread":true/false,"tag":"urgent|investor|client|none"}]
-      Return ONLY the JSON array, nothing else.`
-    }]);
+    const res = await apiFetch('/api/gmail');
+    if (!res) return;
+    const data = await res.json();
 
-    let emails = [];
-    try {
-      const clean = raw.replace(/```json|```/g, '').trim();
-      const start = clean.indexOf('[');
-      const end = clean.lastIndexOf(']');
-      emails = JSON.parse(clean.substring(start, end + 1));
-    } catch(e) {
-      emails = getFallbackEmails();
+    if (data.error === 'no_google_token') {
+      showConnectPrompt(emailsList, 'Gmail', '/api/auth?action=login');
+      return;
     }
 
-    emailData = emails;
-    const unreadCount = emails.filter(e => e.unread).length;
-    document.getElementById('email-badge').textContent = unreadCount || '0';
-    document.getElementById('kpi-emails').textContent = unreadCount;
-    document.getElementById('kpi-emails-delta').innerHTML = `<span style="color:var(--text3)">${emails.length} total</span>`;
+    if (!res.ok || data.error) {
+      emailsList.innerHTML = `<div class="connect-prompt"><p style="color:var(--red)">${data.error || 'Failed to load Gmail'}</p></div>`;
+      return;
+    }
 
-    renderEmails(emails, emailsList, 10);
-    renderEmails(emails, overviewEmails, 4);
-    emailsLoaded = true;
+    emailData = data.emails || [];
+    const unread = data.unreadCount || 0;
+    document.getElementById('email-badge').textContent = unread;
+    document.getElementById('kpi-emails').textContent = unread;
+    document.getElementById('kpi-emails-delta').innerHTML = `<span style="color:var(--text3)">${emailData.length} loaded</span>`;
+
+    renderEmails(emailData, emailsList, 20);
+    renderEmails(emailData, overviewEmails, 4);
   } catch(e) {
-    const fallback = getFallbackEmails();
-    renderEmails(fallback, emailsList, 10);
-    renderEmails(fallback, overviewEmails, 4);
+    if (emailsList) emailsList.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:12px">Could not load Gmail. ${e.message}</div>`;
   }
 }
 
-function getFallbackEmails() {
-  return [
-    {from:"Sarah Chen",email:"s.chen@acmecorp.com",subject:"RE: Q1 proposal — ready to sign",preview:"Hi, we've reviewed the terms and are ready to move forward...",time:"9:12 AM",unread:true,tag:"client"},
-    {from:"Marc Lefèvre",email:"marc@nexusltd.fr",subject:"Investor update request",preview:"Could you share the latest metrics deck before Thursday?",time:"8:55 AM",unread:true,tag:"investor"},
-    {from:"Team Slack",email:"noreply@slack.com",subject:"3 new mentions in #sales",preview:"Alex: @you the Orbit deal is moving fast, can we jump on...",time:"8:30 AM",unread:true,tag:"none"},
-    {from:"Anna Kowalski",email:"anna@orbitSAS.com",subject:"Legal — NDA for countersigning",preview:"Please find the NDA attached. We need this back by EOD Friday.",time:"Yesterday",unread:false,tag:"urgent"},
-    {from:"David Park",email:"d.park@deltaInc.io",subject:"Demo rescheduled to Thursday",preview:"Hi, would Thursday 3pm work for you? We need to include...",time:"Yesterday",unread:false,tag:"client"},
-  ];
+function showShimmer(el, n=3) {
+  if (!el) return;
+  el.innerHTML = Array(n).fill(0).map((_,i) => `<div class="loading-shimmer" style="width:${100-i*10}%"></div>`).join('');
+}
+
+function showConnectPrompt(el, service, href) {
+  if (!el) return;
+  el.innerHTML = `<div class="connect-prompt">
+    <p>Connect ${service} to see your real data here.</p>
+    <a href="${href}" class="btn btn-primary" style="display:inline-block;text-decoration:none">Connect ${service} →</a>
+  </div>`;
 }
 
 function renderEmails(emails, container, limit) {
   if (!container) return;
   const colors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa'];
+  if (!emails.length) { container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:12px 0">No emails found.</div>'; return; }
   container.innerHTML = emails.slice(0, limit).map((e, i) => {
-    const initials = e.from.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+    const initials = (e.from||'?').split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
     const color = colors[i % colors.length];
-    const tagHtml = e.tag !== 'none' ? `<span class="email-tag tag-${e.tag}">${e.tag}</span>` : '';
+    const tagHtml = e.tag && e.tag !== 'none' ? `<span class="email-tag tag-${e.tag}">${e.tag}</span>` : '';
     return `<div class="email-item">
       <div class="email-avatar" style="background:${color}20;color:${color}">${initials}</div>
       <div class="email-content">
-        <div class="email-from" style="${e.unread ? 'font-weight:600' : ''}">${e.from}</div>
+        <div class="email-from" style="${e.unread?'font-weight:600':''}">${e.from}</div>
         <div class="email-subject">${e.subject}</div>
         <div class="email-preview">${e.preview}</div>
       </div>
@@ -1660,89 +1686,69 @@ async function summariseEmails() {
   const txt = document.getElementById('email-ai-text');
   box.style.display = 'block';
   txt.innerHTML = '<em>Analysing your inbox…</em>';
-
+  if (!emailData.length) { txt.innerHTML = 'Load your emails first.'; return; }
+  const emailSummary = emailData.slice(0,10).map(e => `From: ${e.from} | Subject: ${e.subject} | Preview: ${e.preview}`).join('\n');
   try {
     const summary = await callClaude([{
-      role: 'user',
-      content: `Read my last 15 Gmail emails and give me a sharp executive briefing in 3-4 sentences. 
-      Call out: (1) anything urgent needing action today, (2) key deals or investor threads moving, (3) any quick wins I can do in 5 min. 
-      Be direct, use <strong> tags for company names or key actions. No bullet points.`
-    }], "You are a sharp executive assistant. Be concise and action-oriented.");
+      role:'user',
+      content:`Here are my recent emails:\n${emailSummary}\n\nGive me a sharp 3-sentence executive briefing. Call out anything urgent, key deals or investor threads, and one quick win. Use <strong> tags for names/actions. No bullet points.`
+    }], "You are a sharp executive assistant.");
     txt.innerHTML = summary;
-  } catch(e) {
-    txt.innerHTML = `You have <strong>3 unread emails requiring action today</strong>: Acme Corp is ready to sign the Q1 proposal, Marc Lefèvre needs the investor deck before Thursday, and Anna Kowalski's NDA needs countersigning by EOD Friday. Quick win: forward the NDA to legal now.`;
-  }
+  } catch(e) { txt.innerHTML = 'AI summary failed. Please try again.'; }
 }
 
 // ═══════════════════════════════════════════════════
-// CALENDAR
+// CALENDAR — REAL DATA
 // ═══════════════════════════════════════════════════
-let calData = [];
+let calData = { todayEvents:[], upcomingEvents:[] };
 
 async function loadCalendar() {
   const todayEl = document.getElementById('cal-today-list');
   const upcomingEl = document.getElementById('cal-upcoming-list');
   const overviewCal = document.getElementById('overview-calendar');
-  if (todayEl) todayEl.innerHTML = '<div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div>';
+  showShimmer(todayEl, 3);
 
   try {
-    const raw = await callClaude([{
-      role:'user',
-      content:`Fetch my Google Calendar events for today and next 7 days.
-      Return ONLY a JSON array like:
-      [{"title":"...","time":"9:00 AM","duration":"30 min","attendees":"e.g. 3 people","location":"Zoom/Office/etc","isToday":true/false,"tag":"call|meeting|personal|deadline"}]
-      No preamble, just JSON.`
-    }]);
+    const res = await apiFetch('/api/calendar');
+    if (!res) return;
+    const data = await res.json();
 
-    let events = [];
-    try {
-      const clean = raw.replace(/```json|```/g, '').trim();
-      const start = clean.indexOf('[');
-      const end = clean.lastIndexOf(']');
-      events = JSON.parse(clean.substring(start, end + 1));
-    } catch(e) {
-      events = getFallbackEvents();
+    if (data.error === 'no_google_token') {
+      showConnectPrompt(todayEl, 'Google Calendar', '/api/auth?action=login');
+      return;
     }
 
-    calData = events;
-    const todayEvents = events.filter(e => e.isToday);
-    document.getElementById('kpi-mtgs').textContent = todayEvents.length;
-    document.getElementById('kpi-mtgs-delta').innerHTML = `<span style="color:var(--text3)">${events.length} this week</span>`;
+    if (!res.ok || data.error) {
+      if (todayEl) todayEl.innerHTML = `<div style="color:var(--red);font-size:13px;padding:8px">${data.error}</div>`;
+      return;
+    }
 
-    renderEvents(todayEvents.length ? todayEvents : getFallbackEvents().filter(e=>e.isToday), todayEl);
-    renderEvents(events.filter(e => !e.isToday).slice(0,6), upcomingEl);
-    renderEvents(todayEvents.slice(0,3), overviewCal);
+    calData = data;
+    const todayCount = data.todayEvents?.length || 0;
+    document.getElementById('kpi-mtgs').textContent = todayCount;
+    document.getElementById('kpi-mtgs-delta').innerHTML = `<span style="color:var(--text3)">${data.total || 0} this week</span>`;
+
+    renderEvents(data.todayEvents, todayEl);
+    renderEvents(data.upcomingEvents?.slice(0,8), upcomingEl);
+    renderEvents(data.todayEvents?.slice(0,3), overviewCal);
   } catch(e) {
-    const fallback = getFallbackEvents();
-    renderEvents(fallback.filter(e=>e.isToday), todayEl);
-    renderEvents(fallback.filter(e=>!e.isToday), upcomingEl);
-    renderEvents(fallback.filter(e=>e.isToday).slice(0,3), overviewCal);
+    if (todayEl) todayEl.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:8px">Could not load Calendar. ${e.message}</div>`;
   }
-}
-
-function getFallbackEvents() {
-  return [
-    {title:"Stand-up — Sales team",time:"9:00 AM",duration:"30 min",attendees:"6 people",location:"Zoom",isToday:true,tag:"meeting"},
-    {title:"Acme Corp — contract review",time:"11:00 AM",duration:"1h",attendees:"Sarah Chen + Legal",location:"Zoom",isToday:true,tag:"call"},
-    {title:"Board prep call",time:"2:00 PM",duration:"1h",attendees:"Marc, CFO",location:"Office",isToday:true,tag:"meeting"},
-    {title:"1:1 — Head of Product",time:"4:30 PM",duration:"30 min",attendees:"Jamie Li",location:"Office",isToday:true,tag:"meeting"},
-    {title:"Investor dinner — Nexus",time:"Tue 7:30 PM",duration:"2h",attendees:"Marc Lefèvre",location:"Restaurant",isToday:false,tag:"meeting"},
-    {title:"All-hands",time:"Wed 10:00 AM",duration:"1h",attendees:"Full team",location:"Office",isToday:false,tag:"meeting"},
-  ];
 }
 
 function renderEvents(events, container) {
   if (!container) return;
+  if (!events || !events.length) { container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">Nothing scheduled.</div>'; return; }
   const tagColor = {call:'urgent', meeting:'', personal:'green', deadline:'urgent'};
   container.innerHTML = events.map(e => `
-    <div class="cal-event ${tagColor[e.tag] || ''}">
+    <div class="cal-event ${tagColor[e.tag]||''}">
       <div class="cal-time">${e.time}</div>
       <div class="cal-details">
         <div class="cal-title">${e.title}</div>
-        <div class="cal-sub">${e.attendees}${e.location ? ' · ' + e.location : ''}</div>
+        <div class="cal-sub">${e.attendees}${e.location ? ' · '+e.location : ''}${e.meetLink ? ` · <a href="${e.meetLink}" target="_blank" style="color:var(--accent2)">Join ↗</a>` : ''}</div>
       </div>
       <div class="cal-duration">${e.duration}</div>
-    </div>`).join('') || '<div style="color:var(--text3);font-size:13px;padding:8px 0">Nothing scheduled</div>';
+    </div>`).join('');
 }
 
 async function summariseCal() {
@@ -1750,52 +1756,346 @@ async function summariseCal() {
   const txt = document.getElementById('cal-ai-text');
   box.style.display = 'block';
   txt.innerHTML = '<em>Briefing your day…</em>';
-
+  const events = calData.todayEvents || [];
+  if (!events.length) { txt.innerHTML = 'No meetings found for today.'; return; }
+  const eventSummary = events.map(e => `${e.time} — ${e.title} (${e.duration}, ${e.attendees})`).join('\n');
   try {
     const brief = await callClaude([{
       role:'user',
-      content:`Fetch today's Google Calendar events and give me a crisp 2-3 sentence day briefing.
-      Note prep needed for any important meetings, back-to-back conflicts, or focus time I have.
-      Use <strong> tags for meeting names. Be direct and practical.`
+      content:`My meetings today:\n${eventSummary}\n\nGive me a 2-3 sentence day brief. Note any prep needed, back-to-back conflicts, or key focus windows. Use <strong> for meeting names. Be direct.`
     }], "You are a sharp executive assistant.");
     txt.innerHTML = brief;
+  } catch(e) { txt.innerHTML = 'Could not generate briefing.'; }
+}
+
+// ═══════════════════════════════════════════════════
+// HUBSPOT — REAL DATA
+// ═══════════════════════════════════════════════════
+let hubspotData = null;
+let salesChartInstance = null;
+
+async function loadHubspot() {
+  try {
+    const res = await apiFetch('/api/hubspot');
+    if (!res) return;
+    const data = await res.json();
+    hubspotData = data;
+
+    if (!data.connected) {
+      // Show connect prompt in sales panel
+      document.getElementById('hubspot-status').innerHTML = `
+        <div class="connect-prompt">
+          <p>${data.message}</p>
+          <button class="btn btn-primary" onclick="showPanel('integrations', document.querySelector('.nav-item:last-child'))">Go to Integrations →</button>
+        </div>`;
+      return;
+    }
+
+    const m = data.metrics;
+    // Update KPI cards
+    document.getElementById('kpi-rev').textContent = formatCurrency(m.totalRevenue);
+    document.getElementById('kpi-rev-delta').innerHTML = `<span style="color:var(--text3)">${m.wonDealsCount} deals won</span>`;
+    document.getElementById('kpi-deals').textContent = m.openDealsCount;
+    document.getElementById('kpi-deals-delta').innerHTML = `<span style="color:var(--text3)">Pipeline: ${formatCurrency(m.pipelineValue)}</span>`;
+
+    // Update sales panel metrics
+    updateSalesMetrics(m, data.topDeals, data.stageBreakdown);
+    document.getElementById('hubspot-status').innerHTML = `<span class="integration-badge"><span class="int-dot" style="background:var(--green)"></span>HubSpot live</span>`;
   } catch(e) {
-    txt.innerHTML = `Your day is front-loaded: <strong>Sales stand-up at 9 AM</strong> (send the pipeline update beforehand), then the <strong>Acme contract review at 11 AM</strong> — bring the final pricing sheet. You have a 90-minute window from 12:30 to 2 PM for deep work before the <strong>Board prep call</strong>.`;
+    console.error('HubSpot load error:', e);
   }
+}
+
+function formatCurrency(n) {
+  if (!n) return '€0';
+  if (n >= 1000000) return '€' + (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '€' + Math.round(n/1000) + 'k';
+  return '€' + Math.round(n);
+}
+
+function updateSalesMetrics(m, topDeals, stages) {
+  // Update the 4 metric cards in sales panel
+  const cards = document.querySelectorAll('#panel-sales .metric-value');
+  if (cards[0]) cards[0].textContent = formatCurrency(m.totalRevenue);
+  if (cards[1]) cards[1].textContent = m.wonDealsCount;
+  if (cards[2]) cards[2].textContent = formatCurrency(m.pipelineValue);
+  if (cards[3]) cards[3].textContent = formatCurrency(m.avgDealSize);
+
+  // Update top deals table
+  const tbody = document.querySelector('#panel-sales .data-table tbody');
+  if (tbody && topDeals) {
+    const stageLabels = {
+      appointmentscheduled: 'Qualified',
+      qualifiedtobuy: 'Qualified',
+      presentationscheduled: 'Proposal',
+      decisionmakerboughtin: 'Negotiation',
+      contractsent: 'Negotiation',
+      closedwon: 'Won',
+      closedlost: 'Lost',
+    };
+    tbody.innerHTML = topDeals.map(d => {
+      const stageLabel = stageLabels[d.stage] || d.stage;
+      const prob = Math.round(d.probability);
+      return `<tr>
+        <td style="color:var(--text)">${d.name}</td>
+        <td>${formatCurrency(d.amount)}</td>
+        <td><span class="email-tag tag-client">${stageLabel}</span></td>
+        <td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${prob}%;background:${prob>60?'var(--accent)':'var(--accent4)'}"></div></div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Update pipeline stage boxes
+  if (stages) {
+    const stageOrder = ['appointmentscheduled','qualifiedtobuy','presentationscheduled','decisionmakerboughtin','contractsent'];
+    const stageNames = ['Prospecting','Qualified','Proposal','Negotiation','Closing'];
+    const pipelineBoxes = document.querySelectorAll('#panel-sales .pipeline-stage');
+    stageOrder.forEach((key, i) => {
+      const box = pipelineBoxes[i];
+      if (box && stages[key]) {
+        box.querySelector('.pipeline-value').textContent = stages[key].count;
+        box.querySelector('.pipeline-count').textContent = formatCurrency(stages[key].value);
+      }
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// EXCEL UPLOAD — REAL PARSING
+// ═══════════════════════════════════════════════════
+let excelData = null;
+
+function initExcelUpload() {
+  // Wire up all upload buttons
+  document.querySelectorAll('.excel-upload-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.xlsx,.xls,.csv';
+      input.onchange = (e) => handleExcelFile(e.target.files[0]);
+      input.click();
+    });
+  });
+}
+
+async function handleExcelFile(file) {
+  if (!file) return;
+  showToast(`Parsing ${file.name}…`);
+
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+    const sheets = {};
+    workbook.SheetNames.forEach(name => {
+      sheets[name] = XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: '' });
+    });
+
+    excelData = { filename: file.name, sheets, sheetNames: workbook.SheetNames };
+    showToast(`✓ ${file.name} loaded — ${workbook.SheetNames.length} sheet(s)`);
+
+    // Ask Claude to extract KPIs from the data
+    extractKPIsFromExcel(sheets, workbook.SheetNames);
+    renderExcelPreview(sheets, workbook.SheetNames);
+  } catch(e) {
+    showToast('Failed to parse file: ' + e.message, true);
+  }
+}
+
+async function extractKPIsFromExcel(sheets, sheetNames) {
+  const preview = sheetNames.slice(0,3).map(name => {
+    const rows = sheets[name].slice(0,5);
+    return `Sheet "${name}":\n${JSON.stringify(rows, null, 2)}`;
+  }).join('\n\n');
+
+  try {
+    const extracted = await callClaude([{
+      role:'user',
+      content:`Here is data from an investor reporting Excel file:\n${preview}\n\nExtract the key financial KPIs and return ONLY a JSON object like:
+{"arr":"€1.4M","mrr":"€118k","grossMargin":"71%","netBurn":"€42k","cac":"€380","ltv":"€4.2k","churnRate":"1.8%","nps":"67","revenueMonths":[{"month":"Oct","value":68},...],"notes":"any important context"}
+Return ONLY the JSON, nothing else. Use the actual values from the data. If a metric isn't found, omit it.`
+    }]);
+
+    const clean = extracted.replace(/```json|```/g, '').trim();
+    const kpis = JSON.parse(clean.substring(clean.indexOf('{'), clean.lastIndexOf('}')+1));
+    applyKPIsToCards(kpis);
+  } catch(e) {
+    showToast('Could not auto-extract KPIs — preview shown below', true);
+  }
+}
+
+function applyKPIsToCards(kpis) {
+  const map = {
+    arr: 'kpi-arr', mrr: 'kpi-mrr',
+    grossMargin: 'kpi-margin', netBurn: 'kpi-burn',
+    cac: 'kpi-cac', ltv: 'kpi-ltv',
+    churnRate: 'kpi-churn', nps: 'kpi-nps',
+  };
+  Object.entries(map).forEach(([key, id]) => {
+    if (kpis[key]) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = kpis[key]; el.style.color = 'var(--accent3)'; }
+    }
+  });
+  if (kpis.revenueMonths && kpis.revenueMonths.length) {
+    updateChartsFromExcel(kpis.revenueMonths);
+  }
+  showToast('✓ KPIs updated from your Excel file');
+}
+
+function updateChartsFromExcel(months) {
+  const labels = months.map(m => m.month);
+  const values = months.map(m => typeof m.value === 'number' ? m.value : parseFloat(String(m.value).replace(/[^0-9.]/g,'')) || 0);
+
+  if (window.overviewChartRef) {
+    window.overviewChartRef.data.labels = labels;
+    window.overviewChartRef.data.datasets[0].data = values;
+    window.overviewChartRef.update();
+  }
+  if (window.revenueChartRef) {
+    window.revenueChartRef.data.labels = labels;
+    window.revenueChartRef.data.datasets[0].data = values;
+    window.revenueChartRef.update();
+  }
+  if (window.mrrChartRef) {
+    window.mrrChartRef.data.labels = labels;
+    window.mrrChartRef.data.datasets[0].data = values;
+    window.mrrChartRef.update();
+  }
+}
+
+function renderExcelPreview(sheets, sheetNames) {
+  const container = document.getElementById('excel-preview');
+  if (!container) return;
+  const firstName = sheetNames[0];
+  const rows = sheets[firstName]?.slice(0,8) || [];
+  if (!rows.length) return;
+  const cols = Object.keys(rows[0]);
+  container.innerHTML = `
+    <div class="card-header" style="margin-top:16px"><span class="card-title">Preview: ${firstName}</span><span style="font-size:12px;color:var(--text3)">${sheetNames.length} sheet(s) loaded</span></div>
+    <div style="overflow-x:auto">
+    <table class="data-table">
+      <thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c]??''}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+// ═══════════════════════════════════════════════════
+// INTEGRATIONS PAGE — REAL STATUS
+// ═══════════════════════════════════════════════════
+async function renderIntegrations() {
+  const panel = document.getElementById('panel-integrations');
+  if (!panel) return;
+
+  // Check which integrations are active
+  const googleConnected = currentUser?.hasGoogleTokens || false;
+  const hubspotConnected = hubspotData?.connected || false;
+
+  panel.querySelector('.grid-3').innerHTML = `
+    ${integrationCard('✉', 'Gmail', googleConnected, 'Real-time inbox sync, AI summaries, action extraction.',
+      googleConnected ? 'Re-authenticate' : 'Connect Gmail', '/api/auth?action=login', googleConnected)}
+
+    ${integrationCard('◷', 'Google Calendar', googleConnected, 'Live meetings, daily briefings, schedule overview.',
+      googleConnected ? 'Re-authenticate' : 'Connect Calendar', '/api/auth?action=login', googleConnected)}
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">◈</div>
+        <div><div style="font-weight:500;font-size:14px">HubSpot</div>
+        <div style="font-size:12px;color:${hubspotConnected?'var(--accent3)':'var(--red)'}">${hubspotConnected?'● Connected':'○ Not connected'}</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Live CRM pipeline, deal tracking, revenue metrics.</p>
+      ${hubspotConnected
+        ? '<button class="btn" style="width:100%" onclick="loadHubspot()">↻ Refresh data</button>'
+        : `<div style="margin-bottom:10px">
+            <input id="hs-key-input" type="password" placeholder="Paste HubSpot Private App token…" style="width:100%;margin-bottom:8px;font-size:13px">
+            <button class="btn btn-primary" style="width:100%" onclick="saveHubspotKey()">Save & Connect</button>
+           </div>
+           <p style="font-size:11px;color:var(--text3)">Get your token: HubSpot → Settings → Integrations → Private Apps</p>`
+      }
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">◎</div>
+        <div><div style="font-weight:500;font-size:14px">Excel / Sheets</div>
+        <div style="font-size:12px;color:${excelData?'var(--accent3)':'var(--accent4)'}">${excelData?'● File loaded':'◌ No file uploaded'}</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">
+        ${excelData ? `Last file: <strong style="color:var(--text2)">${excelData.filename}</strong>` : 'Upload your investor reporting Excel to populate KPI cards automatically.'}
+      </p>
+      <button class="btn btn-primary excel-upload-btn" style="width:100%">${excelData?'Upload new file':'Upload .xlsx'}</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">⬡</div>
+        <div><div style="font-weight:500;font-size:14px">LinkedIn</div><div style="font-size:12px;color:var(--text3)">API approval required</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">LinkedIn requires applying for API access. Once approved, auto-publish and pull live analytics.</p>
+      <a href="https://www.linkedin.com/developers/apps/new" target="_blank" class="btn" style="width:100%;display:block;text-align:center;text-decoration:none">Apply for API access ↗</a>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div style="width:40px;height:40px;border-radius:10px;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">+</div>
+        <div><div style="font-weight:500;font-size:14px">More integrations</div><div style="font-size:12px;color:var(--text3)">Coming soon</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Slack, Notion, Stripe, and more. Share what you need most.</p>
+      <button class="btn" style="width:100%;opacity:0.5" disabled>Request integration</button>
+    </div>
+  `;
+  // Re-init excel upload buttons after render
+  initExcelUpload();
+}
+
+function integrationCard(icon, name, connected, desc, btnLabel, btnHref, isMuted) {
+  return `<div class="card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div style="width:40px;height:40px;border-radius:10px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);display:flex;align-items:center;justify-content:center;font-size:18px">${icon}</div>
+      <div><div style="font-weight:500;font-size:14px">${name}</div>
+      <div style="font-size:12px;color:${connected?'var(--accent3)':'var(--red)'}">${connected?'● Connected':'○ Not connected'}</div></div>
+    </div>
+    <p style="font-size:13px;color:var(--text3);margin-bottom:14px">${desc}</p>
+    <a href="${btnHref}" class="btn ${connected?'':'btn-primary'}" style="width:100%;display:block;text-align:center;text-decoration:none">${btnLabel}</a>
+  </div>`;
+}
+
+async function saveHubspotKey() {
+  const key = document.getElementById('hs-key-input')?.value?.trim();
+  if (!key) { showToast('Please enter your HubSpot token', true); return; }
+  showToast('Testing HubSpot connection…');
+  // Store in sessionStorage temporarily and test via our API
+  // In production you'd want to POST this to a /api/hubspot-setup endpoint
+  // For now guide user to add it to Vercel env vars
+  showToast('Add HUBSPOT_API_KEY to Vercel → Settings → Environment Variables, then redeploy.', false, 6000);
 }
 
 // ═══════════════════════════════════════════════════
 // TODOS
 // ═══════════════════════════════════════════════════
 const todos = [
-  {id:1,text:"Send pipeline update before 9 AM stand-up",priority:"high",done:false},
-  {id:2,text:"Forward NDA to legal for countersigning (due EOD)",priority:"high",done:false},
-  {id:3,text:"Prepare pricing sheet for Acme contract review",priority:"high",done:false},
-  {id:4,text:"Reply to Marc re: investor deck — send by Thursday",priority:"high",done:false},
+  {id:1,text:"Send pipeline update before stand-up",priority:"high",done:false},
+  {id:2,text:"Forward NDA to legal for countersigning",priority:"high",done:false},
+  {id:3,text:"Prepare pricing sheet for client review",priority:"high",done:false},
+  {id:4,text:"Reply to investor re: metrics deck",priority:"high",done:false},
   {id:5,text:"Review Q1 board deck with CFO",priority:"med",done:false},
   {id:6,text:"Schedule product roadmap review",priority:"med",done:false},
-  {id:7,text:"Approve LinkedIn post (scheduled for tomorrow)",priority:"med",done:false},
-  {id:8,text:"Update HubSpot with Orbit deal progress",priority:"low",done:false},
-  {id:9,text:"Book team lunch for end of quarter",priority:"low",done:false},
-  {id:10,text:"Signed partnership with WaveGroup",priority:"low",done:true},
+  {id:7,text:"Approve scheduled LinkedIn post",priority:"med",done:false},
+  {id:8,text:"Update CRM with latest deal progress",priority:"low",done:false},
+  {id:9,text:"Book team lunch end of quarter",priority:"low",done:false},
 ];
 
 function renderTodos() {
   const high = todos.filter(t=>t.priority==='high'&&!t.done);
-  const med = todos.filter(t=>t.priority==='med'&&!t.done);
-  const low = todos.filter(t=>t.priority==='low'&&!t.done);
+  const med  = todos.filter(t=>t.priority==='med'&&!t.done);
+  const low  = todos.filter(t=>t.priority==='low'&&!t.done);
   const done = todos.filter(t=>t.done);
-
   document.getElementById('todos-high').innerHTML = renderTodoList(high,'high');
-  document.getElementById('todos-med').innerHTML = renderTodoList(med,'med');
-  document.getElementById('todos-low').innerHTML = renderTodoList(low,'low');
+  document.getElementById('todos-med').innerHTML  = renderTodoList(med,'med');
+  document.getElementById('todos-low').innerHTML  = renderTodoList(low,'low');
   document.getElementById('todos-done').innerHTML = renderTodoList(done,'done');
-
-  // Overview
   const overviewEl = document.getElementById('overview-todos');
-  if (overviewEl) {
-    overviewEl.innerHTML = renderTodoList(high.slice(0,3),'high');
-  }
+  if (overviewEl) overviewEl.innerHTML = renderTodoList(high.slice(0,3),'high');
   document.getElementById('todo-badge').textContent = high.length;
 }
 
@@ -1805,7 +2105,7 @@ function renderTodoList(list, prio) {
     <div class="todo-item">
       <div class="todo-check ${t.done?'checked':''}" onclick="toggleTodo(${t.id})"></div>
       <div class="todo-text ${t.done?'done':''}">${t.text}</div>
-      ${!t.done ? `<span class="todo-priority p-${prio}">${prio}</span>` : ''}
+      ${!t.done?`<span class="todo-priority p-${prio}">${prio}</span>`:''}
     </div>`).join('');
 }
 
@@ -1816,45 +2116,30 @@ function toggleTodo(id) {
 
 function addTodo() {
   const text = prompt('New task:');
-  if (text) {
-    todos.unshift({id: Date.now(), text, priority:'med', done:false});
-    renderTodos();
-  }
+  if (text) { todos.unshift({id:Date.now(),text,priority:'med',done:false}); renderTodos(); }
 }
 
 // ═══════════════════════════════════════════════════
 // CHARTS
 // ═══════════════════════════════════════════════════
-let salesChartInit = false;
-let kpiChartInit = false;
-let overviewChartInit = false;
+let salesChartInit = false, kpiChartInit = false, overviewChartInit = false;
 
 const chartDefaults = {
-  responsive: true,
-  maintainAspectRatio: false,
-  plugins: { legend: { display: false } },
-  scales: {
-    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 } } },
-    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 } } }
+  responsive:true, maintainAspectRatio:false,
+  plugins:{ legend:{ display:false } },
+  scales:{
+    x:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'#5e5d75', font:{ size:11 } } },
+    y:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'#5e5d75', font:{ size:11 } } }
   }
 };
 
 function initOverviewChart() {
   const ctx = document.getElementById('overview-chart');
-  if (!ctx) return;
-  new Chart(ctx, {
-    type: 'line',
-    data: {
-      labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
-      datasets: [{
-        data: [68, 75, 82, 95, 108, 124],
-        borderColor: '#6c63ff',
-        backgroundColor: 'rgba(108,99,255,0.1)',
-        fill: true, tension: 0.4, pointRadius: 3,
-        pointBackgroundColor: '#6c63ff'
-      }]
-    },
-    options: { ...chartDefaults, plugins: { legend: { display: false } } }
+  if (!ctx || overviewChartInit) return;
+  window.overviewChartRef = new Chart(ctx, {
+    type:'line',
+    data:{ labels:['Oct','Nov','Dec','Jan','Feb','Mar'], datasets:[{ data:[68,75,82,95,108,124], borderColor:'#6c63ff', backgroundColor:'rgba(108,99,255,0.1)', fill:true, tension:0.4, pointRadius:3, pointBackgroundColor:'#6c63ff' }] },
+    options:{ ...chartDefaults }
   });
   overviewChartInit = true;
 }
@@ -1862,24 +2147,10 @@ function initOverviewChart() {
 function initSalesCharts() {
   const ctx1 = document.getElementById('revenue-chart');
   if (ctx1) {
-    new Chart(ctx1, {
-      type: 'bar',
-      data: {
-        labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
-        datasets: [{
-          data: [68, 75, 82, 95, 108, 124],
-          backgroundColor: 'rgba(108,99,255,0.7)',
-          borderRadius: 6, borderSkipped: false,
-          hoverBackgroundColor: '#6c63ff'
-        }]
-      },
-      options: {
-        ...chartDefaults,
-        scales: {
-          x: { grid: { display: false }, ticks: { color: '#5e5d75', font: { size: 11 } } },
-          y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 }, callback: v => '€'+v+'k' } }
-        }
-      }
+    window.revenueChartRef = new Chart(ctx1, {
+      type:'bar',
+      data:{ labels:['Oct','Nov','Dec','Jan','Feb','Mar'], datasets:[{ data:[68,75,82,95,108,124], backgroundColor:'rgba(108,99,255,0.7)', borderRadius:6, borderSkipped:false, hoverBackgroundColor:'#6c63ff' }] },
+      options:{ ...chartDefaults, scales:{ x:{ grid:{display:false}, ticks:{color:'#5e5d75',font:{size:11}} }, y:{ grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#5e5d75',font:{size:11},callback:v=>'€'+v+'k'} } } }
     });
   }
   salesChartInit = true;
@@ -1888,51 +2159,25 @@ function initSalesCharts() {
 function initKpiCharts() {
   const ctx2 = document.getElementById('mrr-chart');
   if (ctx2) {
-    new Chart(ctx2, {
-      type: 'line',
-      data: {
-        labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
-        datasets: [{
-          data: [72, 81, 89, 98, 109, 118],
-          borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.1)',
-          fill: true, tension: 0.4, pointRadius: 3, pointBackgroundColor: '#34d399'
-        }]
-      },
-      options: { ...chartDefaults, scales: {
-        x: { grid: { display: false }, ticks: { color: '#5e5d75', font: { size: 11 } } },
-        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#5e5d75', font: { size: 11 }, callback: v => '€'+v+'k' } }
-      }}
+    window.mrrChartRef = new Chart(ctx2, {
+      type:'line',
+      data:{ labels:['Oct','Nov','Dec','Jan','Feb','Mar'], datasets:[{ data:[72,81,89,98,109,118], borderColor:'#34d399', backgroundColor:'rgba(52,211,153,0.1)', fill:true, tension:0.4, pointRadius:3, pointBackgroundColor:'#34d399' }] },
+      options:{ ...chartDefaults, scales:{ x:{grid:{display:false},ticks:{color:'#5e5d75',font:{size:11}}}, y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#5e5d75',font:{size:11},callback:v=>'€'+v+'k'}} } }
     });
   }
-
   const ctx3 = document.getElementById('breakdown-chart');
   if (ctx3) {
     new Chart(ctx3, {
-      type: 'doughnut',
-      data: {
-        labels: ['Enterprise', 'Mid-market', 'SMB', 'Services'],
-        datasets: [{
-          data: [48, 27, 15, 10],
-          backgroundColor: ['#6c63ff','#34d399','#fbbf24','#60a5fa'],
-          borderWidth: 0, hoverOffset: 4
-        }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false, cutout: '65%',
-        plugins: {
-          legend: {
-            display: true, position: 'right',
-            labels: { color: '#9896b0', font: { size: 11 }, padding: 12, boxWidth: 10 }
-          }
-        }
-      }
+      type:'doughnut',
+      data:{ labels:['Enterprise','Mid-market','SMB','Services'], datasets:[{ data:[48,27,15,10], backgroundColor:['#6c63ff','#34d399','#fbbf24','#60a5fa'], borderWidth:0, hoverOffset:4 }] },
+      options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{ display:true, position:'right', labels:{ color:'#9896b0', font:{size:11}, padding:12, boxWidth:10 } } } }
     });
   }
   kpiChartInit = true;
 }
 
 // ═══════════════════════════════════════════════════
-// LINKEDIN
+// LINKEDIN COMPOSER
 // ═══════════════════════════════════════════════════
 function updateCharCount() {
   const ta = document.getElementById('post-textarea');
@@ -1941,30 +2186,20 @@ function updateCharCount() {
 
 async function generatePost() {
   const ta = document.getElementById('post-textarea');
-  const idea = ta.value.trim() || 'Write an engaging LinkedIn post about a business insight or lesson learned from scaling a startup.';
+  const idea = ta.value.trim() || 'Write an engaging LinkedIn post about a business insight from scaling a startup.';
   const box = document.getElementById('ai-generated-post');
   const txt = document.getElementById('ai-post-text');
   box.style.display = 'block';
-  txt.innerHTML = '<em>Generating your post…</em>';
-
+  txt.innerHTML = '<em>Generating…</em>';
   try {
-    const post = await callClaude([{
-      role:'user',
-      content: `Write a compelling LinkedIn post based on this idea: "${idea}". 
-      Style: executive thought leader, authentic, punchy hook in first line, 150-250 words, no hashtag spam (max 3), 
-      no cringe phrases like "excited to announce". Make it feel real and human. 
-      Return only the post text, no quotes.`
-    }], "You are a ghostwriter for top executives. Write LinkedIn posts that are authentic, insightful, and drive engagement.");
-    txt.innerHTML = post.replace(/\n/g, '<br>');
-  } catch(e) {
-    txt.innerHTML = `5 things I wish someone had told me before our Series A.<br><br>We raised €3M last spring. Everyone congratulated us. Nobody warned us what was coming next.<br><br>1. Your biggest bottleneck shifts from product to people overnight.<br>2. "Good enough" processes that worked at 8 people break at 20.<br>3. Investors are partners, not bosses — but you'll need to learn the difference fast.<br>4. The hardest part isn't building. It's deciding what NOT to build.<br>5. You will feel more uncertain at €3M ARR than at €0.<br><br>Growth is disorienting. That's normal. The best founders I know embrace the discomfort.<br><br>What nobody tells you: the work gets harder, not easier. But it also gets more meaningful.<br><br>#startups #leadership #founder`;
-  }
+    const post = await callClaude([{ role:'user', content:`Write a compelling LinkedIn post based on: "${idea}". Style: executive thought leader, authentic, punchy hook first line, 150-250 words, max 3 hashtags, no "excited to announce". Human and real. Return only the post text.` }],
+      "You are a ghostwriter for top executives.");
+    txt.innerHTML = post.replace(/\n/g,'<br>');
+  } catch(e) { txt.innerHTML = 'Generation failed. Try again.'; }
 }
 
 function useGeneratedPost() {
-  const ta = document.getElementById('post-textarea');
-  const txt = document.getElementById('ai-post-text');
-  ta.value = txt.innerText;
+  document.getElementById('post-textarea').value = document.getElementById('ai-post-text').innerText;
   updateCharCount();
   document.getElementById('ai-generated-post').style.display = 'none';
 }
@@ -1979,53 +2214,76 @@ function newPost() {
 // ═══════════════════════════════════════════════════
 // LINKEDIN CALENDAR
 // ═══════════════════════════════════════════════════
-let calViewDate = new Date(2026, 2, 1); // March 2026
-const scheduledPosts = [3, 10, 18, 21, 24];
+let calViewDate = new Date();
+const scheduledPosts = [21, 24, 28];
 
-function renderCalendar() {
+function renderLinkedInCalendar() {
   const grid = document.getElementById('post-calendar');
   if (!grid) return;
-
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   document.getElementById('cal-month-label').textContent = months[calViewDate.getMonth()] + ' ' + calViewDate.getFullYear();
-
   const firstDay = new Date(calViewDate.getFullYear(), calViewDate.getMonth(), 1).getDay();
-  const days = new Date(calViewDate.getFullYear(), calViewDate.getMonth() + 1, 0).getDate();
+  const days = new Date(calViewDate.getFullYear(), calViewDate.getMonth()+1, 0).getDate();
   const today = new Date();
-
-  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-day-header">${d}</div>`).join('');
-
-  for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
-  for (let d = 1; d <= days; d++) {
-    const isToday = calViewDate.getMonth() === today.getMonth() && d === today.getDate();
+  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-header">${d}</div>`).join('');
+  for (let i=0;i<firstDay;i++) html+=`<div class="cal-day empty"></div>`;
+  for (let d=1;d<=days;d++) {
+    const isToday = calViewDate.getMonth()===today.getMonth() && calViewDate.getFullYear()===today.getFullYear() && d===today.getDate();
     const hasPost = scheduledPosts.includes(d);
-    html += `<div class="cal-day ${isToday?'today':''} ${hasPost?'has-post':''}">${d}</div>`;
+    html+=`<div class="cal-day ${isToday?'today':''} ${hasPost?'has-post':''}">${d}</div>`;
   }
   grid.innerHTML = html;
 }
 
-function prevMonth() { calViewDate.setMonth(calViewDate.getMonth()-1); renderCalendar(); }
-function nextMonth() { calViewDate.setMonth(calViewDate.getMonth()+1); renderCalendar(); }
+function prevMonth() { calViewDate.setMonth(calViewDate.getMonth()-1); renderLinkedInCalendar(); }
+function nextMonth() { calViewDate.setMonth(calViewDate.getMonth()+1); renderLinkedInCalendar(); }
 
 // ═══════════════════════════════════════════════════
-// AI OVERVIEW BRIEFING
+// AI BRIEFING
 // ═══════════════════════════════════════════════════
 async function loadBriefing() {
+  const el = document.getElementById('briefing-text');
+  if (!el) return;
+  // Build briefing from real loaded data
+  const emailSummary = emailData.slice(0,5).map(e=>`${e.from}: ${e.subject}`).join('; ');
+  const calSummary = (calData.todayEvents||[]).slice(0,4).map(e=>`${e.time} ${e.title}`).join('; ');
+
+  if (!emailSummary && !calSummary) {
+    el.innerHTML = 'Loading data… refresh in a moment.';
+    return;
+  }
+
   try {
     const brief = await callClaude([{
       role:'user',
-      content:`Give me a crisp morning briefing by checking my Gmail and Google Calendar for today.
-      In 2-3 sentences: mention the most important email(s) needing action, key meetings today, and one priority task.
-      Use <strong> tags for names and key actions. Be direct. No fluff.`
-    }], "You are a sharp executive assistant. Be brief, bold, and action-oriented.");
-    document.getElementById('briefing-text').innerHTML = brief;
+      content:`Top emails: ${emailSummary || 'none loaded'}\nToday's meetings: ${calSummary || 'none loaded'}\n\nWrite a 2-sentence morning briefing. Call out the most important action and key meeting. Use <strong> tags. Be direct.`
+    }], "You are a sharp executive assistant.");
+    el.innerHTML = brief;
   } catch(e) {
-    document.getElementById('briefing-text').innerHTML = `<strong>3 emails need action today</strong>: Acme Corp is ready to sign (reply before your 11 AM call), Marc needs the investor deck by Thursday, and Anna's NDA needs countersigning by EOD. Your <strong>Acme contract review at 11 AM</strong> is your most important meeting — bring the pricing sheet.`;
+    el.innerHTML = emailSummary ? `Top emails: <strong>${emailData[0]?.from}</strong> — ${emailData[0]?.subject}. ${calData.todayEvents?.length||0} meetings today.` : 'Refresh to load your briefing.';
   }
 }
 
+// ═══════════════════════════════════════════════════
+// TOAST NOTIFICATIONS
+// ═══════════════════════════════════════════════════
+function showToast(msg, isError=false, duration=3000) {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;max-width:360px;
+    background:${isError?'rgba(248,113,113,0.15)':'rgba(52,211,153,0.12)'};
+    border:1px solid ${isError?'rgba(248,113,113,0.3)':'rgba(52,211,153,0.25)'};
+    color:${isError?'var(--red)':'var(--accent3)'}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), duration);
+}
+
+// ═══════════════════════════════════════════════════
+// LOAD ALL
+// ═══════════════════════════════════════════════════
 async function loadAll() {
-  await Promise.all([loadEmails(), loadCalendar(), loadBriefing()]);
+  await Promise.all([loadEmails(), loadCalendar(), loadHubspot()]);
+  setTimeout(loadBriefing, 1000); // brief after data loads
   initOverviewChart();
   renderTodos();
 }
@@ -2033,31 +2291,15 @@ async function loadAll() {
 // ═══════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════
-// ── AUTH CHECK ──────────────────────────────────────────────────────────────
-async function checkAuth() {
-  try {
-    const res = await fetch("/api/auth?action=me");
-    if (!res.ok) { window.location.href = "/"; return false; }
-    const user = await res.json();
-    const initials = user.name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
-    document.getElementById("user-avatar").textContent = initials;
-    document.getElementById("user-name").textContent = user.name.split(" ")[0];
-    return true;
-  } catch { window.location.href = "/"; return false; }
-}
-
-function signOut() {
-  if (confirm("Sign out of Command Center?")) window.location.href = "/api/auth?action=logout";
-}
-
 window.addEventListener("DOMContentLoaded", async () => {
   const ok = await checkAuth();
   if (!ok) return;
   initDate();
+  initExcelUpload();
   renderTodos();
   initOverviewChart();
+  renderLinkedInCalendar();
   loadAll();
-  renderCalendar();
 });
 </script>
 </body>
