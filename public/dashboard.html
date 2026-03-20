@@ -1522,6 +1522,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 // ═══════════════════════════════════════════════════
 // NAVIGATION
@@ -1552,32 +1553,7 @@ function initDate() {
 }
 
 // ═══════════════════════════════════════════════════
-// API HELPERS
-// ═══════════════════════════════════════════════════
-async function apiFetch(path, opts={}) {
-  const res = await fetch(path, opts);
-  if (res.status === 401) { window.location.href = '/'; return null; }
-  return res;
-}
-
-async function callClaude(messages, systemPrompt) {
-  const res = await apiFetch("/api/claude", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 1000,
-      system: systemPrompt || "You are a concise executive assistant. Be brief and actionable.",
-      messages,
-    })
-  });
-  if (!res) return '';
-  const data = await res.json();
-  return data.content?.filter(b => b.type === 'text').map(b => b.text).join('\n') || '';
-}
-
-// ═══════════════════════════════════════════════════
-// AUTH CHECK
+// AUTH
 // ═══════════════════════════════════════════════════
 let currentUser = null;
 
@@ -1597,7 +1573,7 @@ async function checkAuth() {
 function showReauthBanner() {
   const banner = document.createElement('div');
   banner.style.cssText = 'background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);color:#fbbf24;font-size:13px;padding:10px 20px;text-align:center;cursor:pointer';
-  banner.innerHTML = '⚠ Gmail & Calendar access not yet granted. <strong>Click here to re-authenticate with full permissions →</strong>';
+  banner.innerHTML = '⚠ Gmail & Calendar access not yet granted. <strong>Click here to re-authenticate →</strong>';
   banner.onclick = () => window.location.href = '/api/auth?action=login';
   document.querySelector('.topbar').after(banner);
 }
@@ -1607,7 +1583,7 @@ function signOut() {
 }
 
 // ═══════════════════════════════════════════════════
-// GMAIL — REAL DATA
+// GMAIL — NO AI, raw data display only
 // ═══════════════════════════════════════════════════
 let emailData = [];
 
@@ -1617,17 +1593,17 @@ async function loadEmails() {
   showShimmer(emailsList, 5);
 
   try {
-    const res = await apiFetch('/api/gmail');
-    if (!res) return;
+    const res = await fetch('/api/gmail');
+    if (res.status === 401) { window.location.href = '/'; return; }
     const data = await res.json();
 
     if (data.error === 'no_google_token') {
       showConnectPrompt(emailsList, 'Gmail', '/api/auth?action=login');
+      showConnectPrompt(overviewEmails, 'Gmail', '/api/auth?action=login');
       return;
     }
-
-    if (!res.ok || data.error) {
-      emailsList.innerHTML = `<div class="connect-prompt"><p style="color:var(--red)">${data.error || 'Failed to load Gmail'}</p></div>`;
+    if (data.error) {
+      showError(emailsList, data.error);
       return;
     }
 
@@ -1637,24 +1613,38 @@ async function loadEmails() {
     document.getElementById('kpi-emails').textContent = unread;
     document.getElementById('kpi-emails-delta').innerHTML = `<span style="color:var(--text3)">${emailData.length} loaded</span>`;
 
+    // Hide AI recap button — no API
+    const recapBtn = document.getElementById('email-recap-btn');
+    if (recapBtn) recapBtn.style.display = 'none';
+
+    // Show smart summary from raw data — no AI needed
+    showEmailSummary(emailData);
+
     renderEmails(emailData, emailsList, 20);
     renderEmails(emailData, overviewEmails, 4);
   } catch(e) {
-    if (emailsList) emailsList.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:12px">Could not load Gmail. ${e.message}</div>`;
+    showError(emailsList, e.message);
   }
 }
 
-function showShimmer(el, n=3) {
-  if (!el) return;
-  el.innerHTML = Array(n).fill(0).map((_,i) => `<div class="loading-shimmer" style="width:${100-i*10}%"></div>`).join('');
-}
+function showEmailSummary(emails) {
+  const box = document.getElementById('email-ai-summary');
+  const txt = document.getElementById('email-ai-text');
+  if (!box || !txt || !emails.length) return;
+  box.style.display = 'block';
 
-function showConnectPrompt(el, service, href) {
-  if (!el) return;
-  el.innerHTML = `<div class="connect-prompt">
-    <p>Connect ${service} to see your real data here.</p>
-    <a href="${href}" class="btn btn-primary" style="display:inline-block;text-decoration:none">Connect ${service} →</a>
-  </div>`;
+  const unread = emails.filter(e => e.unread);
+  const urgent = emails.filter(e => e.tag === 'urgent');
+  const investor = emails.filter(e => e.tag === 'investor');
+  const clients = emails.filter(e => e.tag === 'client');
+
+  let summary = `You have <strong>${unread.length} unread email${unread.length !== 1 ? 's' : ''}</strong> out of ${emails.length} loaded.`;
+  if (urgent.length) summary += ` <strong>${urgent.length} marked urgent</strong>: ${urgent.slice(0,2).map(e=>e.from).join(', ')}.`;
+  if (investor.length) summary += ` <strong>${investor.length} investor thread${investor.length>1?'s':''}</strong>: ${investor.slice(0,2).map(e=>e.from).join(', ')}.`;
+  if (clients.length) summary += ` <strong>${clients.length} client email${clients.length>1?'s':''}</strong> pending.`;
+  if (unread.length > 0) summary += ` Latest unread: <strong>${unread[0].from}</strong> — ${unread[0].subject}.`;
+
+  txt.innerHTML = summary;
 }
 
 function renderEmails(emails, container, limit) {
@@ -1681,24 +1671,8 @@ function renderEmails(emails, container, limit) {
   }).join('');
 }
 
-async function summariseEmails() {
-  const box = document.getElementById('email-ai-summary');
-  const txt = document.getElementById('email-ai-text');
-  box.style.display = 'block';
-  txt.innerHTML = '<em>Analysing your inbox…</em>';
-  if (!emailData.length) { txt.innerHTML = 'Load your emails first.'; return; }
-  const emailSummary = emailData.slice(0,10).map(e => `From: ${e.from} | Subject: ${e.subject} | Preview: ${e.preview}`).join('\n');
-  try {
-    const summary = await callClaude([{
-      role:'user',
-      content:`Here are my recent emails:\n${emailSummary}\n\nGive me a sharp 3-sentence executive briefing. Call out anything urgent, key deals or investor threads, and one quick win. Use <strong> tags for names/actions. No bullet points.`
-    }], "You are a sharp executive assistant.");
-    txt.innerHTML = summary;
-  } catch(e) { txt.innerHTML = 'AI summary failed. Please try again.'; }
-}
-
 // ═══════════════════════════════════════════════════
-// CALENDAR — REAL DATA
+// CALENDAR — NO AI, raw data display only
 // ═══════════════════════════════════════════════════
 let calData = { todayEvents:[], upcomingEvents:[] };
 
@@ -1709,100 +1683,149 @@ async function loadCalendar() {
   showShimmer(todayEl, 3);
 
   try {
-    const res = await apiFetch('/api/calendar');
-    if (!res) return;
+    const res = await fetch('/api/calendar');
+    if (res.status === 401) { window.location.href = '/'; return; }
     const data = await res.json();
 
     if (data.error === 'no_google_token') {
       showConnectPrompt(todayEl, 'Google Calendar', '/api/auth?action=login');
       return;
     }
-
-    if (!res.ok || data.error) {
-      if (todayEl) todayEl.innerHTML = `<div style="color:var(--red);font-size:13px;padding:8px">${data.error}</div>`;
-      return;
-    }
+    if (data.error) { showError(todayEl, data.error); return; }
 
     calData = data;
     const todayCount = data.todayEvents?.length || 0;
     document.getElementById('kpi-mtgs').textContent = todayCount;
     document.getElementById('kpi-mtgs-delta').innerHTML = `<span style="color:var(--text3)">${data.total || 0} this week</span>`;
 
+    // Hide AI brief button — no API
+    const briefBtn = document.getElementById('cal-brief-btn');
+    if (briefBtn) briefBtn.style.display = 'none';
+
+    // Show smart summary from raw data
+    showCalendarSummary(data.todayEvents || []);
+
     renderEvents(data.todayEvents, todayEl);
     renderEvents(data.upcomingEvents?.slice(0,8), upcomingEl);
     renderEvents(data.todayEvents?.slice(0,3), overviewCal);
   } catch(e) {
-    if (todayEl) todayEl.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:8px">Could not load Calendar. ${e.message}</div>`;
+    showError(todayEl, e.message);
   }
+}
+
+function showCalendarSummary(events) {
+  const box = document.getElementById('cal-ai-summary');
+  const txt = document.getElementById('cal-ai-text');
+  if (!box || !txt) return;
+
+  if (!events.length) {
+    box.style.display = 'block';
+    txt.innerHTML = 'No meetings scheduled for today. Clear runway for deep work.';
+    return;
+  }
+
+  box.style.display = 'block';
+  const first = events[0];
+  const last = events[events.length-1];
+  const calls = events.filter(e => e.tag === 'call');
+  const withLinks = events.filter(e => e.meetLink);
+
+  let summary = `<strong>${events.length} meeting${events.length>1?'s':''} today</strong> — from ${first.time} to ${last.time}.`;
+  if (calls.length) summary += ` <strong>${calls.length} call${calls.length>1?'s':''}</strong> including ${calls[0].title}.`;
+  if (withLinks.length) summary += ` ${withLinks.length} with video links ready.`;
+
+  // Detect back-to-back meetings
+  let backToBack = 0;
+  for (let i=1; i<events.length; i++) {
+    if (events[i].time === events[i-1].time) backToBack++;
+  }
+  if (backToBack) summary += ` <strong style="color:var(--accent4)">⚠ Check for overlaps.</strong>`;
+
+  txt.innerHTML = summary;
 }
 
 function renderEvents(events, container) {
   if (!container) return;
-  if (!events || !events.length) { container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">Nothing scheduled.</div>'; return; }
-  const tagColor = {call:'urgent', meeting:'', personal:'green', deadline:'urgent'};
+  if (!events || !events.length) {
+    container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">Nothing scheduled.</div>';
+    return;
+  }
+  const tagColor = { call:'urgent', meeting:'', personal:'green', deadline:'urgent' };
   container.innerHTML = events.map(e => `
     <div class="cal-event ${tagColor[e.tag]||''}">
       <div class="cal-time">${e.time}</div>
       <div class="cal-details">
         <div class="cal-title">${e.title}</div>
-        <div class="cal-sub">${e.attendees}${e.location ? ' · '+e.location : ''}${e.meetLink ? ` · <a href="${e.meetLink}" target="_blank" style="color:var(--accent2)">Join ↗</a>` : ''}</div>
+        <div class="cal-sub">${e.attendees}${e.location?' · '+e.location:''}${e.meetLink?` · <a href="${e.meetLink}" target="_blank" style="color:var(--accent2)">Join ↗</a>`:''}</div>
       </div>
       <div class="cal-duration">${e.duration}</div>
     </div>`).join('');
 }
 
-async function summariseCal() {
-  const box = document.getElementById('cal-ai-summary');
-  const txt = document.getElementById('cal-ai-text');
-  box.style.display = 'block';
-  txt.innerHTML = '<em>Briefing your day…</em>';
-  const events = calData.todayEvents || [];
-  if (!events.length) { txt.innerHTML = 'No meetings found for today.'; return; }
-  const eventSummary = events.map(e => `${e.time} — ${e.title} (${e.duration}, ${e.attendees})`).join('\n');
-  try {
-    const brief = await callClaude([{
-      role:'user',
-      content:`My meetings today:\n${eventSummary}\n\nGive me a 2-3 sentence day brief. Note any prep needed, back-to-back conflicts, or key focus windows. Use <strong> for meeting names. Be direct.`
-    }], "You are a sharp executive assistant.");
-    txt.innerHTML = brief;
-  } catch(e) { txt.innerHTML = 'Could not generate briefing.'; }
+// ═══════════════════════════════════════════════════
+// OVERVIEW BRIEFING — no AI, built from real data
+// ═══════════════════════════════════════════════════
+function buildBriefing() {
+  const el = document.getElementById('briefing-text');
+  if (!el) return;
+
+  const unreadEmails = emailData.filter(e => e.unread);
+  const urgentEmails = emailData.filter(e => e.tag === 'urgent');
+  const todayMeetings = calData.todayEvents || [];
+
+  if (!emailData.length && !todayMeetings.length) {
+    el.innerHTML = 'Loading your data… click <strong>↻ Refresh all</strong> to sync.';
+    return;
+  }
+
+  let parts = [];
+
+  if (unreadEmails.length) {
+    parts.push(`<strong>${unreadEmails.length} unread email${unreadEmails.length>1?'s':''}</strong>${urgentEmails.length ? `, including <strong>${urgentEmails.length} urgent</strong>` : ''}.`);
+    if (unreadEmails[0]) parts.push(`Latest: <strong>${unreadEmails[0].from}</strong> — ${unreadEmails[0].subject}.`);
+  }
+
+  if (todayMeetings.length) {
+    parts.push(`<strong>${todayMeetings.length} meeting${todayMeetings.length>1?'s':''} today</strong> — first up: <strong>${todayMeetings[0].title}</strong> at ${todayMeetings[0].time}.`);
+  } else {
+    parts.push('No meetings scheduled today.');
+  }
+
+  el.innerHTML = parts.join(' ');
 }
 
 // ═══════════════════════════════════════════════════
-// HUBSPOT — REAL DATA
+// HUBSPOT — real data, no AI
 // ═══════════════════════════════════════════════════
 let hubspotData = null;
-let salesChartInstance = null;
 
 async function loadHubspot() {
   try {
-    const res = await apiFetch('/api/hubspot');
-    if (!res) return;
+    const res = await fetch('/api/hubspot');
+    if (res.status === 401) { window.location.href = '/'; return; }
     const data = await res.json();
     hubspotData = data;
 
+    const statusEl = document.getElementById('hubspot-status');
+
     if (!data.connected) {
-      // Show connect prompt in sales panel
-      document.getElementById('hubspot-status').innerHTML = `
-        <div class="connect-prompt">
-          <p>${data.message}</p>
-          <button class="btn btn-primary" onclick="showPanel('integrations', document.querySelector('.nav-item:last-child'))">Go to Integrations →</button>
-        </div>`;
+      if (statusEl) statusEl.innerHTML = `<div class="connect-prompt">
+        <p>${data.message}</p>
+        <button class="btn btn-primary" onclick="showPanel('integrations', document.querySelector('.nav-item:last-child'))">Go to Integrations →</button>
+      </div>`;
       return;
     }
 
     const m = data.metrics;
-    // Update KPI cards
     document.getElementById('kpi-rev').textContent = formatCurrency(m.totalRevenue);
     document.getElementById('kpi-rev-delta').innerHTML = `<span style="color:var(--text3)">${m.wonDealsCount} deals won</span>`;
     document.getElementById('kpi-deals').textContent = m.openDealsCount;
     document.getElementById('kpi-deals-delta').innerHTML = `<span style="color:var(--text3)">Pipeline: ${formatCurrency(m.pipelineValue)}</span>`;
 
-    // Update sales panel metrics
-    updateSalesMetrics(m, data.topDeals, data.stageBreakdown);
-    document.getElementById('hubspot-status').innerHTML = `<span class="integration-badge"><span class="int-dot" style="background:var(--green)"></span>HubSpot live</span>`;
+    updateSalesPanel(m, data.topDeals, data.stageBreakdown);
+    if (statusEl) statusEl.innerHTML = `<span class="integration-badge"><span class="int-dot" style="background:var(--green)"></span>HubSpot live</span>`;
   } catch(e) {
-    console.error('HubSpot load error:', e);
+    console.error('HubSpot:', e);
   }
 }
 
@@ -1813,66 +1836,41 @@ function formatCurrency(n) {
   return '€' + Math.round(n);
 }
 
-function updateSalesMetrics(m, topDeals, stages) {
-  // Update the 4 metric cards in sales panel
+function updateSalesPanel(m, topDeals, stages) {
   const cards = document.querySelectorAll('#panel-sales .metric-value');
   if (cards[0]) cards[0].textContent = formatCurrency(m.totalRevenue);
   if (cards[1]) cards[1].textContent = m.wonDealsCount;
   if (cards[2]) cards[2].textContent = formatCurrency(m.pipelineValue);
   if (cards[3]) cards[3].textContent = formatCurrency(m.avgDealSize);
 
-  // Update top deals table
   const tbody = document.querySelector('#panel-sales .data-table tbody');
   if (tbody && topDeals) {
-    const stageLabels = {
-      appointmentscheduled: 'Qualified',
-      qualifiedtobuy: 'Qualified',
-      presentationscheduled: 'Proposal',
-      decisionmakerboughtin: 'Negotiation',
-      contractsent: 'Negotiation',
-      closedwon: 'Won',
-      closedlost: 'Lost',
-    };
+    const stageLabels = { appointmentscheduled:'Qualified', qualifiedtobuy:'Qualified', presentationscheduled:'Proposal', decisionmakerboughtin:'Negotiation', contractsent:'Negotiation', closedwon:'Won', closedlost:'Lost' };
     tbody.innerHTML = topDeals.map(d => {
-      const stageLabel = stageLabels[d.stage] || d.stage;
+      const label = stageLabels[d.stage] || d.stage;
       const prob = Math.round(d.probability);
       return `<tr>
         <td style="color:var(--text)">${d.name}</td>
         <td>${formatCurrency(d.amount)}</td>
-        <td><span class="email-tag tag-client">${stageLabel}</span></td>
+        <td><span class="email-tag tag-client">${label}</span></td>
         <td><div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${prob}%;background:${prob>60?'var(--accent)':'var(--accent4)'}"></div></div></td>
       </tr>`;
     }).join('');
   }
-
-  // Update pipeline stage boxes
-  if (stages) {
-    const stageOrder = ['appointmentscheduled','qualifiedtobuy','presentationscheduled','decisionmakerboughtin','contractsent'];
-    const stageNames = ['Prospecting','Qualified','Proposal','Negotiation','Closing'];
-    const pipelineBoxes = document.querySelectorAll('#panel-sales .pipeline-stage');
-    stageOrder.forEach((key, i) => {
-      const box = pipelineBoxes[i];
-      if (box && stages[key]) {
-        box.querySelector('.pipeline-value').textContent = stages[key].count;
-        box.querySelector('.pipeline-count').textContent = formatCurrency(stages[key].value);
-      }
-    });
-  }
 }
 
 // ═══════════════════════════════════════════════════
-// EXCEL UPLOAD — REAL PARSING
+// EXCEL — real parsing, no AI needed for display
 // ═══════════════════════════════════════════════════
 let excelData = null;
 
 function initExcelUpload() {
-  // Wire up all upload buttons
   document.querySelectorAll('.excel-upload-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = '.xlsx,.xls,.csv';
-      input.onchange = (e) => handleExcelFile(e.target.files[0]);
+      input.onchange = e => handleExcelFile(e.target.files[0]);
       input.click();
     });
   });
@@ -1881,97 +1879,112 @@ function initExcelUpload() {
 async function handleExcelFile(file) {
   if (!file) return;
   showToast(`Parsing ${file.name}…`);
-
   try {
-    const arrayBuffer = await file.arrayBuffer();
-    const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+    const ab = await file.arrayBuffer();
+    const wb = XLSX.read(ab, { type:'array' });
     const sheets = {};
-    workbook.SheetNames.forEach(name => {
-      sheets[name] = XLSX.utils.sheet_to_json(workbook.Sheets[name], { defval: '' });
-    });
-
-    excelData = { filename: file.name, sheets, sheetNames: workbook.SheetNames };
-    showToast(`✓ ${file.name} loaded — ${workbook.SheetNames.length} sheet(s)`);
-
-    // Ask Claude to extract KPIs from the data
-    extractKPIsFromExcel(sheets, workbook.SheetNames);
-    renderExcelPreview(sheets, workbook.SheetNames);
+    wb.SheetNames.forEach(n => { sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { defval:'' }); });
+    excelData = { filename:file.name, sheets, sheetNames:wb.SheetNames };
+    showToast(`✓ ${file.name} loaded — ${wb.SheetNames.length} sheet(s)`);
+    applyExcelToKPIs(sheets, wb.SheetNames);
+    renderExcelPreview(sheets, wb.SheetNames);
   } catch(e) {
-    showToast('Failed to parse file: ' + e.message, true);
+    showToast('Failed to parse: ' + e.message, true);
   }
 }
 
-async function extractKPIsFromExcel(sheets, sheetNames) {
-  const preview = sheetNames.slice(0,3).map(name => {
-    const rows = sheets[name].slice(0,5);
-    return `Sheet "${name}":\n${JSON.stringify(rows, null, 2)}`;
-  }).join('\n\n');
+function applyExcelToKPIs(sheets, names) {
+  // Scan all sheets for numeric KPI patterns
+  const allRows = [];
+  names.forEach(n => sheets[n].forEach(r => allRows.push(r)));
 
-  try {
-    const extracted = await callClaude([{
-      role:'user',
-      content:`Here is data from an investor reporting Excel file:\n${preview}\n\nExtract the key financial KPIs and return ONLY a JSON object like:
-{"arr":"€1.4M","mrr":"€118k","grossMargin":"71%","netBurn":"€42k","cac":"€380","ltv":"€4.2k","churnRate":"1.8%","nps":"67","revenueMonths":[{"month":"Oct","value":68},...],"notes":"any important context"}
-Return ONLY the JSON, nothing else. Use the actual values from the data. If a metric isn't found, omit it.`
-    }]);
-
-    const clean = extracted.replace(/```json|```/g, '').trim();
-    const kpis = JSON.parse(clean.substring(clean.indexOf('{'), clean.lastIndexOf('}')+1));
-    applyKPIsToCards(kpis);
-  } catch(e) {
-    showToast('Could not auto-extract KPIs — preview shown below', true);
-  }
-}
-
-function applyKPIsToCards(kpis) {
-  const map = {
-    arr: 'kpi-arr', mrr: 'kpi-mrr',
-    grossMargin: 'kpi-margin', netBurn: 'kpi-burn',
-    cac: 'kpi-cac', ltv: 'kpi-ltv',
-    churnRate: 'kpi-churn', nps: 'kpi-nps',
-  };
-  Object.entries(map).forEach(([key, id]) => {
-    if (kpis[key]) {
-      const el = document.getElementById(id);
-      if (el) { el.textContent = kpis[key]; el.style.color = 'var(--accent3)'; }
+  // Build a flat map of label → value from the spreadsheet
+  const kvMap = {};
+  allRows.forEach(row => {
+    const vals = Object.values(row);
+    for (let i = 0; i < vals.length - 1; i++) {
+      if (typeof vals[i] === 'string' && vals[i].length > 1) {
+        kvMap[vals[i].toLowerCase().trim()] = vals[i+1];
+      }
     }
   });
-  if (kpis.revenueMonths && kpis.revenueMonths.length) {
-    updateChartsFromExcel(kpis.revenueMonths);
-  }
-  showToast('✓ KPIs updated from your Excel file');
+
+  // Try to match common KPI label patterns
+  const match = (keys) => {
+    for (const k of keys) {
+      for (const label of Object.keys(kvMap)) {
+        if (label.includes(k)) return kvMap[label];
+      }
+    }
+    return null;
+  };
+
+  const fmt = (v, prefix='€') => {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'number') {
+      if (v >= 1000000) return prefix + (v/1000000).toFixed(1) + 'M';
+      if (v >= 1000) return prefix + Math.round(v/1000) + 'k';
+      return prefix + v;
+    }
+    return String(v);
+  };
+
+  const updates = {
+    'kpi-arr':   fmt(match(['arr','annual recurring','annual revenue'])),
+    'kpi-mrr':   fmt(match(['mrr','monthly recurring','monthly revenue'])),
+    'kpi-margin':fmt(match(['gross margin','margin']), '') ,
+    'kpi-burn':  fmt(match(['burn','net burn','cash burn'])),
+    'kpi-cac':   fmt(match(['cac','customer acquisition'])),
+    'kpi-ltv':   fmt(match(['ltv','lifetime value','customer lifetime'])),
+    'kpi-churn': fmt(match(['churn']), ''),
+    'kpi-nps':   fmt(match(['nps','net promoter']), ''),
+  };
+
+  let updated = 0;
+  Object.entries(updates).forEach(([id, val]) => {
+    if (val) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = val; el.style.color = 'var(--accent3)'; updated++; }
+    }
+  });
+
+  // Try to find monthly revenue series for charts
+  const revenueSheet = names.find(n => n.toLowerCase().includes('revenue') || n.toLowerCase().includes('p&l') || n.toLowerCase().includes('financ'));
+  if (revenueSheet) updateChartsFromSheet(sheets[revenueSheet]);
+
+  showToast(updated > 0 ? `✓ ${updated} KPIs updated from your file` : 'File loaded — check preview below. KPI labels may not match expected format.', updated === 0);
 }
 
-function updateChartsFromExcel(months) {
-  const labels = months.map(m => m.month);
-  const values = months.map(m => typeof m.value === 'number' ? m.value : parseFloat(String(m.value).replace(/[^0-9.]/g,'')) || 0);
-
-  if (window.overviewChartRef) {
-    window.overviewChartRef.data.labels = labels;
-    window.overviewChartRef.data.datasets[0].data = values;
-    window.overviewChartRef.update();
-  }
-  if (window.revenueChartRef) {
-    window.revenueChartRef.data.labels = labels;
-    window.revenueChartRef.data.datasets[0].data = values;
-    window.revenueChartRef.update();
-  }
-  if (window.mrrChartRef) {
-    window.mrrChartRef.data.labels = labels;
-    window.mrrChartRef.data.datasets[0].data = values;
-    window.mrrChartRef.update();
-  }
+function updateChartsFromSheet(rows) {
+  // Look for a row that has monthly labels and numeric values
+  const monthAbbr = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  rows.forEach(row => {
+    const keys = Object.keys(row);
+    const monthKeys = keys.filter(k => monthAbbr.some(m => String(k).toLowerCase().startsWith(m)));
+    if (monthKeys.length >= 3) {
+      const labels = monthKeys.map(k => k.substring(0,3).charAt(0).toUpperCase()+k.substring(0,3).slice(1));
+      const values = monthKeys.map(k => typeof row[k]==='number' ? row[k] : parseFloat(String(row[k]).replace(/[^0-9.]/g,''))||0);
+      if (values.some(v=>v>0)) {
+        [window.overviewChartRef, window.revenueChartRef, window.mrrChartRef].forEach(c => {
+          if (c) { c.data.labels=labels; c.data.datasets[0].data=values; c.update(); }
+        });
+      }
+    }
+  });
 }
 
-function renderExcelPreview(sheets, sheetNames) {
+function renderExcelPreview(sheets, names) {
   const container = document.getElementById('excel-preview');
   if (!container) return;
-  const firstName = sheetNames[0];
+  const firstName = names[0];
   const rows = sheets[firstName]?.slice(0,8) || [];
   if (!rows.length) return;
   const cols = Object.keys(rows[0]);
   container.innerHTML = `
-    <div class="card-header" style="margin-top:16px"><span class="card-title">Preview: ${firstName}</span><span style="font-size:12px;color:var(--text3)">${sheetNames.length} sheet(s) loaded</span></div>
+    <div class="card-header" style="margin-top:16px">
+      <span class="card-title">Preview: ${firstName}</span>
+      <span style="font-size:12px;color:var(--text3)">${names.length} sheet(s) · ${names.join(', ')}</span>
+    </div>
     <div style="overflow-x:auto">
     <table class="data-table">
       <thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
@@ -1980,22 +1993,17 @@ function renderExcelPreview(sheets, sheetNames) {
 }
 
 // ═══════════════════════════════════════════════════
-// INTEGRATIONS PAGE — REAL STATUS
+// INTEGRATIONS PAGE
 // ═══════════════════════════════════════════════════
 async function renderIntegrations() {
-  const panel = document.getElementById('panel-integrations');
-  if (!panel) return;
-
-  // Check which integrations are active
+  const grid = document.querySelector('#panel-integrations .grid-3');
+  if (!grid) return;
   const googleConnected = currentUser?.hasGoogleTokens || false;
   const hubspotConnected = hubspotData?.connected || false;
 
-  panel.querySelector('.grid-3').innerHTML = `
-    ${integrationCard('✉', 'Gmail', googleConnected, 'Real-time inbox sync, AI summaries, action extraction.',
-      googleConnected ? 'Re-authenticate' : 'Connect Gmail', '/api/auth?action=login', googleConnected)}
-
-    ${integrationCard('◷', 'Google Calendar', googleConnected, 'Live meetings, daily briefings, schedule overview.',
-      googleConnected ? 'Re-authenticate' : 'Connect Calendar', '/api/auth?action=login', googleConnected)}
+  grid.innerHTML = `
+    ${intCard('✉','Gmail', googleConnected, 'Real-time inbox sync, smart tagging, unread counts.', googleConnected?'Re-authenticate':'Connect Gmail', '/api/auth?action=login')}
+    ${intCard('◷','Google Calendar', googleConnected, 'Live meetings, join links, daily schedule overview.', googleConnected?'Re-authenticate':'Connect Calendar', '/api/auth?action=login')}
 
     <div class="card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
@@ -2003,14 +2011,12 @@ async function renderIntegrations() {
         <div><div style="font-weight:500;font-size:14px">HubSpot</div>
         <div style="font-size:12px;color:${hubspotConnected?'var(--accent3)':'var(--red)'}">${hubspotConnected?'● Connected':'○ Not connected'}</div></div>
       </div>
-      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Live CRM pipeline, deal tracking, revenue metrics.</p>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Live CRM pipeline, deal tracking, revenue metrics.</p>
       ${hubspotConnected
-        ? '<button class="btn" style="width:100%" onclick="loadHubspot()">↻ Refresh data</button>'
-        : `<div style="margin-bottom:10px">
-            <input id="hs-key-input" type="password" placeholder="Paste HubSpot Private App token…" style="width:100%;margin-bottom:8px;font-size:13px">
-            <button class="btn btn-primary" style="width:100%" onclick="saveHubspotKey()">Save & Connect</button>
-           </div>
-           <p style="font-size:11px;color:var(--text3)">Get your token: HubSpot → Settings → Integrations → Private Apps</p>`
+        ? `<button class="btn" style="width:100%" onclick="loadHubspot().then(()=>showToast('HubSpot refreshed'))">↻ Refresh</button>`
+        : `<input id="hs-key-input" type="password" placeholder="HubSpot Private App token…" style="width:100%;margin-bottom:8px;font-size:13px">
+           <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="showHubspotInstructions()">How to get your token →</button>
+           <p style="font-size:11px;color:var(--text3)">Add <strong>HUBSPOT_API_KEY</strong> to Vercel environment variables then redeploy.</p>`
       }
     </div>
 
@@ -2018,11 +2024,9 @@ async function renderIntegrations() {
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div style="width:40px;height:40px;border-radius:10px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">◎</div>
         <div><div style="font-weight:500;font-size:14px">Excel / Sheets</div>
-        <div style="font-size:12px;color:${excelData?'var(--accent3)':'var(--accent4)'}">${excelData?'● File loaded':'◌ No file uploaded'}</div></div>
+        <div style="font-size:12px;color:${excelData?'var(--accent3)':'var(--accent4)'}">${excelData?'● '+excelData.filename+' loaded':'◌ No file uploaded'}</div></div>
       </div>
-      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">
-        ${excelData ? `Last file: <strong style="color:var(--text2)">${excelData.filename}</strong>` : 'Upload your investor reporting Excel to populate KPI cards automatically.'}
-      </p>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Upload your investor Excel — KPI cards update automatically.</p>
       <button class="btn btn-primary excel-upload-btn" style="width:100%">${excelData?'Upload new file':'Upload .xlsx'}</button>
     </div>
 
@@ -2031,43 +2035,36 @@ async function renderIntegrations() {
         <div style="width:40px;height:40px;border-radius:10px;background:rgba(96,165,250,0.08);border:1px solid rgba(96,165,250,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">⬡</div>
         <div><div style="font-weight:500;font-size:14px">LinkedIn</div><div style="font-size:12px;color:var(--text3)">API approval required</div></div>
       </div>
-      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">LinkedIn requires applying for API access. Once approved, auto-publish and pull live analytics.</p>
-      <a href="https://www.linkedin.com/developers/apps/new" target="_blank" class="btn" style="width:100%;display:block;text-align:center;text-decoration:none">Apply for API access ↗</a>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Apply for LinkedIn API access to enable auto-publishing and live analytics.</p>
+      <a href="https://www.linkedin.com/developers/apps/new" target="_blank" class="btn" style="width:100%;display:block;text-align:center;text-decoration:none">Apply for access ↗</a>
     </div>
 
     <div class="card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div style="width:40px;height:40px;border-radius:10px;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.15);display:flex;align-items:center;justify-content:center;font-size:18px">+</div>
-        <div><div style="font-weight:500;font-size:14px">More integrations</div><div style="font-size:12px;color:var(--text3)">Coming soon</div></div>
+        <div><div style="font-weight:500;font-size:14px">More coming</div><div style="font-size:12px;color:var(--text3)">Roadmap</div></div>
       </div>
-      <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Slack, Notion, Stripe, and more. Share what you need most.</p>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Slack, Notion, Stripe, and more planned.</p>
       <button class="btn" style="width:100%;opacity:0.5" disabled>Request integration</button>
-    </div>
-  `;
-  // Re-init excel upload buttons after render
+    </div>`;
+
   initExcelUpload();
 }
 
-function integrationCard(icon, name, connected, desc, btnLabel, btnHref, isMuted) {
+function intCard(icon, name, connected, desc, btnLabel, btnHref) {
   return `<div class="card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
       <div style="width:40px;height:40px;border-radius:10px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);display:flex;align-items:center;justify-content:center;font-size:18px">${icon}</div>
       <div><div style="font-weight:500;font-size:14px">${name}</div>
       <div style="font-size:12px;color:${connected?'var(--accent3)':'var(--red)'}">${connected?'● Connected':'○ Not connected'}</div></div>
     </div>
-    <p style="font-size:13px;color:var(--text3);margin-bottom:14px">${desc}</p>
+    <p style="font-size:13px;color:var(--text3);margin-bottom:12px">${desc}</p>
     <a href="${btnHref}" class="btn ${connected?'':'btn-primary'}" style="width:100%;display:block;text-align:center;text-decoration:none">${btnLabel}</a>
   </div>`;
 }
 
-async function saveHubspotKey() {
-  const key = document.getElementById('hs-key-input')?.value?.trim();
-  if (!key) { showToast('Please enter your HubSpot token', true); return; }
-  showToast('Testing HubSpot connection…');
-  // Store in sessionStorage temporarily and test via our API
-  // In production you'd want to POST this to a /api/hubspot-setup endpoint
-  // For now guide user to add it to Vercel env vars
-  showToast('Add HUBSPOT_API_KEY to Vercel → Settings → Environment Variables, then redeploy.', false, 6000);
+function showHubspotInstructions() {
+  alert('To get your HubSpot token:\n\n1. Go to app.hubspot.com\n2. Settings → Integrations → Private Apps\n3. Create a new private app\n4. Add scopes: crm.objects.deals.read, crm.objects.contacts.read\n5. Click Create → copy the token\n6. In Vercel: Settings → Environment Variables → add HUBSPOT_API_KEY\n7. Redeploy');
 }
 
 // ═══════════════════════════════════════════════════
@@ -2094,14 +2091,14 @@ function renderTodos() {
   document.getElementById('todos-med').innerHTML  = renderTodoList(med,'med');
   document.getElementById('todos-low').innerHTML  = renderTodoList(low,'low');
   document.getElementById('todos-done').innerHTML = renderTodoList(done,'done');
-  const overviewEl = document.getElementById('overview-todos');
-  if (overviewEl) overviewEl.innerHTML = renderTodoList(high.slice(0,3),'high');
+  const ov = document.getElementById('overview-todos');
+  if (ov) ov.innerHTML = renderTodoList(high.slice(0,3),'high');
   document.getElementById('todo-badge').textContent = high.length;
 }
 
 function renderTodoList(list, prio) {
   if (!list.length) return '<div style="color:var(--text3);font-size:13px;padding:8px 0">All clear ✓</div>';
-  return list.map(t => `
+  return list.map(t=>`
     <div class="todo-item">
       <div class="todo-check ${t.done?'checked':''}" onclick="toggleTodo(${t.id})"></div>
       <div class="todo-text ${t.done?'done':''}">${t.text}</div>
@@ -2111,7 +2108,7 @@ function renderTodoList(list, prio) {
 
 function toggleTodo(id) {
   const t = todos.find(t=>t.id===id);
-  if (t) { t.done = !t.done; renderTodos(); }
+  if (t) { t.done=!t.done; renderTodos(); }
 }
 
 function addTodo() {
@@ -2122,14 +2119,14 @@ function addTodo() {
 // ═══════════════════════════════════════════════════
 // CHARTS
 // ═══════════════════════════════════════════════════
-let salesChartInit = false, kpiChartInit = false, overviewChartInit = false;
+let salesChartInit=false, kpiChartInit=false, overviewChartInit=false;
 
 const chartDefaults = {
   responsive:true, maintainAspectRatio:false,
   plugins:{ legend:{ display:false } },
   scales:{
-    x:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'#5e5d75', font:{ size:11 } } },
-    y:{ grid:{ color:'rgba(255,255,255,0.05)' }, ticks:{ color:'#5e5d75', font:{ size:11 } } }
+    x:{ grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#5e5d75',font:{size:11}} },
+    y:{ grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#5e5d75',font:{size:11}} }
   }
 };
 
@@ -2149,8 +2146,8 @@ function initSalesCharts() {
   if (ctx1) {
     window.revenueChartRef = new Chart(ctx1, {
       type:'bar',
-      data:{ labels:['Oct','Nov','Dec','Jan','Feb','Mar'], datasets:[{ data:[68,75,82,95,108,124], backgroundColor:'rgba(108,99,255,0.7)', borderRadius:6, borderSkipped:false, hoverBackgroundColor:'#6c63ff' }] },
-      options:{ ...chartDefaults, scales:{ x:{ grid:{display:false}, ticks:{color:'#5e5d75',font:{size:11}} }, y:{ grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#5e5d75',font:{size:11},callback:v=>'€'+v+'k'} } } }
+      data:{ labels:['Oct','Nov','Dec','Jan','Feb','Mar'], datasets:[{ data:[68,75,82,95,108,124], backgroundColor:'rgba(108,99,255,0.7)', borderRadius:6, borderSkipped:false }] },
+      options:{ ...chartDefaults, scales:{ x:{grid:{display:false},ticks:{color:'#5e5d75',font:{size:11}}}, y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#5e5d75',font:{size:11},callback:v=>'€'+v+'k'}} } }
     });
   }
   salesChartInit = true;
@@ -2177,38 +2174,32 @@ function initKpiCharts() {
 }
 
 // ═══════════════════════════════════════════════════
-// LINKEDIN COMPOSER
+// LINKEDIN COMPOSER — no AI, manual only
 // ═══════════════════════════════════════════════════
 function updateCharCount() {
   const ta = document.getElementById('post-textarea');
   document.getElementById('char-count').textContent = ta.value.length;
 }
 
-async function generatePost() {
-  const ta = document.getElementById('post-textarea');
-  const idea = ta.value.trim() || 'Write an engaging LinkedIn post about a business insight from scaling a startup.';
-  const box = document.getElementById('ai-generated-post');
-  const txt = document.getElementById('ai-post-text');
-  box.style.display = 'block';
-  txt.innerHTML = '<em>Generating…</em>';
-  try {
-    const post = await callClaude([{ role:'user', content:`Write a compelling LinkedIn post based on: "${idea}". Style: executive thought leader, authentic, punchy hook first line, 150-250 words, max 3 hashtags, no "excited to announce". Human and real. Return only the post text.` }],
-      "You are a ghostwriter for top executives.");
-    txt.innerHTML = post.replace(/\n/g,'<br>');
-  } catch(e) { txt.innerHTML = 'Generation failed. Try again.'; }
-}
-
-function useGeneratedPost() {
-  document.getElementById('post-textarea').value = document.getElementById('ai-post-text').innerText;
-  updateCharCount();
-  document.getElementById('ai-generated-post').style.display = 'none';
-}
-
 function newPost() {
   document.getElementById('post-textarea').value = '';
   updateCharCount();
-  document.getElementById('ai-generated-post').style.display = 'none';
   document.getElementById('post-textarea').focus();
+}
+
+// Hide AI generate button on load
+function hideAIButtons() {
+  ['email-recap-btn','cal-brief-btn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  // Replace AI generate post button with note
+  const genBtn = document.querySelector('[onclick="generatePost()"]');
+  if (genBtn) {
+    genBtn.textContent = 'AI features paused';
+    genBtn.disabled = true;
+    genBtn.style.opacity = '0.4';
+  }
 }
 
 // ═══════════════════════════════════════════════════
@@ -2226,11 +2217,10 @@ function renderLinkedInCalendar() {
   const days = new Date(calViewDate.getFullYear(), calViewDate.getMonth()+1, 0).getDate();
   const today = new Date();
   let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-header">${d}</div>`).join('');
-  for (let i=0;i<firstDay;i++) html+=`<div class="cal-day empty"></div>`;
-  for (let d=1;d<=days;d++) {
+  for (let i=0; i<firstDay; i++) html+=`<div class="cal-day empty"></div>`;
+  for (let d=1; d<=days; d++) {
     const isToday = calViewDate.getMonth()===today.getMonth() && calViewDate.getFullYear()===today.getFullYear() && d===today.getDate();
-    const hasPost = scheduledPosts.includes(d);
-    html+=`<div class="cal-day ${isToday?'today':''} ${hasPost?'has-post':''}">${d}</div>`;
+    html+=`<div class="cal-day ${isToday?'today':''} ${scheduledPosts.includes(d)?'has-post':''}">${d}</div>`;
   }
   grid.innerHTML = html;
 }
@@ -2239,35 +2229,27 @@ function prevMonth() { calViewDate.setMonth(calViewDate.getMonth()-1); renderLin
 function nextMonth() { calViewDate.setMonth(calViewDate.getMonth()+1); renderLinkedInCalendar(); }
 
 // ═══════════════════════════════════════════════════
-// AI BRIEFING
+// HELPERS
 // ═══════════════════════════════════════════════════
-async function loadBriefing() {
-  const el = document.getElementById('briefing-text');
+function showShimmer(el, n=3) {
   if (!el) return;
-  // Build briefing from real loaded data
-  const emailSummary = emailData.slice(0,5).map(e=>`${e.from}: ${e.subject}`).join('; ');
-  const calSummary = (calData.todayEvents||[]).slice(0,4).map(e=>`${e.time} ${e.title}`).join('; ');
-
-  if (!emailSummary && !calSummary) {
-    el.innerHTML = 'Loading data… refresh in a moment.';
-    return;
-  }
-
-  try {
-    const brief = await callClaude([{
-      role:'user',
-      content:`Top emails: ${emailSummary || 'none loaded'}\nToday's meetings: ${calSummary || 'none loaded'}\n\nWrite a 2-sentence morning briefing. Call out the most important action and key meeting. Use <strong> tags. Be direct.`
-    }], "You are a sharp executive assistant.");
-    el.innerHTML = brief;
-  } catch(e) {
-    el.innerHTML = emailSummary ? `Top emails: <strong>${emailData[0]?.from}</strong> — ${emailData[0]?.subject}. ${calData.todayEvents?.length||0} meetings today.` : 'Refresh to load your briefing.';
-  }
+  el.innerHTML = Array(n).fill(0).map((_,i)=>`<div class="loading-shimmer" style="width:${100-i*10}%"></div>`).join('');
 }
 
-// ═══════════════════════════════════════════════════
-// TOAST NOTIFICATIONS
-// ═══════════════════════════════════════════════════
-function showToast(msg, isError=false, duration=3000) {
+function showConnectPrompt(el, service, href) {
+  if (!el) return;
+  el.innerHTML = `<div class="connect-prompt">
+    <p>Connect ${service} to see your real data here.</p>
+    <a href="${href}" class="btn btn-primary" style="display:inline-block;text-decoration:none">Connect ${service} →</a>
+  </div>`;
+}
+
+function showError(el, msg) {
+  if (!el) return;
+  el.innerHTML = `<div style="color:var(--red);font-size:13px;padding:12px">${msg}</div>`;
+}
+
+function showToast(msg, isError=false, duration=3500) {
   const el = document.createElement('div');
   el.style.cssText = `position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;max-width:360px;
     background:${isError?'rgba(248,113,113,0.15)':'rgba(52,211,153,0.12)'};
@@ -2279,11 +2261,11 @@ function showToast(msg, isError=false, duration=3000) {
 }
 
 // ═══════════════════════════════════════════════════
-// LOAD ALL
+// LOAD ALL — Gmail + Calendar + HubSpot only
 // ═══════════════════════════════════════════════════
 async function loadAll() {
   await Promise.all([loadEmails(), loadCalendar(), loadHubspot()]);
-  setTimeout(loadBriefing, 1000); // brief after data loads
+  buildBriefing();
   initOverviewChart();
   renderTodos();
 }
@@ -2295,6 +2277,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   const ok = await checkAuth();
   if (!ok) return;
   initDate();
+  hideAIButtons();
   initExcelUpload();
   renderTodos();
   initOverviewChart();
