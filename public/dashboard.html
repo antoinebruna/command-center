@@ -898,11 +898,56 @@
     font-size: 10px;
     padding: 2px 5px;
     border-radius: 4px;
-    margin-bottom: 2px;
-    background: rgba(108,99,255,0.15);
+    background: rgba(108,99,255,0.2);
     color: var(--accent2);
     cursor: pointer;
+    border-left: 2px solid var(--accent);
+    box-sizing: border-box;
   }
+  .week-event:hover { background: rgba(108,99,255,0.35); }
+
+  /* Event popup */
+  .cal-event-popup {
+    position: fixed;
+    z-index: 9999;
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    min-width: 220px;
+    max-width: 300px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    pointer-events: none;
+  }
+  .cal-event-popup.pinned { pointer-events: auto; }
+  .cal-event-popup-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .cal-event-popup-row {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .cal-event-popup-row a { color: var(--accent2); text-decoration: none; }
+  .cal-event-popup-row a:hover { color: var(--text); }
+  .cal-popup-close {
+    position: absolute;
+    top: 8px; right: 10px;
+    font-size: 14px;
+    color: var(--text3);
+    cursor: pointer;
+    background: none;
+    border: none;
+    line-height: 1;
+  }
+  .cal-popup-close:hover { color: var(--text); }
 
   /* SCROLLBAR */
   ::-webkit-scrollbar { width: 5px; }
@@ -1187,13 +1232,24 @@
         <p id="cal-ai-text"></p>
       </div>
 
-      <!-- Layout size slider -->
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2)">
+      <!-- Controls bar: slider + timezone -->
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);flex-wrap:wrap">
         <span style="font-size:11px;color:var(--text3);white-space:nowrap">◀ Grid</span>
         <input type="range" id="cal-size-slider" min="1" max="5" value="3" step="1"
-          style="flex:1;accent-color:var(--accent);cursor:pointer"
+          style="flex:1;min-width:120px;accent-color:var(--accent);cursor:pointer"
           oninput="calAdjustLayout(this.value)">
         <span style="font-size:11px;color:var(--text3);white-space:nowrap">Sidebar ▶</span>
+        <div style="display:flex;align-items:center;gap:8px;margin-left:8px;border-left:1px solid var(--border);padding-left:16px">
+          <span style="font-size:11px;color:var(--text3);white-space:nowrap">Primary TZ</span>
+          <select id="cal-tz-primary" onchange="calRenderWithTz()"
+            style="font-size:12px;background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:var(--r2);padding:4px 8px;cursor:pointer">
+          </select>
+          <span style="font-size:11px;color:var(--text3);white-space:nowrap">+ Show</span>
+          <select id="cal-tz-secondary" onchange="calRenderWithTz()"
+            style="font-size:12px;background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:var(--r2);padding:4px 8px;cursor:pointer">
+            <option value="">None</option>
+          </select>
+        </div>
       </div>
 
       <div style="display:grid;gap:16px;align-items:start" id="cal-layout">
@@ -1923,8 +1979,9 @@ function renderWeekGrid() {
   }
 
   dowRow.style.display = 'grid';
-  dowRow.style.gridTemplateColumns = '52px repeat(7, minmax(0, 1fr))';
-  dowRow.innerHTML = `<div class="cal-dow-cell" style="border-right:1px solid var(--border)"></div>` +
+  if (!showSecondary) {
+    dowRow.style.gridTemplateColumns = '52px repeat(7, minmax(0, 1fr))';
+    dowRow.innerHTML = `<div class="cal-dow-cell" style="border-right:1px solid var(--border)"></div>` +
     weekDays.map(d => {
       const isToday = d.toDateString() === today.toDateString();
       return `<div class="cal-dow-cell ${isToday?'is-today':''}">
@@ -1932,7 +1989,8 @@ function renderWeekGrid() {
         <div style="font-size:18px;font-weight:600;color:${isToday?'var(--accent)':'var(--text)'};margin-top:2px">${d.getDate()}</div>
       </div>`;
     }).join('');
-
+  }
+  
   // Build event map
   const eventMap = {};
   const allEvents = [...(calData.pastEvents||[]), ...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
@@ -1942,20 +2000,67 @@ function renderWeekGrid() {
     eventMap[key].push(e);
   });
 
+  const { primary, secondary } = getSelectedTimezones();
+  const showSecondary = !!secondary;
+
+  // Update header to include secondary TZ column if needed
+  if (showSecondary) {
+    dowRow.style.gridTemplateColumns = `52px 52px repeat(7, minmax(0, 1fr))`;
+    dowRow.innerHTML = `<div class="cal-dow-cell" style="border-right:1px solid var(--border);font-size:9px;color:var(--accent2)">${secondary.split('/')[1]||secondary}</div>` +
+      `<div class="cal-dow-cell" style="border-right:1px solid var(--border);font-size:9px;color:var(--text3)">${primary.split('/')[1]||primary}</div>` +
+      weekDays.map(d => {
+        const isToday = d.toDateString() === today.toDateString();
+        return `<div class="cal-dow-cell ${isToday?'is-today':''}">
+          <div style="${isToday?'color:var(--accent);font-weight:700':''}">${dow[d.getDay()]}</div>
+          <div style="font-size:18px;font-weight:600;color:${isToday?'var(--accent)':'var(--text)'};margin-top:2px">${d.getDate()}</div>
+        </div>`;
+      }).join('');
+  }
+
   // Render hourly rows 07:00 – 20:00
   let html = '';
   for (let h = 7; h <= 20; h++) {
-    const timeLabel = `${String(h).padStart(2,'0')}:00`;
-    html += `<div class="week-row">
-      <div class="week-time-cell">${timeLabel}</div>`;
+    const timeLabel = formatHourInTz(h, primary);
+    const secLabel  = showSecondary ? formatHourInTz(h, secondary) : '';
+    html += `<div class="week-row" style="grid-template-columns:${showSecondary?'52px 52px':'52px'} repeat(7, minmax(0, 1fr))">`;
+    if (showSecondary) html += `<div class="week-time-cell" style="color:var(--accent2);font-size:10px">${secLabel}</div>`;
+    html += `<div class="week-time-cell">${timeLabel}</div>`;
     weekDays.forEach(d => {
       const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       const dayEvents = (eventMap[key] || []).filter(e => {
         const t = parseInt((e.time||'').split(':')[0]);
         return t === h;
       });
-      const evHtml = dayEvents.map(e => `<div class="week-event">${e.title}</div>`).join('');
-      html += `<div class="week-day-cell">${evHtml}</div>`;
+      const evHtml = dayEvents.map(e => {
+        // Calculate top offset and height based on minutes within the hour
+        const [startH, startM] = (e.time === 'All day' ? [h, 0] : e.time.split(':').map(Number));
+        const durationMins = (() => {
+          const parts = (e.duration || '1h').match(/(\d+)h(?:\s*(\d+)m)?|(\d+)\s*min/);
+          if (!parts) return 60;
+          if (parts[3]) return parseInt(parts[3]);
+          return (parseInt(parts[1]||0) * 60) + parseInt(parts[2]||0);
+        })();
+        const topPct   = ((startM) / 60) * 100;
+        const heightPct = Math.max((durationMins / 60) * 100, 20); // min 20% so short events are visible
+        const tzInfo = getSelectedTimezones().primary;
+        const popupId = `ev-${e.id || Math.random().toString(36).slice(2)}`;
+        return `<div class="week-event" 
+          style="position:absolute;top:${topPct}%;height:${heightPct}%;left:2px;right:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:2"
+          onmouseenter="showEventPopup(event,'${popupId}')"
+          onmouseleave="hideEventPopup()"
+          onclick="showEventPopup(event,'${popupId}',true)"
+          data-popup-id="${popupId}"
+          data-title="${(e.title||'').replace(/"/g,'&quot;')}"
+          data-time="${e.time}"
+          data-endtime="${e.endTime||''}"
+          data-duration="${e.duration||''}"
+          data-tz="${tzInfo}"
+          data-location="${(e.location||'').replace(/"/g,'&quot;')}"
+          data-meet="${e.meetLink||''}"
+          data-attendees="${(e.attendees||'').replace(/"/g,'&quot;')}"
+        >${e.title}</div>`;
+      }).join('');
+      html += `<div class="week-day-cell" style="position:relative">${evHtml}</div>`;
     });
     html += `</div>`;
   }
@@ -2019,6 +2124,119 @@ function calAdjustLayout(val) {
   if (todayList)    todayList.style.maxHeight    = todayH + 'px';
   if (upcomingList) upcomingList.style.maxHeight = upcomingH + 'px';
 }
+
+// ═══════════════════════════════════════════════════
+// TIMEZONE SUPPORT
+// ═══════════════════════════════════════════════════
+const TZ_LIST = [
+  { label: 'Paris (CET/CEST)',        tz: 'Europe/Paris' },
+  { label: 'London (GMT/BST)',         tz: 'Europe/London' },
+  { label: 'New York (ET)',            tz: 'America/New_York' },
+  { label: 'Chicago (CT)',             tz: 'America/Chicago' },
+  { label: 'Denver (MT)',              tz: 'America/Denver' },
+  { label: 'Los Angeles (PT)',         tz: 'America/Los_Angeles' },
+  { label: 'São Paulo (BRT)',          tz: 'America/Sao_Paulo' },
+  { label: 'UTC',                      tz: 'UTC' },
+  { label: 'Dubai (GST)',              tz: 'Asia/Dubai' },
+  { label: 'Mumbai (IST)',             tz: 'Asia/Kolkata' },
+  { label: 'Singapore (SGT)',          tz: 'Asia/Singapore' },
+  { label: 'Tokyo (JST)',              tz: 'Asia/Tokyo' },
+  { label: 'Sydney (AEST)',            tz: 'Australia/Sydney' },
+];
+
+function initTimezoneSelects() {
+  const primary = document.getElementById('cal-tz-primary');
+  const secondary = document.getElementById('cal-tz-secondary');
+  if (!primary || !secondary) return;
+
+  // Detect user's local timezone, default to Paris
+  const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const defaultTz = TZ_LIST.find(t => t.tz === localTz)?.tz || 'Europe/Paris';
+
+  TZ_LIST.forEach(t => {
+    const o1 = new Option(t.label, t.tz);
+    const o2 = new Option(t.label, t.tz);
+    if (t.tz === defaultTz) o1.selected = true;
+    primary.appendChild(o1);
+    secondary.appendChild(o2);
+  });
+}
+
+function getSelectedTimezones() {
+  const primary = document.getElementById('cal-tz-primary')?.value || 'Europe/Paris';
+  const secondary = document.getElementById('cal-tz-secondary')?.value || '';
+  return { primary, secondary };
+}
+
+function formatHourInTz(h, tz) {
+  // Format a given hour (0-23) as HH:MM in the given timezone on today's date
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, 0, 0);
+  return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+}
+
+function calRenderWithTz() {
+  renderCalendarGrid();
+}
+
+let _popupPinned = false;
+
+function showEventPopup(evt, id, pin = false) {
+  hideEventPopup();
+  const el = evt.currentTarget;
+  const popup = document.createElement('div');
+  popup.className = 'cal-event-popup' + (pin ? ' pinned' : '');
+  popup.id = 'cal-event-popup';
+
+  const title    = el.dataset.title || '';
+  const time     = el.dataset.time || '';
+  const endTime  = el.dataset.endtime || '';
+  const duration = el.dataset.duration || '';
+  const tz       = el.dataset.tz || '';
+  const location = el.dataset.location || '';
+  const meet     = el.dataset.meet || '';
+  const attendees= el.dataset.attendees || '';
+
+  const tzShort = tz ? (() => {
+    try { return new Intl.DateTimeFormat('en', { timeZoneName:'short', timeZone: tz }).formatToParts(new Date()).find(p=>p.type==='timeZoneName')?.value || tz; } catch { return tz; }
+  })() : '';
+
+  popup.innerHTML = `
+    ${pin ? '<button class="cal-popup-close" onclick="hideEventPopup(true)">✕</button>' : ''}
+    <div class="cal-event-popup-title">${title}</div>
+    ${time ? `<div class="cal-event-popup-row">🕐 ${time}${endTime ? ' → ' + endTime : ''}${tzShort ? ' <span style="color:var(--accent2)">' + tzShort + '</span>' : ''}</div>` : ''}
+    ${duration ? `<div class="cal-event-popup-row">⏱ ${duration}</div>` : ''}
+    ${attendees ? `<div class="cal-event-popup-row">👤 ${attendees}</div>` : ''}
+    ${location ? `<div class="cal-event-popup-row">📍 ${location}</div>` : ''}
+    ${meet ? `<div class="cal-event-popup-row">🔗 <a href="${meet}" target="_blank">Join Google Meet ↗</a></div>` : ''}
+  `;
+
+  document.body.appendChild(popup);
+  _popupPinned = pin;
+
+  // Position near cursor but within viewport
+  const x = evt.clientX + 14;
+  const y = evt.clientY - 10;
+  const pw = popup.offsetWidth || 260;
+  const ph = popup.offsetHeight || 160;
+  popup.style.left = (x + pw > window.innerWidth  ? x - pw - 28 : x) + 'px';
+  popup.style.top  = (y + ph > window.innerHeight ? y - ph      : y) + 'px';
+}
+
+function hideEventPopup(force = false) {
+  if (_popupPinned && !force) return;
+  const p = document.getElementById('cal-event-popup');
+  if (p) p.remove();
+  if (force) _popupPinned = false;
+}
+
+// Close pinned popup on outside click
+document.addEventListener('click', e => {
+  const popup = document.getElementById('cal-event-popup');
+  if (popup && _popupPinned && !popup.contains(e.target) && !e.target.classList.contains('week-event')) {
+    hideEventPopup(true);
+  }
+});
   
 function calGoToday() {
   calViewDate = new Date();
@@ -2063,7 +2281,7 @@ function showCalendarSummary(events) {
   const first = events[0];
   const last = events[events.length-1];
   const withLinks = events.filter(e => e.meetLink);
-  let summary = `<strong>${events.length} meeting${events.length>1?'s':''} today</strong> — from ${first.time} to ${last.time}.`;
+  let summary = `<strong>${events.length} meeting${events.length>1?'s':''} today</strong> — from ${first.time} to ${last.endTime || last.time}.`;
   if (withLinks.length) summary += ` ${withLinks.length} with video links ready.`;
   txt.innerHTML = summary;
 }
@@ -2607,6 +2825,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   initOverviewChart();
   renderLinkedInCalendar();
   calAdjustLayout(3);
+  initTimezoneSelects();
   loadAll();
 
   // Auto-refresh emails + calendar every 1 minute
