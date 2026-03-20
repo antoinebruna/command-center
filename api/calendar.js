@@ -7,6 +7,7 @@ export default async function handler(req, res) {
   if (!session.access_token) return res.status(400).json({ error: 'no_google_token', message: 'Please sign out and sign in again to grant Calendar access.' });
 
   try {
+    const now = new Date();
     const startDate = new Date(now);
     startDate.setDate(startDate.getDate() - 14); // 2 weeks back
     startDate.setHours(0, 0, 0, 0);
