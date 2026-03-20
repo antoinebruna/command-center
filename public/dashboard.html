@@ -204,6 +204,26 @@
   .nav-badge.orange { background: var(--accent4); color: #000; }
   .nav-badge.gold { background: rgba(251,191,36,0.15); color: var(--accent4); border: 1px solid rgba(251,191,36,0.3); }
 
+  /* SIDEBAR COLLAPSE */
+  .shell { transition: grid-template-columns 0.25s ease; }
+  .shell.sidebar-collapsed { grid-template-columns: 52px 1fr; }
+
+  .sidebar { transition: width 0.25s ease; overflow: hidden; }
+  .shell.sidebar-collapsed .sidebar { overflow: hidden; }
+
+  /* Hide text labels when collapsed */
+  .shell.sidebar-collapsed .sidebar-section-label { opacity: 0; pointer-events: none; }
+  .shell.sidebar-collapsed .nav-item { padding: 9px 0; justify-content: center; gap: 0; }
+  .shell.sidebar-collapsed .nav-icon { opacity: 1; font-size: 16px; width: 20px; height: 20px; }
+  .shell.sidebar-collapsed .nav-item > :not(.nav-icon) { display: none; }
+  .shell.sidebar-collapsed .nav-badge { display: none; }
+
+  /* Flip the toggle arrow */
+  #sidebar-toggle { display: inline-block; transition: transform 0.25s ease; }
+  .shell.sidebar-collapsed #sidebar-toggle { transform: rotate(180deg); }
+
+  #sidebar-toggle:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+
   /* MAIN CONTENT */
   .main {
     overflow-y: auto;
@@ -1281,6 +1301,10 @@
     <div class="topbar-logo">
       <div class="dot"></div>
       Command Center
+      <button id="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar"
+        style="margin-left:8px;background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:4px 6px;border-radius:var(--r2);transition:all 0.15s;line-height:1">
+        ‹‹
+      </button>
     </div>
     <div class="topbar-right">
       <span class="topbar-date" id="current-date"></span>
@@ -2203,6 +2227,15 @@ function showPanel(id, navEl) {
   if (id === 'admin') loadAdminUsers();
 }
 
+// ═══════════════════════════════════════════════════
+// SIDEBAR TOGGLE
+// ═══════════════════════════════════════════════════
+function toggleSidebar() {
+  const shell = document.querySelector('.shell');
+  const isCollapsed = shell.classList.toggle('sidebar-collapsed');
+  localStorage.setItem('sidebarCollapsed', isCollapsed);
+}
+  
 // ═══════════════════════════════════════════════════
 // DATE / GREETING
 // ═══════════════════════════════════════════════════
@@ -4255,6 +4288,12 @@ async function loadAll() {
 window.addEventListener("DOMContentLoaded", async () => {
   const ok = await checkAuth();
   if (!ok) return;
+
+  // Restore sidebar collapse state
+  if (localStorage.getItem('sidebarCollapsed') === 'true') {
+    document.querySelector('.shell').classList.add('sidebar-collapsed');
+  }
+
   initDate();
   hideAIButtons();
   initExcelUpload();
