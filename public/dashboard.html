@@ -2002,9 +2002,6 @@ function renderWeekGrid() {
     }).join('');
   }
 
-  const { primary, secondary } = getSelectedTimezones();
-  const showSecondary = !!secondary;
-
   // Update header to include secondary TZ column if needed
   if (showSecondary) {
     dowRow.style.gridTemplateColumns = `52px 52px repeat(7, minmax(0, 1fr))`;
