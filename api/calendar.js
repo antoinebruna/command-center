@@ -7,19 +7,17 @@ export default async function handler(req, res) {
   if (!session.access_token) return res.status(400).json({ error: 'no_google_token', message: 'Please sign out and sign in again to grant Calendar access.' });
 
   try {
-    const now = new Date();
-    const startOfDay = new Date(now);
-    startOfDay.setHours(0, 0, 0, 0);
-
+    const startDate = new Date(now);
+    startDate.setDate(startDate.getDate() - 14); // 2 weeks back
+    startDate.setHours(0, 0, 0, 0);
     const endDate = new Date(now);
-    endDate.setDate(endDate.getDate() + 8); // today + 7 days
-
+    endDate.setDate(endDate.getDate() + 31); // ~1 month ahead
     const params = new URLSearchParams({
-      timeMin: startOfDay.toISOString(),
+      timeMin: startDate.toISOString(),
       timeMax: endDate.toISOString(),
       singleEvents: 'true',
       orderBy: 'startTime',
-      maxResults: '30',
+      maxResults: '100',
     });
 
     const calRes = await fetch(
@@ -84,10 +82,12 @@ export default async function handler(req, res) {
       };
     });
 
+    const todayStr2 = now.toDateString();
     const todayEvents = events.filter(e => e.isToday);
-    const upcomingEvents = events.filter(e => !e.isToday);
+    const upcomingEvents = events.filter(e => !e.isToday && new Date(e.dateKey) >= new Date(todayStr2));
+    const pastEvents = events.filter(e => !e.isToday && new Date(e.dateKey) < new Date(todayStr2));
+    return res.status(200).json({ todayEvents, upcomingEvents, pastEvents, total: events.length });
 
-    return res.status(200).json({ todayEvents, upcomingEvents, total: events.length });
   } catch (err) {
     console.error('Calendar fetch error:', err);
     return res.status(500).json({ error: err.message });
