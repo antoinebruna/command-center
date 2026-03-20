@@ -877,7 +877,6 @@
   /* Week view */
   .week-row {
     display: grid;
-    grid-template-columns: 52px repeat(7, 1fr);
     border-bottom: 1px solid var(--border);
   }
   .week-time-cell {
@@ -1978,6 +1977,18 @@ function renderWeekGrid() {
     subtitle.textContent = `Google Calendar · Week of ${startOfWeek.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
   }
 
+  // Build event map
+  const eventMap = {};
+  const allEvents = [...(calData.pastEvents||[]), ...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
+  allEvents.forEach(e => {
+    const key = e.dateKey || '';
+    if (!eventMap[key]) eventMap[key] = [];
+    eventMap[key].push(e);
+  });
+
+  const { primary, secondary } = getSelectedTimezones();
+  const showSecondary = !!secondary;
+
   dowRow.style.display = 'grid';
   if (!showSecondary) {
     dowRow.style.gridTemplateColumns = '52px repeat(7, minmax(0, 1fr))';
@@ -1990,15 +2001,6 @@ function renderWeekGrid() {
       </div>`;
     }).join('');
   }
-  
-  // Build event map
-  const eventMap = {};
-  const allEvents = [...(calData.pastEvents||[]), ...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
-  allEvents.forEach(e => {
-    const key = e.dateKey || '';
-    if (!eventMap[key]) eventMap[key] = [];
-    eventMap[key].push(e);
-  });
 
   const { primary, secondary } = getSelectedTimezones();
   const showSecondary = !!secondary;
@@ -2033,7 +2035,7 @@ function renderWeekGrid() {
       });
       const evHtml = dayEvents.map(e => {
         // Calculate top offset and height based on minutes within the hour
-        const [startH, startM] = (e.time === 'All day' ? [h, 0] : e.time.split(':').map(Number));
+        const [, startM] = (e.time === 'All day' ? [h, 0] : e.time.split(':').map(Number));
         const durationMins = (() => {
           const parts = (e.duration || '1h').match(/(\d+)h(?:\s*(\d+)m)?|(\d+)\s*min/);
           if (!parts) return 60;
