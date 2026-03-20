@@ -15,7 +15,7 @@ const {
   VERCEL_URL,
 } = process.env;
 
-const REDIRECT_URI = `https://${VERCEL_URL}/api/auth?action=callback`;
+const REDIRECT_URI = `https://command-center-topaz-xi.vercel.app/api/auth?action=callback`;
 const JWT_SECRET_KEY = new TextEncoder().encode(JWT_SECRET || 'change-me-in-env');
 const COOKIE_NAME = 'dashboard_session';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
