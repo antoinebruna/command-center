@@ -218,40 +218,21 @@
     transition: all 0.25s ease;
   }
 
-  /* When collapsed — hide all text, show only icons */
-  .shell.sidebar-collapsed .sidebar-section-label {
-    display: none;
-  }
+  .shell.sidebar-collapsed .sidebar-section-label { display: none; }
+  .shell.sidebar-collapsed .nav-label { display: none; }
+  .shell.sidebar-collapsed .nav-badge { display: none; }
+
   .shell.sidebar-collapsed .nav-item {
     padding: 10px 0;
     justify-content: center;
     gap: 0;
-    border-left: 2px solid transparent;
   }
-  .shell.sidebar-collapsed .nav-item.active {
-    border-left-color: var(--accent);
-  }
-  /* Hide everything in nav-item except the icon span */
-  .shell.sidebar-collapsed .nav-item > *:not(.nav-icon) {
-    display: none;
-  }
-  /* Make icon full-size and centered */
   .shell.sidebar-collapsed .nav-item .nav-icon {
     width: 20px;
     height: 20px;
     font-size: 16px;
     opacity: 0.8;
     margin: 0;
-  }
-  /* Hide the collapse toggle label text when collapsed */
-  .shell.sidebar-collapsed #sidebar-toggle-icon::before {
-    content: '››';
-  }
-  .shell.sidebar-collapsed #sidebar-toggle-icon {
-    font-size: 0;
-  }
-  .shell.sidebar-collapsed #sidebar-toggle-icon::before {
-    font-size: 18px;
   }
 
   #sidebar-toggle {
@@ -263,7 +244,12 @@
     color: var(--text);
     background: rgba(255,255,255,0.04);
   }
-
+  .shell.sidebar-collapsed #sidebar-toggle {
+    justify-content: center;
+    padding: 9px 0;
+    margin: 0;
+  }
+  
   /* MAIN CONTENT */
   .main {
     overflow-y: auto;
@@ -1360,46 +1346,46 @@
   <aside class="sidebar">
     <div class="sidebar-section-label">Overview</div>
     <div class="nav-item active" onclick="showPanel('overview', this)">
-      <span class="nav-icon">⬡</span> Dashboard
+      <span class="nav-icon">⬡</span><span class="nav-label"> Dashboard</span>
     </div>
 
     <div class="sidebar-section-label">Inbox & Tasks</div>
     <div class="nav-item" onclick="showPanel('emails', this)">
-      <span class="nav-icon">✉</span> Emails
+      <span class="nav-icon">✉</span><span class="nav-label"> Emails</span>
       <span class="nav-badge" id="email-badge">—</span>
     </div>
     <div class="nav-item" onclick="showPanel('calendar', this)">
-      <span class="nav-icon">◷</span> Calendar
+      <span class="nav-icon">◷</span><span class="nav-label"> Calendar</span>
     </div>
     <div class="nav-item" onclick="showPanel('todos', this)">
-      <span class="nav-icon">◻</span> To-do list
+      <span class="nav-icon">◻</span><span class="nav-label"> To-do list</span>
       <span class="nav-badge orange" id="todo-badge">4</span>
     </div>
 
     <div class="sidebar-section-label">Analytics</div>
     <div class="nav-item" onclick="showPanel('sales', this)">
-      <span class="nav-icon">◈</span> Sales & Revenue
+      <span class="nav-icon">◈</span><span class="nav-label"> Sales & Revenue</span>
     </div>
     <div class="nav-item" onclick="showPanel('kpis', this)">
-      <span class="nav-icon">◉</span> KPIs & Metrics
+      <span class="nav-icon">◉</span><span class="nav-label"> KPIs & Metrics</span>
     </div>
 
     <div class="sidebar-section-label">Content</div>
     <div class="nav-item" onclick="showPanel('linkedin', this)">
-      <span class="nav-icon">⬡</span> LinkedIn
+      <span class="nav-icon">⬡</span><span class="nav-label"> LinkedIn</span>
     </div>
     <div class="nav-item" onclick="showPanel('lincal', this)">
-      <span class="nav-icon">◫</span> Post Calendar
+      <span class="nav-icon">◫</span><span class="nav-label"> Post Calendar</span>
     </div>
 
     <div class="sidebar-section-label">Settings</div>
     <div class="nav-item" onclick="showPanel('integrations', this)">
-      <span class="nav-icon">◎</span> Integrations
+      <span class="nav-icon">◎</span><span class="nav-label"> Integrations</span>
     </div>
 
     <!-- Admin nav item — shown only to admin -->
     <div class="nav-item nav-item-admin" id="nav-admin" style="display:none" onclick="showPanel('admin', this)">
-      <span class="nav-icon">👑</span> User Access
+      <span class="nav-icon">👑</span><span class="nav-label"> User Access</span>
       <span class="nav-badge gold" id="admin-badge" style="display:none"></span>
     </div>
 
