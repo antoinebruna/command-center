@@ -905,6 +905,25 @@
   }
   .week-event:hover { background: rgba(108,99,255,0.35); }
 
+  /* Current time indicator */
+  .cal-now-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--red);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .cal-now-line::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: -4px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  
   /* Event popup */
   .cal-event-popup {
     position: fixed;
@@ -2068,6 +2087,9 @@ function renderWeekGrid() {
   grid.style.gridTemplateColumns = 'none';
   grid.style.width = '100%';
   grid.innerHTML = html;
+
+  // Draw the current time indicator after DOM is updated
+  requestAnimationFrame(updateNowLine);
 }
 
 function calSelectDay(year, month, day) {
@@ -2168,16 +2190,80 @@ function getSelectedTimezones() {
 }
 
 function formatHourInTz(h, tz) {
-  // Format a given hour (0-23) as HH:MM in the given timezone on today's date
+  // Build a UTC instant for today at hour h in the *target* timezone.
+  // Strategy: find what UTC time corresponds to h:00 in tz by using
+  // Intl to tell us the current UTC offset for tz, then adjust.
   const now = new Date();
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, 0, 0);
-  return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+  // Candidate: today's date at h:00 UTC
+  const candidate = new Date(Date.UTC(
+    now.getFullYear(), now.getMonth(), now.getDate(), h, 0, 0
+  ));
+  // What hour does that UTC instant look like in the target tz?
+  const tzHour = parseInt(
+    new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: tz })
+      .format(candidate), 10
+  );
+  // Shift the candidate by the difference so it lands on h:00 in tz
+  const offsetMs = (h - tzHour) * 3600000;
+  const adjusted = new Date(candidate.getTime() + offsetMs);
+  return adjusted.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz });
 }
-
+  
 function calRenderWithTz() {
   renderCalendarGrid();
 }
 
+function updateNowLine() {
+  // Remove any existing line
+  document.querySelectorAll('.cal-now-line').forEach(el => el.remove());
+  if (calView !== 'week') return;
+
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes();
+
+  // Only draw if within the rendered range 07:00–20:00
+  if (h < 7 || h > 20) return;
+
+  // Find the row for the current hour
+  // Rows are rendered for h = 7..20; each row has class week-row
+  const rows = document.querySelectorAll('#cal-grid .week-row');
+  // rows[0] = 07:00, rows[1] = 08:00 … rows[h-7] = h:00
+  const rowIndex = h - 7;
+  if (rowIndex < 0 || rowIndex >= rows.length) return;
+  const row = rows[rowIndex];
+
+  // Find today's column (skip time cells)
+  const today = new Date();
+  const startOfWeek = new Date(calViewDate);
+  startOfWeek.setDate(calViewDate.getDate() - calViewDate.getDay());
+
+  // Determine which day column index is today (0=Sun..6=Sat)
+  // Day cells start after 1 (or 2 if secondary TZ) time cells
+  const { secondary } = getSelectedTimezones();
+  const timeCols = secondary ? 2 : 1;
+
+  // Find the matching week-day-cell by checking which weekDays slot is today
+  const dayCells = row.querySelectorAll('.week-day-cell');
+  let targetCell = null;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    if (d.toDateString() === today.toDateString()) {
+      targetCell = dayCells[i];
+      break;
+    }
+  }
+  if (!targetCell) return; // today not visible in current week
+
+  // Position: top% within the cell based on minutes
+  const topPct = (m / 60) * 100;
+  const line = document.createElement('div');
+  line.className = 'cal-now-line';
+  line.style.top = topPct + '%';
+  targetCell.appendChild(line);
+}
+  
 let _popupPinned = false;
 
 function showEventPopup(evt, id, pin = false) {
@@ -2833,6 +2919,9 @@ window.addEventListener("DOMContentLoaded", async () => {
     loadCalendar();
     buildBriefing();
   }, 60 * 1000);
+
+  // Redraw now-line every minute without a full calendar reload
+  setInterval(updateNowLine, 60 * 1000);
 
   // Auto-refresh HubSpot every 30 minutes
   setInterval(() => {
