@@ -1830,7 +1830,7 @@ function renderMonthGrid() {
 
   // Build a map of date string → events
   const eventMap = {};
-  const allEvents = [...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
+  const allEvents = [...(calData.pastEvents||[]), ...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
   allEvents.forEach(e => {
     const key = e.dateKey || '';
     if (!eventMap[key]) eventMap[key] = [];
@@ -1911,7 +1911,7 @@ function renderWeekGrid() {
 
   // Build event map
   const eventMap = {};
-  const allEvents = [...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
+  const allEvents = [...(calData.pastEvents||[]), ...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
   allEvents.forEach(e => {
     const key = e.dateKey || '';
     if (!eventMap[key]) eventMap[key] = [];
@@ -2503,7 +2503,7 @@ function renderLinkedInCalendar() {
   let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-header">${d}</div>`).join('');
   for (let i=0; i<firstDay; i++) html+=`<div class="cal-day empty"></div>`;
   for (let d=1; d<=days; d++) {
-    const isToday = calViewDate.getMonth()===today.getMonth() && calViewDate.getFullYear()===today.getFullYear() && d===today.getDate();
+    const isToday = linCalViewDate.getMonth()===today.getMonth() && linCalViewDate.getFullYear()===today.getFullYear() && d===today.getDate();
     html+=`<div class="cal-day ${isToday?'today':''} ${scheduledPosts.includes(d)?'has-post':''}">${d}</div>`;
   }
   grid.innerHTML = html;
