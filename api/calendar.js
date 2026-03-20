@@ -51,6 +51,8 @@ export default async function handler(req, res) {
 
       const timeStr = isAllDay ? 'All day'
         : startDate.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const dateKey = `${startDate.getFullYear()}-${String(startDate.getMonth()+1).padStart(2,'0')}-${String(startDate.getDate()).padStart(2,'0')}`;
+      const dayLabel = startDate.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
 
       const attendees = (event.attendees || []).filter(a => !a.self);
       const attendeeStr = attendees.length === 0 ? 'Just you'
@@ -70,6 +72,8 @@ export default async function handler(req, res) {
         id: event.id,
         title: event.summary || '(no title)',
         time: timeStr,
+        dateKey:  dateKey,
+        dayLabel: dayLabel,
         duration: durationStr,
         attendees: attendeeStr,
         location,
