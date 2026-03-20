@@ -587,6 +587,124 @@
   .p-med { background: rgba(251,191,36,0.15); color: var(--accent4); }
   .p-low { background: rgba(52,211,153,0.12); color: var(--green); }
 
+/* ── TODO TABLE ── */
+  .todo-table-wrap { overflow-x:auto; }
+  .todo-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+  .todo-table th {
+    background: var(--bg3);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border2);
+    text-align: left;
+    white-space: nowrap;
+    position: relative;
+    user-select: none;
+  }
+  .todo-table th.resizable { resize: horizontal; overflow: hidden; }
+  .todo-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text2);
+  }
+  .todo-table tr:last-child td { border-bottom: none; }
+  .todo-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .todo-table tr.todo-row-done td { opacity: 0.45; }
+  .todo-table tr.todo-row-done .todo-name-text { text-decoration: line-through; }
+  .todo-cat-header td {
+    background: var(--bg3);
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text3);
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+  }
+  .todo-subtask td { background: rgba(0,0,0,0.12); }
+  .todo-subtask td:first-child { padding-left: 36px; }
+  .todo-checkbox {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--border2);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    vertical-align: middle;
+  }
+  .todo-checkbox:hover { border-color: var(--accent); }
+  .todo-checkbox.checked { background: var(--accent); border-color: var(--accent); color: white; font-size: 9px; }
+  .todo-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .todo-table tr:hover .todo-actions { opacity: 1; }
+  .todo-action-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 2px 7px;
+    transition: all 0.15s;
+  }
+  .todo-action-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
+  .todo-action-btn.danger:hover { background: rgba(248,113,113,0.1); color: var(--red); border-color: rgba(248,113,113,0.3); }
+  .todo-expand-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 10px;
+    padding: 0 4px;
+    transition: transform 0.15s;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .todo-expand-btn.open { transform: rotate(90deg); }
+  .todo-due-overdue { color: var(--red) !important; font-weight: 500; }
+  .todo-due-soon { color: var(--accent4) !important; font-weight: 500; }
+  .filter-btn {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-body);
+  }
+  .filter-btn:hover, .filter-btn.active { background: rgba(108,99,255,0.12); color: var(--accent2); border-color: rgba(108,99,255,0.3); }
+  .cat-color-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  /* input focus */
+  #tm-name:focus, #tm-person:focus, #tm-category:focus, #tm-priority:focus, #tm-due:focus, #tm-parent:focus, #cat-new-input:focus {
+    border-color: var(--accent);
+  }
+  
   /* LOADING STATE */
   .loading-shimmer {
     background: linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%);
@@ -1300,37 +1418,121 @@
       <div class="page-header">
         <div>
           <div class="page-title">To-do list</div>
-          <div class="page-subtitle">Your action items, synced from emails &amp; calendar</div>
+          <div class="page-subtitle" id="todo-subtitle">Tasks · organised by category</div>
         </div>
         <div class="page-actions">
-          <button class="btn btn-primary" onclick="addTodo()">+ Add task</button>
+          <button class="btn" onclick="openCategoryModal()">⊕ Category</button>
+          <button class="btn btn-primary" onclick="openTaskModal()">+ Add task</button>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div>
-          <div class="card" style="margin-bottom:16px">
-            <div class="card-header"><span class="card-title">High priority</span></div>
-            <div id="todos-high"></div>
-          </div>
-          <div class="card">
-            <div class="card-header"><span class="card-title">Medium priority</span></div>
-            <div id="todos-med"></div>
-          </div>
+      <!-- Filter bar -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Filter:</span>
+        <div id="todo-filter-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn" id="todo-show-done-btn" onclick="todoToggleDone()" style="font-size:12px;padding:5px 12px">Show completed</button>
         </div>
-        <div>
-          <div class="card" style="margin-bottom:16px">
-            <div class="card-header"><span class="card-title">Low priority</span></div>
-            <div id="todos-low"></div>
+      </div>
+
+      <!-- Tasks table container -->
+      <div id="todo-table-container"></div>
+
+      <!-- Completed section -->
+      <div id="todo-done-section" style="display:none;margin-top:20px">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:14px 18px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <span style="font-family:var(--font-head);font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">Completed</span>
+            <span id="todo-done-count" style="font-size:12px;color:var(--text3)"></span>
           </div>
-          <div class="card">
-            <div class="card-header"><span class="card-title">Completed</span></div>
-            <div id="todos-done"></div>
-          </div>
+          <div id="todo-done-table"></div>
         </div>
       </div>
     </div>
 
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TASK MODAL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="task-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;display:none;align-items:center;justify-content:center">
+      <div id="task-modal" style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:28px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;position:relative">
+        <button onclick="closeTaskModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1">✕</button>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:22px;color:var(--text)" id="task-modal-title">New Task</div>
+
+        <div style="display:grid;gap:16px">
+          <!-- Task name -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Task name *</label>
+            <input id="tm-name" type="text" placeholder="Enter task name…"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <!-- Category -->
+            <div>
+              <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Category</label>
+              <select id="tm-category" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer"></select>
+            </div>
+            <!-- Priority -->
+            <div>
+              <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Priority</label>
+              <select id="tm-priority" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer">
+                <option value="high">🔴 High</option>
+                <option value="med" selected>🟡 Medium</option>
+                <option value="low">🟢 Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <!-- Due date -->
+            <div>
+              <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Due date</label>
+              <input id="tm-due" type="date"
+                style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer;outline:none;color-scheme:dark">
+            </div>
+            <!-- Person -->
+            <div>
+              <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Person</label>
+              <input id="tm-person" type="text" placeholder="Assignee name…"
+                style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+            </div>
+          </div>
+
+          <!-- Parent task (only for subtasks) -->
+          <div id="tm-parent-row" style="display:none">
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Parent task</label>
+            <select id="tm-parent" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer"></select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:24px;justify-content:flex-end">
+          <button class="btn" onclick="closeTaskModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveTaskModal()" id="task-modal-save-btn">Create task</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- CATEGORY MODAL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="cat-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:1000;align-items:center;justify-content:center">
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:28px;width:420px;max-width:95vw;position:relative">
+        <button onclick="closeCategoryModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1">✕</button>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:20px;color:var(--text)">Manage Categories</div>
+
+        <!-- Existing categories -->
+        <div id="cat-list" style="margin-bottom:16px;display:flex;flex-direction:column;gap:8px"></div>
+
+        <!-- Add new -->
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <input id="cat-new-input" type="text" placeholder="New category name…"
+            style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none"
+            onkeydown="if(event.key==='Enter')addCategory()">
+          <button class="btn btn-primary" onclick="addCategory()">Add</button>
+        </div>
+      </div>
+    </div>
+    
     <!-- ═══════════════════════════════════════════ -->
     <!-- SALES PANEL -->
     <!-- ═══════════════════════════════════════════ -->
@@ -1722,6 +1924,7 @@ function showPanel(id, navEl) {
   if (id === 'kpis' && !kpiChartInit) initKpiCharts();
   if (id === 'overview' && !overviewChartInit) initOverviewChart();
   if (id === 'lincal') renderLinkedInCalendar();
+  if (id === 'todos') renderTodos();
   if (id === 'integrations') renderIntegrations();
 }
 
@@ -2708,54 +2911,539 @@ function showHubspotInstructions() {
 }
 
 // ═══════════════════════════════════════════════════
-// TODOS
+// TODOS — full table view with subtasks, categories, modal
 // ═══════════════════════════════════════════════════
-const todos = [
-  {id:1,text:"Send pipeline update before stand-up",priority:"high",done:false},
-  {id:2,text:"Forward NDA to legal for countersigning",priority:"high",done:false},
-  {id:3,text:"Prepare pricing sheet for client review",priority:"high",done:false},
-  {id:4,text:"Reply to investor re: metrics deck",priority:"high",done:false},
-  {id:5,text:"Review Q1 board deck with CFO",priority:"med",done:false},
-  {id:6,text:"Schedule product roadmap review",priority:"med",done:false},
-  {id:7,text:"Approve scheduled LinkedIn post",priority:"med",done:false},
-  {id:8,text:"Update CRM with latest deal progress",priority:"low",done:false},
-  {id:9,text:"Book team lunch end of quarter",priority:"low",done:false},
+
+// ── Data ──
+let todoCategories = [
+  { id: 'c1', name: 'Strategy',  color: '#6c63ff' },
+  { id: 'c2', name: 'Sales',     color: '#34d399' },
+  { id: 'c3', name: 'Marketing', color: '#fbbf24' },
+  { id: 'c4', name: 'Operations',color: '#60a5fa' },
+  { id: 'c5', name: 'Finance',   color: '#f87171' },
 ];
 
-function renderTodos() {
-  const high = todos.filter(t=>t.priority==='high'&&!t.done);
-  const med  = todos.filter(t=>t.priority==='med'&&!t.done);
-  const low  = todos.filter(t=>t.priority==='low'&&!t.done);
-  const done = todos.filter(t=>t.done);
-  document.getElementById('todos-high').innerHTML = renderTodoList(high,'high');
-  document.getElementById('todos-med').innerHTML  = renderTodoList(med,'med');
-  document.getElementById('todos-low').innerHTML  = renderTodoList(low,'low');
-  document.getElementById('todos-done').innerHTML = renderTodoList(done,'done');
-  const ov = document.getElementById('overview-todos');
-  if (ov) ov.innerHTML = renderTodoList(high.slice(0,3),'high');
-  document.getElementById('todo-badge').textContent = high.length;
+let todoTasks = [
+  { id:'t1', name:'Send pipeline update before stand-up', category:'c2', priority:'high', due:'2026-03-22', person:'You', done:false, subtasks:[] },
+  { id:'t2', name:'Forward NDA to legal for countersigning', category:'c5', priority:'high', due:'2026-03-21', person:'You', done:false, subtasks:[
+    { id:'s1', name:'Review NDA terms', category:'c5', priority:'high', due:'2026-03-21', person:'You', done:false },
+    { id:'s2', name:'Send to legal team', category:'c5', priority:'high', due:'2026-03-21', person:'Legal', done:false },
+  ]},
+  { id:'t3', name:'Prepare pricing sheet for client review', category:'c2', priority:'high', due:'2026-03-23', person:'You', done:false, subtasks:[] },
+  { id:'t4', name:'Review Q1 board deck with CFO', category:'c5', priority:'med', due:'2026-03-25', person:'CFO', done:false, subtasks:[] },
+  { id:'t5', name:'Schedule product roadmap review', category:'c4', priority:'med', due:'2026-03-28', person:'You', done:false, subtasks:[] },
+  { id:'t6', name:'Update CRM with latest deal progress', category:'c2', priority:'low', due:'2026-03-30', person:'You', done:false, subtasks:[] },
+  { id:'t7', name:'Book team lunch end of quarter', category:'c4', priority:'low', due:'2026-03-31', person:'You', done:true, subtasks:[] },
+];
+
+let todoExpandedTasks = new Set(); // which task IDs have subtasks shown
+let todoActiveCategoryFilter = 'all';
+let todoShowDone = false;
+let _taskModalMode = 'create'; // 'create' | 'edit' | 'subtask'
+let _taskModalEditId = null;
+let _taskModalParentId = null;
+
+// ── Helpers ──
+function todoCatById(id) { return todoCategories.find(c => c.id === id); }
+function todoTaskById(id) {
+  for (const t of todoTasks) {
+    if (t.id === id) return { task: t, parent: null };
+    const st = t.subtasks?.find(s => s.id === id);
+    if (st) return { task: st, parent: t };
+  }
+  return null;
+}
+function todoNewId() { return 't' + Date.now() + Math.floor(Math.random()*1000); }
+
+function todoPriorityBadge(p) {
+  const map = { high:'<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(248,113,113,0.15);color:#f87171">● High</span>',
+    med:'<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(251,191,36,0.15);color:#fbbf24">● Med</span>',
+    low:'<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(52,211,153,0.12);color:#34d399">● Low</span>' };
+  return map[p] || '';
 }
 
-function renderTodoList(list, prio) {
-  if (!list.length) return '<div style="color:var(--text3);font-size:13px;padding:8px 0">All clear ✓</div>';
-  return list.map(t=>`
-    <div class="todo-item">
-      <div class="todo-check ${t.done?'checked':''}" onclick="toggleTodo(${t.id})"></div>
-      <div class="todo-text ${t.done?'done':''}">${t.text}</div>
-      ${!t.done?`<span class="todo-priority p-${prio}">${prio}</span>`:''}
+function todoDueLabel(dateStr) {
+  if (!dateStr) return '<span style="color:var(--text3)">—</span>';
+  const due = new Date(dateStr);
+  const now = new Date();
+  const diff = Math.floor((due - now) / 86400000);
+  let cls = '';
+  if (diff < 0) cls = 'todo-due-overdue';
+  else if (diff <= 2) cls = 'todo-due-soon';
+  const label = due.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  return `<span class="${cls}">${label}${diff < 0 ? ' ⚠' : ''}</span>`;
+}
+
+// ── Render ──
+function renderTodos() {
+  const container = document.getElementById('todo-table-container');
+  if (!container) return;
+
+  // Update subtitle
+  const openCount = todoTasks.filter(t => !t.done).length;
+  const sub = document.getElementById('todo-subtitle');
+  if (sub) sub.textContent = `${openCount} open task${openCount !== 1 ? 's' : ''} · organised by category`;
+
+  // Sidebar badge
+  const badge = document.getElementById('todo-badge');
+  if (badge) badge.textContent = todoTasks.filter(t => !t.done && t.priority === 'high').length;
+
+  // Overview todos
+  const ov = document.getElementById('overview-todos');
+  if (ov) {
+    const highOpen = todoTasks.filter(t => !t.done && t.priority === 'high').slice(0,3);
+    if (!highOpen.length) { ov.innerHTML = '<div style="color:var(--text3);font-size:13px">All clear ✓</div>'; }
+    else {
+      ov.innerHTML = highOpen.map(t => {
+        const cat = todoCatById(t.category);
+        return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+          <div class="todo-checkbox ${t.done?'checked':''}" onclick="todoToggleCheck('${t.id}')">
+            ${t.done?'✓':''}
+          </div>
+          <span style="flex:1;font-size:13px;color:var(--text)">${t.name}</span>
+          ${todoPriorityBadge(t.priority)}
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // Filter buttons
+  const filterEl = document.getElementById('todo-filter-btns');
+  if (filterEl) {
+    filterEl.innerHTML = `<button class="filter-btn ${todoActiveCategoryFilter==='all'?'active':''}" onclick="todoSetFilter('all')">All</button>` +
+      todoCategories.map(c =>
+        `<button class="filter-btn ${todoActiveCategoryFilter===c.id?'active':''}" onclick="todoSetFilter('${c.id}')">
+          <span class="cat-color-dot" style="background:${c.color}"></span>${c.name}
+        </button>`
+      ).join('');
+  }
+
+  // Group open tasks by category
+  const filtered = todoTasks.filter(t => {
+    if (t.done) return false;
+    if (todoActiveCategoryFilter !== 'all' && t.category !== todoActiveCategoryFilter) return false;
+    return true;
+  });
+
+  // Group by category
+  const byCategory = {};
+  const noCat = [];
+  filtered.forEach(t => {
+    if (t.category && todoCatById(t.category)) {
+      if (!byCategory[t.category]) byCategory[t.category] = [];
+      byCategory[t.category].push(t);
+    } else {
+      noCat.push(t);
+    }
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="card" style="padding:32px;text-align:center;color:var(--text3)">
+      ${todoActiveCategoryFilter !== 'all' ? 'No tasks in this category.' : 'All tasks completed! 🎉'}
+    </div>`;
+  } else {
+    container.innerHTML = renderTodoTableHTML(byCategory, noCat);
+  }
+
+  // Completed section
+  const doneSection = document.getElementById('todo-done-section');
+  const doneTasks = todoTasks.filter(t => t.done);
+  const doneBtn = document.getElementById('todo-show-done-btn');
+  if (doneBtn) doneBtn.textContent = todoShowDone ? 'Hide completed' : `Show completed (${doneTasks.length})`;
+  if (doneSection) {
+    doneSection.style.display = todoShowDone && doneTasks.length ? 'block' : 'none';
+    const doneCount = document.getElementById('todo-done-count');
+    if (doneCount) doneCount.textContent = doneTasks.length + ' tasks';
+    const doneTable = document.getElementById('todo-done-table');
+    if (doneTable) {
+      doneTable.innerHTML = renderTodoDoneTableHTML(doneTasks);
+    }
+  }
+}
+
+function renderTodoTableHTML(byCategory, noCat) {
+  let html = '';
+
+  const colWidths = ['28px','auto','120px','80px','100px','90px','100px'];
+
+  const renderTable = (tasks, catLabel, catColor) => {
+    if (!tasks.length) return '';
+    let h = `<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border)">
+        <span class="cat-color-dot" style="background:${catColor||'var(--text3)'}"></span>
+        <span style="font-family:var(--font-head);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2)">${catLabel}</span>
+        <span style="font-size:11px;color:var(--text3);margin-left:4px">${tasks.length} task${tasks.length!==1?'s':''}</span>
+      </div>
+      <div class="todo-table-wrap">
+      <table class="todo-table">
+        <colgroup>
+          <col style="width:36px">
+          <col style="min-width:200px">
+          <col style="width:120px">
+          <col style="width:90px">
+          <col style="width:105px">
+          <col style="width:100px">
+          <col style="width:110px">
+        </colgroup>
+        <thead><tr>
+          <th></th>
+          <th>Task</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Due date</th>
+          <th>Person</th>
+          <th></th>
+        </tr></thead>
+        <tbody>`;
+
+    tasks.forEach(t => {
+      const hasSubtasks = t.subtasks && t.subtasks.length > 0;
+      const isExpanded = todoExpandedTasks.has(t.id);
+      const cat = todoCatById(t.category);
+      h += `<tr class="${t.done?'todo-row-done':''}">
+        <td style="text-align:center">
+          <div class="todo-checkbox ${t.done?'checked':''}" onclick="todoToggleCheck('${t.id}')" title="${t.done?'Mark incomplete':'Mark complete'}">${t.done?'✓':''}</div>
+        </td>
+        <td>
+          ${hasSubtasks ? `<button class="todo-expand-btn ${isExpanded?'open':''}" onclick="todoToggleExpand('${t.id}')" title="Toggle subtasks">▶</button>` : '<span style="display:inline-block;width:18px"></span>'}
+          <span class="todo-name-text" style="color:var(--text);font-weight:500">${t.name}</span>
+          ${hasSubtasks ? `<span style="font-size:10px;color:var(--text3);margin-left:6px">${t.subtasks.length} sub</span>` : ''}
+        </td>
+        <td>${cat ? `<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${cat.color}20;color:${cat.color}">${cat.name}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+        <td>${todoPriorityBadge(t.priority)}</td>
+        <td>${todoDueLabel(t.due)}</td>
+        <td style="color:var(--text2)">${t.person||'—'}</td>
+        <td>
+          <div class="todo-actions">
+            <button class="todo-action-btn" onclick="openSubtaskModal('${t.id}')" title="Add subtask">+ Sub</button>
+            <button class="todo-action-btn" onclick="openTaskModal('${t.id}')" title="Edit">✎</button>
+            <button class="todo-action-btn danger" onclick="todoDelete('${t.id}')" title="Delete">✕</button>
+          </div>
+        </td>
+      </tr>`;
+
+      // Subtasks
+      if (hasSubtasks && isExpanded) {
+        t.subtasks.forEach(st => {
+          const stCat = todoCatById(st.category);
+          h += `<tr class="todo-subtask ${st.done?'todo-row-done':''}">
+            <td style="text-align:center">
+              <div class="todo-checkbox ${st.done?'checked':''}" onclick="todoToggleCheck('${st.id}','${t.id}')">${st.done?'✓':''}</div>
+            </td>
+            <td><span class="todo-name-text" style="color:var(--text2)">${st.name}</span></td>
+            <td>${stCat ? `<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${stCat.color}20;color:${stCat.color}">${stCat.name}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+            <td>${todoPriorityBadge(st.priority)}</td>
+            <td>${todoDueLabel(st.due)}</td>
+            <td style="color:var(--text2)">${st.person||'—'}</td>
+            <td>
+              <div class="todo-actions">
+                <button class="todo-action-btn" onclick="openTaskModal('${st.id}','${t.id}')" title="Edit">✎</button>
+                <button class="todo-action-btn danger" onclick="todoDelete('${st.id}','${t.id}')" title="Delete">✕</button>
+              </div>
+            </td>
+          </tr>`;
+        });
+      }
+    });
+
+    h += `</tbody></table></div></div>`;
+    return h;
+  };
+
+  // Render by category order
+  todoCategories.forEach(cat => {
+    if (byCategory[cat.id]) {
+      html += renderTable(byCategory[cat.id], cat.name, cat.color);
+    }
+  });
+  if (noCat.length) {
+    html += renderTable(noCat, 'Uncategorised', 'var(--text3)');
+  }
+  return html;
+}
+
+function renderTodoDoneTableHTML(tasks) {
+  if (!tasks.length) return '';
+  return `<div class="todo-table-wrap">
+    <table class="todo-table">
+      <colgroup>
+        <col style="width:36px"><col style="min-width:200px"><col style="width:120px">
+        <col style="width:90px"><col style="width:105px"><col style="width:100px"><col style="width:90px">
+      </colgroup>
+      <thead><tr><th></th><th>Task</th><th>Category</th><th>Priority</th><th>Due date</th><th>Person</th><th></th></tr></thead>
+      <tbody>${tasks.map(t => {
+        const cat = todoCatById(t.category);
+        return `<tr class="todo-row-done">
+          <td style="text-align:center"><div class="todo-checkbox checked" onclick="todoToggleCheck('${t.id}')">✓</div></td>
+          <td><span class="todo-name-text" style="color:var(--text2)">${t.name}</span></td>
+          <td>${cat?`<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${cat.color}20;color:${cat.color}">${cat.name}</span>`:'—'}</td>
+          <td>${todoPriorityBadge(t.priority)}</td>
+          <td>${todoDueLabel(t.due)}</td>
+          <td>${t.person||'—'}</td>
+          <td><div class="todo-actions">
+            <button class="todo-action-btn danger" onclick="todoDelete('${t.id}')">✕</button>
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>
+  </div>`;
+}
+
+// ── Actions ──
+function todoToggleCheck(id, parentId) {
+  if (parentId) {
+    const parent = todoTasks.find(t => t.id === parentId);
+    if (parent) {
+      const st = parent.subtasks.find(s => s.id === id);
+      if (st) st.done = !st.done;
+    }
+  } else {
+    const t = todoTasks.find(t => t.id === id);
+    if (t) t.done = !t.done;
+  }
+  renderTodos();
+}
+
+function todoToggleExpand(id) {
+  if (todoExpandedTasks.has(id)) todoExpandedTasks.delete(id);
+  else todoExpandedTasks.add(id);
+  renderTodos();
+}
+
+function todoSetFilter(catId) {
+  todoActiveCategoryFilter = catId;
+  renderTodos();
+}
+
+function todoToggleDone() {
+  todoShowDone = !todoShowDone;
+  renderTodos();
+}
+
+function todoDelete(id, parentId) {
+  if (!confirm('Delete this task?')) return;
+  if (parentId) {
+    const parent = todoTasks.find(t => t.id === parentId);
+    if (parent) parent.subtasks = parent.subtasks.filter(s => s.id !== id);
+  } else {
+    const idx = todoTasks.findIndex(t => t.id === id);
+    if (idx > -1) todoTasks.splice(idx, 1);
+  }
+  renderTodos();
+}
+
+// ── Task Modal ──
+function _populateCategorySelect(selId, selectedCatId) {
+  const sel = document.getElementById(selId);
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— None —</option>' +
+    todoCategories.map(c => `<option value="${c.id}" ${c.id === selectedCatId ? 'selected' : ''}>${c.name}</option>`).join('');
+}
+
+function _populateParentSelect(excludeId) {
+  const sel = document.getElementById('tm-parent');
+  if (!sel) return;
+  sel.innerHTML = todoTasks
+    .filter(t => t.id !== excludeId)
+    .map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+}
+
+function openTaskModal(editId, parentId) {
+  const overlay = document.getElementById('task-modal-overlay');
+  overlay.style.display = 'flex';
+
+  const parentRow = document.getElementById('tm-parent-row');
+  const modalTitle = document.getElementById('task-modal-title');
+  const saveBtn = document.getElementById('task-modal-save-btn');
+
+  _populateCategorySelect('tm-category', '');
+  document.getElementById('tm-name').value = '';
+  document.getElementById('tm-priority').value = 'med';
+  document.getElementById('tm-due').value = '';
+  document.getElementById('tm-person').value = '';
+  parentRow.style.display = 'none';
+
+  if (!editId) {
+    // Create new top-level task
+    _taskModalMode = 'create';
+    _taskModalEditId = null;
+    _taskModalParentId = null;
+    modalTitle.textContent = 'New Task';
+    saveBtn.textContent = 'Create task';
+  } else if (parentId) {
+    // Edit a subtask
+    _taskModalMode = 'edit-sub';
+    _taskModalEditId = editId;
+    _taskModalParentId = parentId;
+    const parent = todoTasks.find(t => t.id === parentId);
+    const st = parent?.subtasks.find(s => s.id === editId);
+    if (st) {
+      document.getElementById('tm-name').value = st.name;
+      _populateCategorySelect('tm-category', st.category);
+      document.getElementById('tm-priority').value = st.priority || 'med';
+      document.getElementById('tm-due').value = st.due || '';
+      document.getElementById('tm-person').value = st.person || '';
+    }
+    modalTitle.textContent = 'Edit Subtask';
+    saveBtn.textContent = 'Save changes';
+  } else {
+    // Edit top-level task
+    _taskModalMode = 'edit';
+    _taskModalEditId = editId;
+    _taskModalParentId = null;
+    const t = todoTasks.find(t => t.id === editId);
+    if (t) {
+      document.getElementById('tm-name').value = t.name;
+      _populateCategorySelect('tm-category', t.category);
+      document.getElementById('tm-priority').value = t.priority || 'med';
+      document.getElementById('tm-due').value = t.due || '';
+      document.getElementById('tm-person').value = t.person || '';
+    }
+    modalTitle.textContent = 'Edit Task';
+    saveBtn.textContent = 'Save changes';
+  }
+
+  document.getElementById('tm-name').focus();
+}
+
+function openSubtaskModal(parentId) {
+  const overlay = document.getElementById('task-modal-overlay');
+  overlay.style.display = 'flex';
+
+  _taskModalMode = 'create-sub';
+  _taskModalEditId = null;
+  _taskModalParentId = parentId;
+
+  const parentRow = document.getElementById('tm-parent-row');
+  parentRow.style.display = 'none'; // we already know the parent
+
+  document.getElementById('task-modal-title').textContent = 'New Subtask';
+  document.getElementById('task-modal-save-btn').textContent = 'Add subtask';
+  document.getElementById('tm-name').value = '';
+  _populateCategorySelect('tm-category', '');
+  document.getElementById('tm-priority').value = 'med';
+  document.getElementById('tm-due').value = '';
+  document.getElementById('tm-person').value = '';
+  document.getElementById('tm-name').focus();
+}
+
+function closeTaskModal() {
+  document.getElementById('task-modal-overlay').style.display = 'none';
+}
+
+function saveTaskModal() {
+  const name = document.getElementById('tm-name').value.trim();
+  if (!name) { document.getElementById('tm-name').style.borderColor = 'var(--red)'; return; }
+  document.getElementById('tm-name').style.borderColor = '';
+
+  const data = {
+    name,
+    category: document.getElementById('tm-category').value,
+    priority: document.getElementById('tm-priority').value,
+    due: document.getElementById('tm-due').value,
+    person: document.getElementById('tm-person').value.trim(),
+    done: false,
+  };
+
+  if (_taskModalMode === 'create') {
+    todoTasks.unshift({ ...data, id: todoNewId(), subtasks: [] });
+  } else if (_taskModalMode === 'create-sub') {
+    const parent = todoTasks.find(t => t.id === _taskModalParentId);
+    if (parent) {
+      parent.subtasks.push({ ...data, id: todoNewId() });
+      todoExpandedTasks.add(_taskModalParentId);
+    }
+  } else if (_taskModalMode === 'edit') {
+    const t = todoTasks.find(t => t.id === _taskModalEditId);
+    if (t) Object.assign(t, data);
+  } else if (_taskModalMode === 'edit-sub') {
+    const parent = todoTasks.find(t => t.id === _taskModalParentId);
+    const st = parent?.subtasks.find(s => s.id === _taskModalEditId);
+    if (st) Object.assign(st, data);
+  }
+
+  closeTaskModal();
+  renderTodos();
+}
+
+// Close modal on overlay click
+document.getElementById('task-modal-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeTaskModal();
+});
+
+// ── Category Modal ──
+function openCategoryModal() {
+  const overlay = document.getElementById('cat-modal-overlay');
+  overlay.style.display = 'flex';
+  renderCategoryList();
+  document.getElementById('cat-new-input').value = '';
+}
+
+function closeCategoryModal() {
+  document.getElementById('cat-modal-overlay').style.display = 'none';
+  renderTodos();
+}
+
+function renderCategoryList() {
+  const list = document.getElementById('cat-list');
+  if (!list) return;
+  if (!todoCategories.length) {
+    list.innerHTML = '<div style="color:var(--text3);font-size:13px">No categories yet.</div>';
+    return;
+  }
+  const catColors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa','#38d9a9','#fb923c'];
+  list.innerHTML = todoCategories.map((c, i) => `
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border)">
+      <span class="cat-color-dot" style="background:${c.color};flex-shrink:0"></span>
+      <input value="${c.name}" id="cat-name-${c.id}"
+        style="flex:1;background:transparent;border:none;color:var(--text);font-size:13px;font-family:var(--font-body);outline:none"
+        onblur="updateCategoryName('${c.id}',this.value)">
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        ${catColors.map(col => `<div onclick="updateCategoryColor('${c.id}','${col}')"
+          style="width:12px;height:12px;border-radius:50%;background:${col};cursor:pointer;
+          ${c.color===col?'box-shadow:0 0 0 2px var(--bg3),0 0 0 3px '+col:''}"></div>`).join('')}
+        <button onclick="deleteCategory('${c.id}')" title="Delete"
+          style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0 4px;margin-left:4px" >✕</button>
+      </div>
     </div>`).join('');
 }
 
-function toggleTodo(id) {
-  const t = todos.find(t=>t.id===id);
-  if (t) { t.done=!t.done; renderTodos(); }
+function addCategory() {
+  const input = document.getElementById('cat-new-input');
+  const name = input.value.trim();
+  if (!name) return;
+  const colors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa'];
+  const color = colors[todoCategories.length % colors.length];
+  todoCategories.push({ id: 'c' + Date.now(), name, color });
+  input.value = '';
+  renderCategoryList();
 }
 
-function addTodo() {
-  const text = prompt('New task:');
-  if (text) { todos.unshift({id:Date.now(),text,priority:'med',done:false}); renderTodos(); }
+function updateCategoryName(id, name) {
+  const cat = todoCategories.find(c => c.id === id);
+  if (cat && name.trim()) cat.name = name.trim();
 }
 
+function updateCategoryColor(id, color) {
+  const cat = todoCategories.find(c => c.id === id);
+  if (cat) { cat.color = color; renderCategoryList(); }
+}
+
+function deleteCategory(id) {
+  if (!confirm('Delete this category? Tasks will become uncategorised.')) return;
+  todoCategories = todoCategories.filter(c => c.id !== id);
+  todoTasks.forEach(t => {
+    if (t.category === id) t.category = '';
+    t.subtasks?.forEach(st => { if (st.category === id) st.category = ''; });
+  });
+  renderCategoryList();
+}
+
+document.getElementById('cat-modal-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeCategoryModal();
+});
+
+  
 // ═══════════════════════════════════════════════════
 // CHARTS
 // ═══════════════════════════════════════════════════
