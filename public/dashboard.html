@@ -720,7 +720,14 @@
     0% { background-position: 200% 0; }
     100% { background-position: -200% 0; }
   }
-
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  
   /* LINKEDIN COMPOSER */
   .linkedin-post-card {
     background: var(--bg3);
@@ -1086,11 +1093,99 @@
   }
   .cal-popup-close:hover { color: var(--text); }
 
+  /* ═══════════════════════════════════════════
+     ADMIN PANEL STYLES
+  ═══════════════════════════════════════════ */
+  .admin-user-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.15s;
+    margin-bottom: 10px;
+  }
+  .admin-user-card:hover { border-color: var(--border2); }
+  .admin-user-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 14px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .admin-user-info { flex: 1; min-width: 0; }
+  .admin-user-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .admin-user-email { font-size: 12px; color: var(--text3); }
+  .admin-user-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .status-badge { font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .status-active { background: rgba(52,211,153,0.12); color: var(--green); border: 1px solid rgba(52,211,153,0.2); }
+  .status-revoked { background: rgba(248,113,113,0.1); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+  .status-pending { background: rgba(251,191,36,0.1); color: var(--accent4); border: 1px solid rgba(251,191,36,0.2); }
+  .role-badge { font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .role-admin { background: rgba(251,191,36,0.12); color: var(--accent4); border: 1px solid rgba(251,191,36,0.2); }
+  .role-member { background: rgba(108,99,255,0.12); color: var(--accent2); border: 1px solid rgba(108,99,255,0.2); }
+
+  .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .admin-stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 20px; }
+  .admin-stat-value { font-family: var(--font-head); font-size: 24px; font-weight: 700; color: var(--text); line-height: 1; margin-bottom: 6px; }
+  .admin-stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+  .invite-form {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .invite-form-title { font-family: var(--font-head); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .invite-form-grid { display: grid; grid-template-columns: 1fr 1fr 160px auto; gap: 10px; align-items: end; }
+  .form-group label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 6px; }
+  .form-input { width: 100%; background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r2); padding: 9px 12px; color: var(--text); font-family: var(--font-body); font-size: 13px; outline: none; transition: border-color 0.15s; }
+  .form-input:focus { border-color: var(--accent); }
+  .form-select { width: 100%; background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r2); padding: 9px 12px; color: var(--text); font-family: var(--font-body); font-size: 13px; outline: none; cursor: pointer; }
+
+  .admin-link-card {
+    background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(167,139,250,0.05));
+    border: 1px solid rgba(108,99,255,0.2);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .admin-link-url { flex: 1; font-size: 12px; color: var(--text2); font-family: monospace; background: var(--bg4); border-radius: 6px; padding: 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .copy-btn { font-size: 11px; padding: 6px 12px; border-radius: var(--r2); border: 1px solid rgba(108,99,255,0.3); background: rgba(108,99,255,0.1); color: var(--accent2); cursor: pointer; white-space: nowrap; transition: all 0.15s; font-family: var(--font-body); }
+  .copy-btn:hover { background: rgba(108,99,255,0.2); color: var(--text); }
+  .copy-btn.copied { background: rgba(52,211,153,0.1); border-color: rgba(52,211,153,0.3); color: var(--green); }
+
+  .user-last-seen { font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+  /* CONNECT PROMPT */
+  .connect-prompt { background: var(--bg3); border: 1px dashed var(--border2); border-radius: var(--r); padding: 24px; text-align: center; }
+  .connect-prompt p { font-size: 13px; color: var(--text3); margin-bottom: 14px; }
+  
   /* SCROLLBAR */
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
 
+  /* TABS */
+  .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .tab-btn { font-size: 13px; padding: 8px 16px; background: none; border: none; color: var(--text3); cursor: pointer; font-family: var(--font-body); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r); padding: 28px; width: 520px; max-width: 95vw; max-height: 90vh; overflow-y: auto; position: relative; }
+  
   /* REFRESH indicator */
   .refresh-bar {
     display: flex;
@@ -1147,6 +1242,9 @@
     margin: 20px 0;
   }
 
+  /* REVOKED BANNER */
+  .revoked-banner { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); border-radius: var(--r); padding: 10px 16px; font-size: 12px; color: var(--red); display: flex; align-items: center; gap: 8px; }
+  
   /* HUBSPOT CONNECT PROMPT */
   .connect-prompt {
     background: var(--bg3);
@@ -1179,7 +1277,11 @@
         <div class="live-dot"></div>
         Gmail · Calendar live
       </div>
-      <span id="user-name" style="font-size:12px;color:#5e5d75"></span><div class="topbar-avatar" id="user-avatar" title="Click to sign out" onclick="signOut()" style="cursor:pointer">…</div>
+      <div class="topbar-user-info">
+        <span class="topbar-user-name" id="user-display-name"></span>
+        <span class="topbar-user-role" id="user-role-badge" style="display:none"></span>
+      </div>
+      <div class="topbar-avatar" id="user-avatar" title="Sign out" onclick="signOut()">…</div>
     </div>
   </header>
 
@@ -1223,6 +1325,12 @@
     <div class="nav-item" onclick="showPanel('integrations', this)">
       <span class="nav-icon">◎</span> Integrations
     </div>
+
+    <!-- Admin nav item — shown only to admin -->
+    <div class="nav-item nav-item-admin" id="nav-admin" style="display:none" onclick="showPanel('admin', this)">
+      <span class="nav-icon">👑</span> User Access
+      <span class="nav-badge gold" id="admin-badge" style="display:none"></span>
+    </div>
   </aside>
 
   <!-- MAIN CONTENT -->
@@ -1234,7 +1342,7 @@
     <div class="panel active" id="panel-overview">
       <div class="page-header">
         <div>
-          <div class="page-title" id="greeting-title">Good morning —</div>
+          <div class="page-title" id="greeting-title">Good morning</div>
           <div class="page-subtitle" id="greeting-sub">Here's your day at a glance.</div>
         </div>
         <div class="page-actions">
@@ -1338,9 +1446,6 @@
       </div>
     </div>
 
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- CALENDAR PANEL -->
-    <!-- ═══════════════════════════════════════════ -->
     <!-- ═══════════════════════════════════════════ -->
     <!-- CALENDAR PANEL -->
     <!-- ═══════════════════════════════════════════ -->
@@ -1575,7 +1680,7 @@
       <div class="page-header">
         <div>
           <div class="page-title">Sales & Revenue</div>
-          <div class="page-subtitle">Live pipeline · connect HubSpot for real-time data</div>
+          <div class="page-subtitle">Live pipeline</div>
         </div>
         <div class="page-actions">
           <button class="btn" onclick="showPanel('integrations', document.querySelector('.nav-item:last-child'))">Connect HubSpot</button>
@@ -1884,13 +1989,14 @@
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-3" id="integrations-grid">
         <div class="card">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
             <div style="width:40px;height:40px;border-radius:10px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);display:flex;align-items:center;justify-content:center;font-size:18px">✉</div>
             <div><div style="font-weight:500;font-size:14px">Gmail</div><div style="font-size:12px;color:var(--accent3)">● Connected</div></div>
           </div>
           <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Real-time email sync, AI summaries, and action extraction.</p>
+          <a href="/api/auth?action=login" class="btn" style="width:100%;display:block;text-align:center;text-decoration:none">Re-authenticate</a>
           <button class="btn" style="width:100%">Manage</button>
         </div>
 
@@ -1900,6 +2006,7 @@
             <div><div style="font-weight:500;font-size:14px">Google Calendar</div><div style="font-size:12px;color:var(--accent3)">● Connected</div></div>
           </div>
           <p style="font-size:13px;color:var(--text3);margin-bottom:14px">Meetings, events, and AI-powered daily briefings.</p>
+          <a href="/api/auth?action=login" class="btn" style="width:100%;display:block;text-align:center;text-decoration:none">Re-authenticate</a>
           <button class="btn" style="width:100%">Manage</button>
         </div>
 
@@ -1940,7 +2047,131 @@
         </div>
       </div>
     </div>
+    
+    <!-- ═══════════════════════════════════════════════════════════
+         ADMIN PANEL — User Access Management
+    ═══════════════════════════════════════════════════════════ -->
+    <div class="panel" id="panel-admin">
+      <div class="page-header">
+        <div>
+          <div class="page-title">User Access Management</div>
+          <div class="page-subtitle">Grant and revoke dashboard access for your executive team</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="loadAdminUsers()">↻ Refresh</button>
+        </div>
+      </div>
 
+      <!-- Stats row -->
+      <div class="admin-stats" id="admin-stats">
+        <div class="admin-stat-card"><div class="admin-stat-value" id="stat-total">—</div><div class="admin-stat-label">Total users</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-value" id="stat-active" style="color:var(--green)">—</div><div class="admin-stat-label">Active</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-value" id="stat-revoked" style="color:var(--red)">—</div><div class="admin-stat-label">Revoked</div></div>
+        <div class="admin-stat-card"><div class="admin-stat-value" id="stat-admins" style="color:var(--accent4)">—</div><div class="admin-stat-label">Admins</div></div>
+      </div>
+
+      <!-- Invite form -->
+      <div class="invite-form">
+        <div class="invite-form-title">
+          <span style="font-size:16px">✦</span> Grant access to a new user
+        </div>
+        <div class="invite-form-grid">
+          <div class="form-group">
+            <label>Email address</label>
+            <input id="invite-email" type="email" class="form-input" placeholder="executive@capquest.io">
+          </div>
+          <div class="form-group">
+            <label>Full name</label>
+            <input id="invite-name" type="text" class="form-input" placeholder="Sarah Johnson">
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select id="invite-role" class="form-select">
+              <option value="member">Member</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" onclick="adminGrantAccess()" style="width:100%;white-space:nowrap">Grant Access</button>
+          </div>
+        </div>
+        <div id="invite-result" style="margin-top:12px;font-size:12px;display:none"></div>
+      </div>
+
+      <!-- Tab navigation -->
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showAdminTab('active')">Active users</button>
+        <button class="tab-btn" onclick="showAdminTab('revoked')">Revoked</button>
+        <button class="tab-btn" onclick="showAdminTab('links')">Login links</button>
+      </div>
+
+      <!-- Active users tab -->
+      <div class="tab-panel active" id="admin-tab-active">
+        <div id="admin-users-list">
+          <div class="loading-shimmer" style="height:60px;margin-bottom:10px"></div>
+          <div class="loading-shimmer" style="height:60px;margin-bottom:10px"></div>
+          <div class="loading-shimmer" style="height:60px"></div>
+        </div>
+      </div>
+
+      <!-- Revoked users tab -->
+      <div class="tab-panel" id="admin-tab-revoked">
+        <div id="admin-revoked-list">
+          <div style="color:var(--text3);font-size:13px;padding:20px 0">No revoked users.</div>
+        </div>
+      </div>
+
+      <!-- Login links tab -->
+      <div class="tab-panel" id="admin-tab-links">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-header">
+            <span class="card-title">How it works</span>
+          </div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:12px">
+            Each user receives the same login URL but signs in with <strong>their own Google account</strong>.
+            Once granted access here, they can log in at the URL below and will see their own Gmail, Calendar, and to-do list — completely separate from yours.
+          </p>
+          <p style="font-size:12px;color:var(--text3)">
+            To give someone access: (1) Grant their email above, (2) Share the login link below, (3) They sign in with Google — their data is tied to their account automatically.
+          </p>
+        </div>
+
+        <!-- Main login link -->
+        <div style="margin-bottom:16px">
+          <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Dashboard login URL</div>
+          <div class="admin-link-card">
+            <div style="font-size:20px">🔗</div>
+            <div class="admin-link-url" id="main-login-url"></div>
+            <button class="copy-btn" onclick="copyLink('main-login-url', this)">Copy link</button>
+          </div>
+        </div>
+
+        <!-- Per-user links (generated dynamically) -->
+        <div>
+          <div style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Share with specific users</div>
+          <div id="per-user-links"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIRM REVOKE MODAL -->
+    <div id="revoke-modal-overlay" class="modal-overlay">
+      <div class="modal-box" style="width:400px">
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text)">Revoke access</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:6px">Are you sure you want to revoke access for:</p>
+        <p style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:20px" id="revoke-target-email"></p>
+        <div class="revoked-banner" style="margin-bottom:20px">
+          <span>⚠</span>
+          They will be signed out on their next page load and cannot log back in until re-granted.
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn" onclick="closeRevokeModal()">Cancel</button>
+          <button class="btn btn-danger" onclick="confirmRevoke()">Revoke access</button>
+        </div>
+      </div>
+    </div>
+    
   </main>
 </div>
 
@@ -1983,11 +2214,34 @@ let currentUser = null;
 async function checkAuth() {
   try {
     const res = await fetch("/api/auth?action=me");
+    if (res.status === 403) {
+      const data = await res.json();
+      if (data.error === 'access_revoked') {
+        showAccessRevokedPage();
+        return false;
+      }
+      window.location.href = '/';
+      return false;
+    }
     if (!res.ok) { window.location.href = "/"; return false; }
     currentUser = await res.json();
-    const initials = currentUser.name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
-    document.getElementById("user-avatar").textContent = initials;
-    document.getElementById("user-name").textContent = currentUser.name.split(" ")[0];
+    
+    // Set avatar initials
+    const initials = (currentUser.name || currentUser.email).split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    document.getElementById('user-avatar').textContent = initials;
+    document.getElementById('user-display-name').textContent = currentUser.name?.split(' ')[0] || currentUser.email;
+
+    // Show role badge
+    const roleBadge = document.getElementById('user-role-badge');
+    roleBadge.style.display = 'inline-block';
+    roleBadge.textContent = currentUser.role === 'admin' ? 'Admin' : 'Member';
+    roleBadge.className = 'topbar-user-role' + (currentUser.role === 'admin' ? ' admin' : '');
+
+    // Show admin nav item if admin
+    if (currentUser.role === 'admin') {
+      document.getElementById('nav-admin').style.display = 'flex';
+    }
+
     if (!currentUser.hasGoogleTokens) showReauthBanner();
     return true;
   } catch { window.location.href = "/"; return false; }
@@ -2001,10 +2255,274 @@ function showReauthBanner() {
   document.querySelector('.topbar').after(banner);
 }
 
+function showAccessRevokedPage() {
+  document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);font-family:var(--font-body)">
+    <div style="text-align:center;max-width:400px;padding:40px">
+      <div style="font-size:40px;margin-bottom:16px">🔒</div>
+      <div style="font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--text);margin-bottom:12px">Access revoked</div>
+      <p style="color:var(--text3);font-size:13px;line-height:1.6;margin-bottom:24px">Your access to this Command Center has been revoked. Please contact your administrator to restore access.</p>
+      <a href="/api/auth?action=logout" class="btn btn-primary" style="display:inline-block;text-decoration:none;padding:10px 24px">Sign out</a>
+    </div>
+  </div>`;
+}
+  
 function signOut() {
   if (confirm("Sign out of Command Center?")) window.location.href = "/api/auth?action=logout";
 }
 
+// ═══════════════════════════════════════════════════
+// ════════════════════════════════════════════════════
+// ADMIN PANEL — User Access Management
+// ════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+
+let adminUsersCache = [];
+let _revokeTargetEmail = null;
+
+async function loadAdminUsers() {
+  if (currentUser?.role !== 'admin') return;
+  try {
+    const res = await fetch('/api/users');
+    if (!res.ok) return;
+    const data = await res.json();
+    adminUsersCache = data.users || [];
+    renderAdminUsers();
+    renderAdminStats();
+    renderPerUserLinks();
+  } catch(e) {
+    console.error('Admin load error:', e);
+  }
+}
+
+function renderAdminStats() {
+  const users = adminUsersCache;
+  document.getElementById('stat-total').textContent = users.length;
+  document.getElementById('stat-active').textContent = users.filter(u => u.status === 'active').length;
+  document.getElementById('stat-revoked').textContent = users.filter(u => u.status === 'revoked').length;
+  document.getElementById('stat-admins').textContent = users.filter(u => u.role === 'admin').length;
+
+  // Update sidebar badge with total non-admin active users
+  const memberCount = users.filter(u => u.status === 'active' && u.role !== 'admin').length;
+  const badge = document.getElementById('admin-badge');
+  if (badge) {
+    if (memberCount > 0) { badge.textContent = memberCount; badge.style.display = 'inline-block'; }
+    else badge.style.display = 'none';
+  }
+}
+
+function renderAdminUsers() {
+  const activeUsers = adminUsersCache.filter(u => u.status === 'active');
+  const revokedUsers = adminUsersCache.filter(u => u.status === 'revoked');
+
+  document.getElementById('admin-users-list').innerHTML = activeUsers.length
+    ? activeUsers.map(u => renderUserCard(u, false)).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:20px 0">No active users yet.</div>';
+
+  document.getElementById('admin-revoked-list').innerHTML = revokedUsers.length
+    ? revokedUsers.map(u => renderUserCard(u, true)).join('')
+    : '<div style="color:var(--text3);font-size:13px;padding:20px 0">No revoked users.</div>';
+}
+
+function renderUserCard(user, showRestore) {
+  const isAdmin = user.role === 'admin';
+  const isSelf = user.email === currentUser?.email;
+  const initials = user.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+
+  // Avatar gradient based on email hash
+  const colors = [
+    ['#6c63ff','#a78bfa'], ['#34d399','#38d9a9'], ['#fbbf24','#f59e0b'],
+    ['#60a5fa','#3b82f6'], ['#f87171','#ef4444'], ['#a78bfa','#8b5cf6']
+  ];
+  const colorIdx = user.email.charCodeAt(0) % colors.length;
+  const [c1, c2] = colors[colorIdx];
+
+  const lastSeenStr = user.lastSeen
+    ? `Last seen ${timeAgo(user.lastSeen)}`
+    : 'Never logged in';
+
+  const grantedStr = user.grantedAt
+    ? `Granted ${new Date(user.grantedAt).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}`
+    : '';
+
+  const actions = !isSelf ? (showRestore
+    ? `<button class="btn btn-success" style="font-size:12px;padding:6px 14px" onclick="adminRestoreAccess('${user.email}')">Restore</button>`
+    : `<button class="btn btn-danger" style="font-size:12px;padding:6px 14px" onclick="openRevokeModal('${user.email}')">Revoke</button>`
+  ) : `<span style="font-size:11px;color:var(--text3);padding:0 8px">You</span>`;
+
+  return `<div class="admin-user-card">
+    <div class="admin-user-avatar" style="background:linear-gradient(135deg,${c1},${c2})">${initials}</div>
+    <div class="admin-user-info">
+      <div class="admin-user-name">${user.name} ${isSelf ? '(you)' : ''}</div>
+      <div class="admin-user-email">${user.email}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:3px">${grantedStr}${grantedStr && lastSeenStr ? ' · ' : ''}${lastSeenStr}</div>
+    </div>
+    <div class="admin-user-meta">
+      <span class="role-badge role-${user.role}">${user.role}</span>
+      <span class="status-badge status-${user.status}">${user.status}</span>
+      ${actions}
+    </div>
+  </div>`;
+}
+
+function renderPerUserLinks() {
+  const base = window.location.origin;
+  const loginUrl = `${base}/api/auth?action=login`;
+
+  // Set main login URL
+  document.getElementById('main-login-url').textContent = loginUrl;
+
+  const activeNonAdmin = adminUsersCache.filter(u => u.status === 'active' && u.role !== 'admin');
+
+  const container = document.getElementById('per-user-links');
+  if (!activeNonAdmin.length) {
+    container.innerHTML = '<div style="color:var(--text3);font-size:13px">No active members yet — grant access above.</div>';
+    return;
+  }
+
+  container.innerHTML = activeNonAdmin.map(u => {
+    const initials = u.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+    return `<div class="admin-link-card">
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--font-head);flex-shrink:0">${initials}</div>
+      <div style="min-width:0;flex:1">
+        <div style="font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px">${u.name}</div>
+        <div class="admin-link-url" id="link-${u.email.replace('@','_').replace('.','_')}">${loginUrl}</div>
+      </div>
+      <button class="copy-btn" onclick="copyLink('link-${u.email.replace('@','_').replace('.','_')}', this)">Copy</button>
+    </div>`;
+  }).join('');
+}
+
+async function adminGrantAccess() {
+  const email = document.getElementById('invite-email').value.trim();
+  const name = document.getElementById('invite-name').value.trim();
+  const role = document.getElementById('invite-role').value;
+  const resultEl = document.getElementById('invite-result');
+
+  if (!email || !email.includes('@')) {
+    showInviteResult('Please enter a valid email address.', false);
+    return;
+  }
+
+  // Check if already exists
+  const existing = adminUsersCache.find(u => u.email === email.toLowerCase());
+  if (existing && existing.status === 'active') {
+    showInviteResult(`${email} already has active access.`, false);
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/users?action=grant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name: name || email.split('@')[0], role }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+
+    document.getElementById('invite-email').value = '';
+    document.getElementById('invite-name').value = '';
+    showInviteResult(`✓ Access granted to ${email}. Share the login link with them.`, true);
+    loadAdminUsers();
+  } catch(e) {
+    showInviteResult(`Error: ${e.message}`, false);
+  }
+}
+
+function showInviteResult(msg, success) {
+  const el = document.getElementById('invite-result');
+  el.style.display = 'block';
+  el.style.color = success ? 'var(--green)' : 'var(--red)';
+  el.style.background = success ? 'rgba(52,211,153,0.08)' : 'rgba(248,113,113,0.08)';
+  el.style.border = `1px solid ${success ? 'rgba(52,211,153,0.2)' : 'rgba(248,113,113,0.2)'}`;
+  el.style.borderRadius = 'var(--r2)';
+  el.style.padding = '8px 12px';
+  el.textContent = msg;
+  if (success) setTimeout(() => { el.style.display = 'none'; }, 6000);
+}
+
+function openRevokeModal(email) {
+  _revokeTargetEmail = email;
+  document.getElementById('revoke-target-email').textContent = email;
+  document.getElementById('revoke-modal-overlay').classList.add('open');
+}
+
+function closeRevokeModal() {
+  _revokeTargetEmail = null;
+  document.getElementById('revoke-modal-overlay').classList.remove('open');
+}
+
+async function confirmRevoke() {
+  if (!_revokeTargetEmail) return;
+  try {
+    const res = await fetch('/api/users?action=revoke', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: _revokeTargetEmail }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    closeRevokeModal();
+    showToast(`Access revoked for ${_revokeTargetEmail}`);
+    loadAdminUsers();
+  } catch(e) {
+    showToast('Error: ' + e.message, true);
+    closeRevokeModal();
+  }
+}
+
+async function adminRestoreAccess(email) {
+  const user = adminUsersCache.find(u => u.email === email);
+  try {
+    const res = await fetch('/api/users?action=grant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name: user?.name || email, role: user?.role || 'member' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    showToast(`Access restored for ${email}`);
+    loadAdminUsers();
+  } catch(e) {
+    showToast('Error: ' + e.message, true);
+  }
+}
+
+function showAdminTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    const tabs = ['active','revoked','links'];
+    btn.classList.toggle('active', tabs[i] === tabId);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('admin-tab-' + tabId);
+  if (panel) panel.classList.add('active');
+  if (tabId === 'links') renderPerUserLinks();
+}
+
+function copyLink(elId, btn) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const text = el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function timeAgo(isoStr) {
+  const diff = (Date.now() - new Date(isoStr).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  return Math.floor(diff/86400) + 'd ago';
+}
+
+// Close revoke modal on overlay click
+document.getElementById('revoke-modal-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeRevokeModal();
+});
+  
 // ═══════════════════════════════════════════════════
 // GMAIL — NO AI, raw data display only
 // ═══════════════════════════════════════════════════
@@ -2369,6 +2887,14 @@ function calNextMonth() {
   renderCalendarGrid();
 }
 
+function calGoToday() { 
+  calViewDate = new Date(); calSelectedDate = new Date(); 
+  renderCalendarGrid(); 
+  renderEvents(calData.todayEvents, document.getElementById('cal-today-list')); 
+  const label = document.getElementById('cal-selected-label'); 
+  if (label) label.textContent = 'Today'; 
+}  
+
 function calAdjustLayout(val) {
   const layout = document.getElementById('cal-layout');
   const todayList = document.getElementById('cal-today-list');
@@ -2388,8 +2914,8 @@ function calAdjustLayout(val) {
 // TIMEZONE SUPPORT
 // ═══════════════════════════════════════════════════
 const TZ_LIST = [
-  { label: 'Paris (CET/CEST)',        tz: 'Europe/Paris' },
-  { label: 'London (GMT/BST)',         tz: 'Europe/London' },
+  { label: 'Paris (CET)',        tz: 'Europe/Paris' },
+  { label: 'London (GMT)',         tz: 'Europe/London' },
   { label: 'New York (ET)',            tz: 'America/New_York' },
   { label: 'Chicago (CT)',             tz: 'America/Chicago' },
   { label: 'Denver (MT)',              tz: 'America/Denver' },
@@ -3733,6 +4259,9 @@ window.addEventListener("DOMContentLoaded", async () => {
   initTimezoneSelects();
   loadAll();
 
+  // Set main login URL in admin panel
+  document.getElementById('main-login-url').textContent = window.location.origin + '/api/auth?action=login';
+  
   // Auto-refresh emails + calendar every 1 minute
   setInterval(() => {
     loadEmails();
