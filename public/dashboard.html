@@ -634,6 +634,7 @@
   }
   .todo-subtask td { background: rgba(0,0,0,0.12); }
   .todo-subtask td:first-child { padding-left: 36px; }
+  .todo-subtask td:nth-child(2) { padding-left: 10px; }
   .todo-checkbox {
     width: 16px; height: 16px;
     border: 1.5px solid var(--border2);
@@ -701,7 +702,7 @@
     flex-shrink: 0;
   }
   /* input focus */
-  #tm-name:focus, #tm-person:focus, #tm-category:focus, #tm-priority:focus, #tm-due:focus, #tm-parent:focus, #cat-new-input:focus {
+  #tm-name:focus, #tm-person:focus, #tm-assignedby:focus, #tm-category:focus, #tm-priority:focus, #tm-due:focus, #tm-parent:focus, #cat-new-input:focus {
     border-color: var(--accent);
   }
   
@@ -1435,6 +1436,17 @@
         </div>
       </div>
 
+      <!-- Priority filter bar -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Priority:</span>
+        <div id="todo-priority-filter-btns" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="filter-btn active" onclick="todoSetPriorityFilter('all')" id="pf-all">All</button>
+          <button class="filter-btn" onclick="todoSetPriorityFilter('high')" id="pf-high">🔴 High</button>
+          <button class="filter-btn" onclick="todoSetPriorityFilter('med')" id="pf-med">🟡 Medium</button>
+          <button class="filter-btn" onclick="todoSetPriorityFilter('low')" id="pf-low">🟢 Low</button>
+        </div>
+      </div>
+      
       <!-- Tasks table container -->
       <div id="todo-table-container"></div>
 
@@ -1498,6 +1510,13 @@
             </div>
           </div>
 
+          <!-- Assigned by -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Assigned by</label>
+            <input id="tm-assignedby" type="text" placeholder="Who assigned this…"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+          </div>
+          
           <!-- Parent task (only for subtasks) -->
           <div id="tm-parent-row" style="display:none">
             <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Parent task</label>
@@ -2938,6 +2957,7 @@ let todoTasks = [
 
 let todoExpandedTasks = new Set(); // which task IDs have subtasks shown
 let todoActiveCategoryFilter = 'all';
+let todoActivePriorityFilter = 'all';
 let todoShowDone = false;
 let _taskModalMode = 'create'; // 'create' | 'edit' | 'subtask'
 let _taskModalEditId = null;
@@ -3022,6 +3042,7 @@ function renderTodos() {
   const filtered = todoTasks.filter(t => {
     if (t.done) return false;
     if (todoActiveCategoryFilter !== 'all' && t.category !== todoActiveCategoryFilter) return false;
+    if (todoActivePriorityFilter !== 'all' && t.priority !== todoActivePriorityFilter) return false;
     return true;
   });
 
@@ -3084,6 +3105,7 @@ function renderTodoTableHTML(byCategory, noCat) {
           <col style="width:105px">
           <col style="width:100px">
           <col style="width:110px">
+          <col style="width:110px">
         </colgroup>
         <thead><tr>
           <th></th>
@@ -3092,6 +3114,7 @@ function renderTodoTableHTML(byCategory, noCat) {
           <th>Priority</th>
           <th>Due date</th>
           <th>Person</th>
+          <th>Assigned by</th>
           <th></th>
         </tr></thead>
         <tbody>`;
@@ -3113,6 +3136,7 @@ function renderTodoTableHTML(byCategory, noCat) {
         <td>${todoPriorityBadge(t.priority)}</td>
         <td>${todoDueLabel(t.due)}</td>
         <td style="color:var(--text2)">${t.person||'—'}</td>
+        <td style="color:var(--text3);font-size:12px">${t.assignedBy||'—'}</td>
         <td>
           <div class="todo-actions">
             <button class="todo-action-btn" onclick="openSubtaskModal('${t.id}')" title="Add subtask">+ Sub</button>
@@ -3135,6 +3159,7 @@ function renderTodoTableHTML(byCategory, noCat) {
             <td>${todoPriorityBadge(st.priority)}</td>
             <td>${todoDueLabel(st.due)}</td>
             <td style="color:var(--text2)">${st.person||'—'}</td>
+            <td style="color:var(--text3);font-size:12px">${st.assignedBy||'—'}</td>
             <td>
               <div class="todo-actions">
                 <button class="todo-action-btn" onclick="openTaskModal('${st.id}','${t.id}')" title="Edit">✎</button>
@@ -3168,9 +3193,9 @@ function renderTodoDoneTableHTML(tasks) {
     <table class="todo-table">
       <colgroup>
         <col style="width:36px"><col style="min-width:200px"><col style="width:120px">
-        <col style="width:90px"><col style="width:105px"><col style="width:100px"><col style="width:90px">
+        <col style="width:90px"><col style="width:105px"><col style="width:100px"><col style="width:110px"><col style="width:90px">
       </colgroup>
-      <thead><tr><th></th><th>Task</th><th>Category</th><th>Priority</th><th>Due date</th><th>Person</th><th></th></tr></thead>
+      <thead><tr><th></th><th>Task</th><th>Category</th><th>Priority</th><th>Due date</th><th>Person</th><th>Assigned by</th><th></th></tr></thead>
       <tbody>${tasks.map(t => {
         const cat = todoCatById(t.category);
         return `<tr class="todo-row-done">
@@ -3180,6 +3205,7 @@ function renderTodoDoneTableHTML(tasks) {
           <td>${todoPriorityBadge(t.priority)}</td>
           <td>${todoDueLabel(t.due)}</td>
           <td>${t.person||'—'}</td>
+          <td style="color:var(--text3);font-size:12px">${t.assignedBy||'—'}</td>
           <td><div class="todo-actions">
             <button class="todo-action-btn danger" onclick="todoDelete('${t.id}')">✕</button>
           </div></td>
@@ -3215,6 +3241,15 @@ function todoSetFilter(catId) {
   renderTodos();
 }
 
+function todoSetPriorityFilter(p) {
+  todoActivePriorityFilter = p;
+  ['all','high','med','low'].forEach(v => {
+    const btn = document.getElementById('pf-' + v);
+    if (btn) btn.classList.toggle('active', v === p);
+  });
+  renderTodos();
+}
+  
 function todoToggleDone() {
   todoShowDone = !todoShowDone;
   renderTodos();
@@ -3261,8 +3296,9 @@ function openTaskModal(editId, parentId) {
   document.getElementById('tm-priority').value = 'med';
   document.getElementById('tm-due').value = '';
   document.getElementById('tm-person').value = '';
+  document.getElementById('tm-assignedby').value = '';
   parentRow.style.display = 'none';
-
+  
   if (!editId) {
     // Create new top-level task
     _taskModalMode = 'create';
@@ -3283,6 +3319,7 @@ function openTaskModal(editId, parentId) {
       document.getElementById('tm-priority').value = st.priority || 'med';
       document.getElementById('tm-due').value = st.due || '';
       document.getElementById('tm-person').value = st.person || '';
+      document.getElementById('tm-assignedby').value = st.assignedBy || '';
     }
     modalTitle.textContent = 'Edit Subtask';
     saveBtn.textContent = 'Save changes';
@@ -3298,6 +3335,7 @@ function openTaskModal(editId, parentId) {
       document.getElementById('tm-priority').value = t.priority || 'med';
       document.getElementById('tm-due').value = t.due || '';
       document.getElementById('tm-person').value = t.person || '';
+      document.getElementById('tm-assignedby').value = t.assignedBy || '';
     }
     modalTitle.textContent = 'Edit Task';
     saveBtn.textContent = 'Save changes';
@@ -3324,6 +3362,7 @@ function openSubtaskModal(parentId) {
   document.getElementById('tm-priority').value = 'med';
   document.getElementById('tm-due').value = '';
   document.getElementById('tm-person').value = '';
+  document.getElementById('tm-assignedby').value = '';
   document.getElementById('tm-name').focus();
 }
 
@@ -3342,6 +3381,7 @@ function saveTaskModal() {
     priority: document.getElementById('tm-priority').value,
     due: document.getElementById('tm-due').value,
     person: document.getElementById('tm-person').value.trim(),
+    assignedBy: document.getElementById('tm-assignedby').value.trim(),
   };
 
   if (_taskModalMode === 'create') {
