@@ -2489,16 +2489,16 @@ function hideAIButtons() {
 // ═══════════════════════════════════════════════════
 // LINKEDIN CALENDAR
 // ═══════════════════════════════════════════════════
-let calViewDate = new Date();
+let linCalViewDate = new Date();
 const scheduledPosts = [21, 24, 28];
-
+  
 function renderLinkedInCalendar() {
   const grid = document.getElementById('post-calendar');
   if (!grid) return;
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('cal-month-label').textContent = months[calViewDate.getMonth()] + ' ' + calViewDate.getFullYear();
-  const firstDay = new Date(calViewDate.getFullYear(), calViewDate.getMonth(), 1).getDay();
-  const days = new Date(calViewDate.getFullYear(), calViewDate.getMonth()+1, 0).getDate();
+  document.getElementById('cal-month-label').textContent = months[linCalViewDate.getMonth()] + ' ' + linCalViewDate.getFullYear();
+  const firstDay = new Date(linCalViewDate.getFullYear(), linCalViewDate.getMonth(), 1).getDay();
+  const days = new Date(linCalViewDate.getFullYear(), linCalViewDate.getMonth()+1, 0).getDate();
   const today = new Date();
   let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-header">${d}</div>`).join('');
   for (let i=0; i<firstDay; i++) html+=`<div class="cal-day empty"></div>`;
@@ -2509,9 +2509,9 @@ function renderLinkedInCalendar() {
   grid.innerHTML = html;
 }
 
-function prevMonth() { calViewDate.setMonth(calViewDate.getMonth()-1); renderLinkedInCalendar(); }
-function nextMonth() { calViewDate.setMonth(calViewDate.getMonth()+1); renderLinkedInCalendar(); }
-
+function prevMonth() { linCalViewDate.setMonth(linCalViewDate.getMonth()-1); renderLinkedInCalendar(); }
+function nextMonth() { linCalViewDate.setMonth(linCalViewDate.getMonth()+1); renderLinkedInCalendar(); }
+  
 // ═══════════════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════════════
