@@ -816,6 +816,85 @@
 
   .cal-day.empty { cursor: default; pointer-events: none; }
 
+  /* CALENDAR GRID */
+  .cal-grid-cell {
+    min-height: 90px;
+    padding: 6px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .cal-grid-cell:hover { background: var(--bg3); }
+  .cal-grid-cell:nth-child(7n) { border-right: none; }
+  .cal-grid-cell.other-month { opacity: 0.35; }
+  .cal-grid-cell.cal-selected { background: rgba(108,99,255,0.1); }
+  .cal-day-num {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    margin-bottom: 4px;
+  }
+  .cal-day-num.is-today {
+    background: var(--accent);
+    color: white;
+  }
+  .cal-pill {
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(108,99,255,0.15);
+    color: var(--accent2);
+  }
+  .cal-pill.green { background: rgba(52,211,153,0.15); color: var(--green); }
+  .cal-pill.yellow { background: rgba(251,191,36,0.15); color: var(--accent4); }
+  .cal-pill.red { background: rgba(248,113,113,0.15); color: var(--red); }
+  .cal-dow-cell {
+    text-align: center;
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  /* Week view */
+  .week-row {
+    display: grid;
+    grid-template-columns: 52px repeat(7, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .week-time-cell {
+    font-size: 11px;
+    color: var(--text3);
+    padding: 4px 6px;
+    border-right: 1px solid var(--border);
+    text-align: right;
+  }
+  .week-day-cell {
+    padding: 4px 6px;
+    border-right: 1px solid var(--border);
+    min-height: 48px;
+    position: relative;
+  }
+  .week-day-cell:last-child { border-right: none; }
+  .week-event {
+    font-size: 10px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    margin-bottom: 2px;
+    background: rgba(108,99,255,0.15);
+    color: var(--accent2);
+    cursor: pointer;
+  }
+
   /* SCROLLBAR */
   ::-webkit-scrollbar { width: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -1071,14 +1150,26 @@
     <!-- ═══════════════════════════════════════════ -->
     <!-- CALENDAR PANEL -->
     <!-- ═══════════════════════════════════════════ -->
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- CALENDAR PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
     <div class="panel" id="panel-calendar">
       <div class="page-header">
         <div>
           <div class="page-title">Calendar</div>
-          <div class="page-subtitle">Google Calendar · Today's meetings and upcoming events</div>
+          <div class="page-subtitle" id="cal-subtitle">Google Calendar · Today's meetings and upcoming events</div>
         </div>
         <div class="page-actions">
-          <button class="btn" onclick="loadCalendar()">↻ Refresh</button>
+          <div style="display:flex;gap:6px">
+            <button class="btn" onclick="calPrevMonth()" style="padding:8px 12px">←</button>
+            <button class="btn" onclick="calGoToday()">Today</button>
+            <button class="btn" onclick="calNextMonth()" style="padding:8px 12px">→</button>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button class="btn" id="cal-tab-month" onclick="calSetView('month')" style="opacity:1">Month</button>
+            <button class="btn" id="cal-tab-week" onclick="calSetView('week')" style="opacity:0.5">Week</button>
+            <button class="btn" onclick="loadCalendar()">↻ Refresh</button>
+          </div>
         </div>
       </div>
 
@@ -1087,18 +1178,29 @@
         <p id="cal-ai-text"></p>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><span class="card-title">Today</span></div>
-          <div id="cal-today-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 260px;gap:16px">
+
+        <!-- Month / Week grid -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--bg3);border-bottom:1px solid var(--border)" id="cal-dow-row"></div>
+          <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr)"></div>
         </div>
-        <div class="card">
-          <div class="card-header"><span class="card-title">Upcoming (7 days)</span></div>
-          <div id="cal-upcoming-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+
+        <!-- Sidebar -->
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-header"><span class="card-title" id="cal-selected-label">Today</span></div>
+            <div id="cal-today-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Upcoming (7 days)</span></div>
+            <div id="cal-upcoming-list"><div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div></div>
+          </div>
         </div>
+
       </div>
     </div>
-
+    
     <!-- ═══════════════════════════════════════════ -->
     <!-- TODOS PANEL -->
     <!-- ═══════════════════════════════════════════ -->
@@ -1663,9 +1765,12 @@ function renderEmails(emails, container, limit) {
 }
 
 // ═══════════════════════════════════════════════════
-// CALENDAR — NO AI, raw data display only
+// CALENDAR — full grid view
 // ═══════════════════════════════════════════════════
 let calData = { todayEvents:[], upcomingEvents:[] };
+let calViewDate = new Date();
+let calView = 'month';
+let calSelectedDate = new Date();
 
 async function loadCalendar() {
   const todayEl = document.getElementById('cal-today-list');
@@ -1689,49 +1794,237 @@ async function loadCalendar() {
     document.getElementById('kpi-mtgs').textContent = todayCount;
     document.getElementById('kpi-mtgs-delta').innerHTML = `<span style="color:var(--text3)">${data.total || 0} this week</span>`;
 
-    // Hide AI brief button — no API
-    const briefBtn = document.getElementById('cal-brief-btn');
-    if (briefBtn) briefBtn.style.display = 'none';
-
-    // Show smart summary from raw data
     showCalendarSummary(data.todayEvents || []);
-
+    renderCalendarGrid();
     renderEvents(data.todayEvents, todayEl);
-    renderEvents(data.upcomingEvents?.slice(0,8), upcomingEl);
-    renderEvents(data.todayEvents?.slice(0,3), overviewCal);
+    renderUpcomingWithDates(data.upcomingEvents?.slice(0, 14), upcomingEl);
+    renderEvents(data.todayEvents?.slice(0, 3), overviewCal);
   } catch(e) {
-    showError(todayEl, e.message);
+    showError(document.getElementById('cal-today-list'), e.message);
   }
+}
+
+function renderCalendarGrid() {
+  if (calView === 'month') renderMonthGrid();
+  else renderWeekGrid();
+}
+
+function renderMonthGrid() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const dow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dowRow = document.getElementById('cal-dow-row');
+  const grid = document.getElementById('cal-grid');
+  if (!dowRow || !grid) return;
+
+  const subtitle = document.getElementById('cal-subtitle');
+  if (subtitle) subtitle.textContent = `Google Calendar · ${months[calViewDate.getMonth()]} ${calViewDate.getFullYear()}`;
+
+  dowRow.innerHTML = dow.map(d => `<div class="cal-dow-cell">${d}</div>`).join('');
+
+  const year = calViewDate.getFullYear();
+  const month = calViewDate.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrev = new Date(year, month, 0).getDate();
+  const today = new Date();
+
+  // Build a map of date string → events
+  const eventMap = {};
+  const allEvents = [...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
+  allEvents.forEach(e => {
+    const key = e.dateKey || '';
+    if (!eventMap[key]) eventMap[key] = [];
+    eventMap[key].push(e);
+  });
+
+  let html = '';
+
+  // Prev month trailing days
+  for (let i = 0; i < firstDay; i++) {
+    const d = daysInPrev - firstDay + 1 + i;
+    html += `<div class="cal-grid-cell other-month"><div class="cal-day-num">${d}</div></div>`;
+  }
+
+  // Current month days
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateObj = new Date(year, month, d);
+    const isToday = dateObj.toDateString() === today.toDateString();
+    const isSelected = dateObj.toDateString() === calSelectedDate.toDateString();
+    const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayEvents = eventMap[key] || [];
+    const pillHtml = dayEvents.slice(0, 3).map(e => {
+      const cls = e.tag === 'call' ? 'red' : e.tag === 'personal' ? 'green' : e.tag === 'deadline' ? 'yellow' : '';
+      return `<div class="cal-pill ${cls}">${e.title}</div>`;
+    }).join('');
+    const more = dayEvents.length > 3 ? `<div style="font-size:10px;color:var(--text3)">+${dayEvents.length - 3} more</div>` : '';
+    html += `<div class="cal-grid-cell ${isSelected?'cal-selected':''}" onclick="calSelectDay(${year},${month},${d})">
+      <div class="cal-day-num ${isToday?'is-today':''}">${d}</div>
+      ${pillHtml}${more}
+    </div>`;
+  }
+
+  // Next month leading days
+  const total = firstDay + daysInMonth;
+  const remainder = total % 7;
+  if (remainder > 0) {
+    for (let d = 1; d <= 7 - remainder; d++) {
+      html += `<div class="cal-grid-cell other-month"><div class="cal-day-num">${d}</div></div>`;
+    }
+  }
+
+  grid.innerHTML = html;
+}
+
+function renderWeekGrid() {
+  const dow = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dowRow = document.getElementById('cal-dow-row');
+  const grid = document.getElementById('cal-grid');
+  if (!dowRow || !grid) return;
+
+  // Find start of week (Sunday)
+  const startOfWeek = new Date(calViewDate);
+  startOfWeek.setDate(calViewDate.getDate() - calViewDate.getDay());
+  const today = new Date();
+
+  // Build week day headers
+  const weekDays = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    weekDays.push(d);
+  }
+
+  const subtitle = document.getElementById('cal-subtitle');
+  if (subtitle) {
+    const end = weekDays[6];
+    subtitle.textContent = `Google Calendar · Week of ${startOfWeek.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}`;
+  }
+
+  dowRow.innerHTML = `<div class="cal-dow-cell" style="border-right:1px solid var(--border)"></div>` +
+    weekDays.map(d => {
+      const isToday = d.toDateString() === today.toDateString();
+      return `<div class="cal-dow-cell ${isToday?'is-today':''}">
+        <div style="${isToday?'color:var(--accent);font-weight:700':''}">${dow[d.getDay()]}</div>
+        <div style="font-size:18px;font-weight:600;color:${isToday?'var(--accent)':'var(--text)'};margin-top:2px">${d.getDate()}</div>
+      </div>`;
+    }).join('');
+
+  // Build event map
+  const eventMap = {};
+  const allEvents = [...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
+  allEvents.forEach(e => {
+    const key = e.dateKey || '';
+    if (!eventMap[key]) eventMap[key] = [];
+    eventMap[key].push(e);
+  });
+
+  // Render hourly rows 07:00 – 20:00
+  let html = '';
+  for (let h = 7; h <= 20; h++) {
+    const timeLabel = `${String(h).padStart(2,'0')}:00`;
+    html += `<div class="week-row">
+      <div class="week-time-cell">${timeLabel}</div>`;
+    weekDays.forEach(d => {
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const dayEvents = (eventMap[key] || []).filter(e => {
+        const t = parseInt((e.time||'').split(':')[0]);
+        return t === h;
+      });
+      const evHtml = dayEvents.map(e => `<div class="week-event">${e.title}</div>`).join('');
+      html += `<div class="week-day-cell">${evHtml}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  grid.style.display = 'block';
+  grid.style.gridTemplateColumns = '';
+  grid.innerHTML = html;
+}
+
+function calSelectDay(year, month, day) {
+  calSelectedDate = new Date(year, month, day);
+  const label = document.getElementById('cal-selected-label');
+  if (label) {
+    const isToday = calSelectedDate.toDateString() === new Date().toDateString();
+    label.textContent = isToday ? 'Today' : calSelectedDate.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' });
+  }
+
+  // Show events for this day in sidebar
+  const key = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  const allEvents = [...(calData.todayEvents||[]), ...(calData.upcomingEvents||[])];
+  const dayEvents = allEvents.filter(e => e.dateKey === key);
+  renderEvents(dayEvents, document.getElementById('cal-today-list'));
+  renderCalendarGrid();
+}
+
+function calSetView(v) {
+  calView = v;
+  document.getElementById('cal-tab-month').style.opacity = v === 'month' ? '1' : '0.5';
+  document.getElementById('cal-tab-week').style.opacity  = v === 'week'  ? '1' : '0.5';
+  if (v === 'month') {
+    const grid = document.getElementById('cal-grid');
+    if (grid) { grid.style.display = 'grid'; grid.style.gridTemplateColumns = 'repeat(7,1fr)'; }
+  }
+  renderCalendarGrid();
+}
+
+function calPrevMonth() {
+  if (calView === 'month') calViewDate.setMonth(calViewDate.getMonth() - 1);
+  else calViewDate.setDate(calViewDate.getDate() - 7);
+  renderCalendarGrid();
+}
+
+function calNextMonth() {
+  if (calView === 'month') calViewDate.setMonth(calViewDate.getMonth() + 1);
+  else calViewDate.setDate(calViewDate.getDate() + 7);
+  renderCalendarGrid();
+}
+
+function calGoToday() {
+  calViewDate = new Date();
+  calSelectedDate = new Date();
+  renderCalendarGrid();
+  renderEvents(calData.todayEvents, document.getElementById('cal-today-list'));
+  const label = document.getElementById('cal-selected-label');
+  if (label) label.textContent = 'Today';
+}
+
+function renderUpcomingWithDates(events, container) {
+  if (!container) return;
+  if (!events || !events.length) {
+    container.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">Nothing upcoming.</div>';
+    return;
+  }
+  const tagColor = { call:'urgent', meeting:'', personal:'green', deadline:'urgent' };
+  container.innerHTML = events.map(e => `
+    <div class="cal-event ${tagColor[e.tag]||''}">
+      <div class="cal-time" style="width:60px">
+        <div style="font-size:10px;font-weight:600;color:var(--text3);line-height:1.2">${e.dayLabel||''}</div>
+        <div>${e.time}</div>
+      </div>
+      <div class="cal-details">
+        <div class="cal-title">${e.title}</div>
+        <div class="cal-sub">${e.attendees||''}${e.location?' · '+e.location:''}${e.meetLink?` · <a href="${e.meetLink}" target="_blank" style="color:var(--accent2)">Join ↗</a>`:''}</div>
+      </div>
+      <div class="cal-duration">${e.duration||''}</div>
+    </div>`).join('');
 }
 
 function showCalendarSummary(events) {
   const box = document.getElementById('cal-ai-summary');
   const txt = document.getElementById('cal-ai-text');
   if (!box || !txt) return;
-
   if (!events.length) {
     box.style.display = 'block';
     txt.innerHTML = 'No meetings scheduled for today. Clear runway for deep work.';
     return;
   }
-
   box.style.display = 'block';
   const first = events[0];
   const last = events[events.length-1];
-  const calls = events.filter(e => e.tag === 'call');
   const withLinks = events.filter(e => e.meetLink);
-
   let summary = `<strong>${events.length} meeting${events.length>1?'s':''} today</strong> — from ${first.time} to ${last.time}.`;
-  if (calls.length) summary += ` <strong>${calls.length} call${calls.length>1?'s':''}</strong> including ${calls[0].title}.`;
   if (withLinks.length) summary += ` ${withLinks.length} with video links ready.`;
-
-  // Detect back-to-back meetings
-  let backToBack = 0;
-  for (let i=1; i<events.length; i++) {
-    if (events[i].time === events[i-1].time) backToBack++;
-  }
-  if (backToBack) summary += ` <strong style="color:var(--accent4)">⚠ Check for overlaps.</strong>`;
-
   txt.innerHTML = summary;
 }
 
@@ -1747,12 +2040,12 @@ function renderEvents(events, container) {
       <div class="cal-time">${e.time}</div>
       <div class="cal-details">
         <div class="cal-title">${e.title}</div>
-        <div class="cal-sub">${e.attendees}${e.location?' · '+e.location:''}${e.meetLink?` · <a href="${e.meetLink}" target="_blank" style="color:var(--accent2)">Join ↗</a>`:''}</div>
+        <div class="cal-sub">${e.attendees||''}${e.location?' · '+e.location:''}${e.meetLink?` · <a href="${e.meetLink}" target="_blank" style="color:var(--accent2)">Join ↗</a>`:''}</div>
       </div>
-      <div class="cal-duration">${e.duration}</div>
+      <div class="cal-duration">${e.duration||''}</div>
     </div>`).join('');
 }
-
+  
 // ═══════════════════════════════════════════════════
 // OVERVIEW BRIEFING — no AI, built from real data
 // ═══════════════════════════════════════════════════
