@@ -1638,6 +1638,16 @@
           <button class="filter-btn" onclick="todoSetPriorityFilter('low')" id="pf-low">🟢 Low</button>
         </div>
       </div>
+
+      <!-- Person filter bar -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Person:</span>
+        <div id="todo-person-filter-btns" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="filter-btn active" onclick="todoSetPersonFilter('all')" id="ppf-all">All</button>
+          <button class="filter-btn" onclick="todoSetPersonFilter('me')" id="ppf-me">Assigned to me</button>
+          <button class="filter-btn" onclick="todoSetPersonFilter('by-me')" id="ppf-by-me">Assigned by me</button>
+        </div>
+      </div>
       
       <!-- Tasks table container -->
       <div id="todo-table-container"></div>
@@ -1697,16 +1707,14 @@
             <!-- Person -->
             <div>
               <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Person</label>
-              <input id="tm-person" type="text" placeholder="Assignee name…"
-                style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+              <select id="tm-person" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer"></select>
             </div>
           </div>
 
           <!-- Assigned by -->
           <div>
             <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Assigned by</label>
-            <input id="tm-assignedby" type="text" placeholder="Who assigned this…"
-              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+            <select id="tm-assignedby" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer"></select>
           </div>
           
           <!-- Parent task (only for subtasks) -->
@@ -3646,10 +3654,90 @@ function saveTodosToKV() {
   }, 800); // wait 800ms after last change before writing
 }
 
-let todoExpandedTasks = new Set(); // which task IDs have subtasks shown
+let todoExpandedTasks = new Set();
 let todoActiveCategoryFilter = 'all';
 let todoActivePriorityFilter = 'all';
+let todoActivePersonFilter = 'all'; // new
 let todoShowDone = false;
+
+// ── Team task state ──
+let teamTasks = [];
+let teamCategories = [];
+let teamPriorities = [];
+let _teamLoaded = false;
+let _teamSaveTimer = null;
+let dashboardUsers = []; // populated from admin users list
+
+async function loadTeamData() {
+  try {
+    // Load team categories/priorities
+    const catRes = await fetch('/api/tasks?action=categories');
+    if (catRes.ok) {
+      const data = await catRes.json();
+      teamCategories = data.categories || [];
+      teamPriorities = data.priorities || [];
+    }
+    // Load team tasks
+    const taskRes = await fetch('/api/tasks');
+    if (taskRes.ok) {
+      const data = await taskRes.json();
+      teamTasks = data.tasks || [];
+    }
+    // Load dashboard users for dropdowns
+    const usersRes = await fetch('/api/users');
+    if (usersRes.ok) {
+      const data = await usersRes.json();
+      dashboardUsers = (data.users || []).filter(u => u.status === 'active');
+    }
+  } catch(e) {
+    console.error('Could not load team data:', e);
+  }
+  _teamLoaded = true;
+  renderTodos();
+}
+
+async function saveTeamTask(task) {
+  try {
+    await fetch('/api/tasks?action=save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task }),
+    });
+  } catch(e) {
+    showToast('Could not save team task', true);
+  }
+}
+
+async function toggleTeamTaskDone(taskId, done) {
+  try {
+    await fetch('/api/tasks?action=complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ taskId, done }),
+    });
+    // Update local state immediately
+    const t = teamTasks.find(t => t.id === taskId);
+    if (t) t.done = done;
+    renderTodos();
+  } catch(e) {
+    showToast('Could not update task', true);
+  }
+}
+
+async function deleteTeamTask(taskId) {
+  try {
+    await fetch('/api/tasks?action=delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ taskId }),
+    });
+    teamTasks = teamTasks.filter(t => t.id !== taskId);
+    renderTodos();
+  } catch(e) {
+    showToast('Could not delete team task', true);
+  }
+}
+
 let _taskModalMode = 'create'; // 'create' | 'edit' | 'subtask'
 let _taskModalEditId = null;
 let _taskModalParentId = null;
@@ -3980,6 +4068,48 @@ function todoDelete(id, parentId) {
 }
   
 // ── Task Modal ──
+function _populatePersonSelect(selId, selectedValue) {
+  const sel = document.getElementById(selId);
+  if (!sel) return;
+  // Build options: current user first, then other dashboard users, then free-text option
+  const me = currentUser?.name?.split(' ')[0] || currentUser?.email || 'Me';
+  const meEmail = currentUser?.email?.toLowerCase() || '';
+  let options = `<option value="${meEmail}">${me} (me)</option>`;
+  dashboardUsers
+    .filter(u => u.email.toLowerCase() !== meEmail)
+    .forEach(u => {
+      options += `<option value="${u.email.toLowerCase()}">${u.name}</option>`;
+    });
+  options += `<option value="__freetext__">Other (type name)…</option>`;
+  sel.innerHTML = options;
+  if (selectedValue) sel.value = selectedValue;
+
+  // Handle free-text selection
+  sel.onchange = () => {
+    if (sel.value === '__freetext__') {
+      const name = prompt('Enter person name:');
+      if (name) {
+        const opt = new Option(name, `__custom__:${name}`);
+        sel.appendChild(opt);
+        sel.value = `__custom__:${name}`;
+      } else {
+        sel.value = meEmail;
+      }
+    }
+  };
+}
+
+function getPersonLabel(value) {
+  if (!value) return '—';
+  if (value.startsWith('__custom__:')) return value.replace('__custom__:', '');
+  const user = dashboardUsers.find(u => u.email.toLowerCase() === value.toLowerCase());
+  if (user) return user.name;
+  if (value === currentUser?.email?.toLowerCase()) {
+    return currentUser?.name?.split(' ')[0] || 'Me';
+  }
+  return value;
+}
+
 function _populateCategorySelect(selId, selectedCatId) {
   const sel = document.getElementById(selId);
   if (!sel) return;
@@ -4006,9 +4136,10 @@ function openTaskModal(editId, parentId) {
   document.getElementById('tm-name').value = '';
   document.getElementById('tm-priority').value = 'med';
   document.getElementById('tm-due').value = '';
-  document.getElementById('tm-person').value = '';
-  document.getElementById('tm-assignedby').value = '';
   parentRow.style.display = 'none';
+  // Populate person dropdowns
+  _populatePersonSelect('tm-person', currentUser?.email?.toLowerCase());
+  _populatePersonSelect('tm-assignedby', currentUser?.email?.toLowerCase());
   
   if (!editId) {
     // Create new top-level task
@@ -4095,7 +4226,36 @@ function saveTaskModal() {
   };
 
   if (_taskModalMode === 'create') {
-    todoTasks.unshift({ ...data, done: false, id: todoNewId(), subtasks: [] });
+    const personValue = document.getElementById('tm-person').value;
+    const assignedByValue = document.getElementById('tm-assignedby').value;
+    const isTeamTask = personValue !== currentUser?.email?.toLowerCase();
+
+    if (isTeamTask) {
+      // Route to shared team store
+      const teamTask = {
+        ...data,
+        id: 'tt' + Date.now() + Math.floor(Math.random()*1000),
+        done: false,
+        subtasks: [],
+        assignedTo: personValue,
+        assignedBy: assignedByValue || currentUser?.email?.toLowerCase(),
+        assignedToLabel: getPersonLabel(personValue),
+        assignedByLabel: getPersonLabel(assignedByValue),
+        createdAt: new Date().toISOString(),
+        isTeamTask: true,
+      };
+      teamTasks.unshift(teamTask);
+      saveTeamTask(teamTask);
+      saveTodosToKV();
+      closeTaskModal();
+      renderTodos();
+      return;
+    }
+    // Personal task — existing flow
+    todoTasks.unshift({ ...data, done: false, id: todoNewId(), subtasks: [],
+      person: getPersonLabel(personValue),
+      assignedBy: getPersonLabel(assignedByValue),
+    });
   } else if (_taskModalMode === 'create-sub') {
     const parent = todoTasks.find(t => t.id === _taskModalParentId);
     if (parent) {
