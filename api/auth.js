@@ -34,7 +34,7 @@ export async function makeJWT(payload) {
 
 export async function verifySession(req) {
   const cookies = cookie.parse(req.headers.cookie || '');
-  const token = cookies[COOKIE_NAME];
+  const token = cookies['dashboard_session'];
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET_KEY);
