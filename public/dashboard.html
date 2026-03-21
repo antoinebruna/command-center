@@ -3850,18 +3850,6 @@ function renderTodos() {
   return true;
 });
 
-  // Group by category
-  const byCategory = {};
-  const noCat = [];
-  filtered.forEach(t => {
-    if (t.category && todoCatById(t.category)) {
-      if (!byCategory[t.category]) byCategory[t.category] = [];
-      byCategory[t.category].push(t);
-    } else {
-      noCat.push(t);
-    }
-  });
-
   // Completed section
   // ── Person filter buttons ──
   const personFilterEl = document.getElementById('todo-person-filter-btns');
@@ -4830,6 +4818,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Refresh team tasks every 30 seconds to pick up completions by others
   setInterval(async () => {
     const res = await fetch('/api/tasks');
+    if (res.status === 401) { window.location.href = '/'; return; }
     if (res.ok) {
       const data = await res.json();
       teamTasks = data.tasks || [];
