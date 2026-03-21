@@ -3858,14 +3858,6 @@ function renderTodos() {
     }
   });
 
-  if (!filtered.length) {
-    container.innerHTML = `<div class="card" style="padding:32px;text-align:center;color:var(--text3)">
-      ${todoActiveCategoryFilter !== 'all' ? 'No tasks in this category.' : 'All tasks completed! 🎉'}
-    </div>`;
-  } else {
-    container.innerHTML = renderTodoTableHTML(byCategory, noCat);
-  }
-
   // Completed section
   // ── Person filter buttons ──
   const personFilterEl = document.getElementById('todo-person-filter-btns');
@@ -4285,30 +4277,64 @@ function _populatePersonSelect(selId, selectedValue) {
 
   // Handle free-text selection
   sel.onchange = () => {
-    if (sel.value === '__freetext__') {
-      const name = prompt('Enter person name:');
-      if (name) {
-        const opt = new Option(name, `__custom__:${name}`);
-        sel.appendChild(opt);
-        sel.value = `__custom__:${name}`;
-      } else {
-        sel.value = meEmail;
-      }
+    if (sel.value !== '__freetext__') {
+      // Remove any existing free-text input when user switches away
+      const old = document.getElementById('freetext-' + selId);
+      if (old) old.remove();
+      return;
+    }
+    // Show an inline text input below the dropdown
+    let input = document.getElementById('freetext-' + selId);
+    if (!input) {
+      input = document.createElement('input');
+      input.id = 'freetext-' + selId;
+      input.type = 'text';
+      input.placeholder = 'Type name…';
+      input.style.cssText = 'margin-top:6px;width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;display:block';
+      sel.parentNode.appendChild(input);
+      input.focus();
+      // When user finishes typing, add as a real option and select it
+      input.addEventListener('blur', () => {
+        const name = input.value.trim();
+        if (name) {
+          // Remove any previous custom option for this field
+          const prev = sel.querySelector('option[value^="__custom__:"]');
+          if (prev) prev.remove();
+          const opt = new Option(name, `__custom__:${name}`);
+          sel.appendChild(opt);
+          sel.value = `__custom__:${name}`;
+        } else {
+          sel.value = meEmail;
+        }
+        input.remove();
+      });
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') input.blur();
+        if (e.key === 'Escape') { sel.value = meEmail; input.remove(); }
+      });
     }
   };
 }
 
 function getPersonLabel(value) {
   if (!value) return '—';
+  // Free-text name typed inline — strip the prefix
   if (value.startsWith('__custom__:')) return value.replace('__custom__:', '');
+  // Still on the placeholder option — read the inline input if it exists
+  if (value === '__freetext__') {
+    const input = document.getElementById('freetext-tm-person') ||
+                  document.getElementById('freetext-tm-assignedby');
+    return input?.value?.trim() || '—';
+  }
+  // Dashboard user — resolve to display name
   const user = dashboardUsers.find(u => u.email.toLowerCase() === value.toLowerCase());
   if (user) return user.name;
+  // Current user
   if (value === currentUser?.email?.toLowerCase()) {
     return currentUser?.name?.split(' ')[0] || 'Me';
   }
   return value;
 }
-
 function _populateCategorySelect(selId, selectedCatId) {
   const sel = document.getElementById(selId);
   if (!sel) return;
@@ -4415,18 +4441,19 @@ function saveTaskModal() {
   if (!name) { document.getElementById('tm-name').style.borderColor = 'var(--red)'; return; }
   document.getElementById('tm-name').style.borderColor = '';
 
+  const personValue = document.getElementById('tm-person').value;
+  const assignedByValue = document.getElementById('tm-assignedby').value;
+
   const data = {
     name,
     category: document.getElementById('tm-category').value,
     priority: document.getElementById('tm-priority').value,
     due: document.getElementById('tm-due').value,
-    person: document.getElementById('tm-person').value.trim(),
-    assignedBy: document.getElementById('tm-assignedby').value.trim(),
+    person: getPersonLabel(personValue),
+    assignedBy: getPersonLabel(assignedByValue),
   };
 
   if (_taskModalMode === 'create') {
-    const personValue = document.getElementById('tm-person').value;
-    const assignedByValue = document.getElementById('tm-assignedby').value;
     const isTeamTask = personValue !== currentUser?.email?.toLowerCase();
 
     if (isTeamTask) {
@@ -4437,9 +4464,11 @@ function saveTaskModal() {
         done: false,
         subtasks: [],
         assignedTo: personValue,
-        assignedBy: assignedByValue || currentUser?.email?.toLowerCase(),
-        assignedToLabel: getPersonLabel(personValue),
-        assignedByLabel: getPersonLabel(assignedByValue),
+        assignedBy: personValue !== currentUser?.email?.toLowerCase()
+          ? currentUser?.email?.toLowerCase()
+          : personValue,
+        assignedToLabel: data.person,
+        assignedByLabel: data.assignedBy,
         createdAt: new Date().toISOString(),
         isTeamTask: true,
       };
@@ -4450,11 +4479,9 @@ function saveTaskModal() {
       renderTodos();
       return;
     }
-    // Personal task — existing flow
-    todoTasks.unshift({ ...data, done: false, id: todoNewId(), subtasks: [],
-      person: getPersonLabel(personValue),
-      assignedBy: getPersonLabel(assignedByValue),
-    });
+    // Personal task — data.person and data.assignedBy are already display names
+    todoTasks.unshift({ ...data, done: false, id: todoNewId(), subtasks: [] });
+    
   } else if (_taskModalMode === 'create-sub') {
     const parent = todoTasks.find(t => t.id === _taskModalParentId);
     if (parent) {
