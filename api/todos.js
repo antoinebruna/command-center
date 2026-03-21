@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     })
   );
 
-  const token = cookies['session'];
+  const token = cookies['dashboard_session'];
   if (!token) return res.status(401).json({ error: 'Unauthorized' });
 
   let userEmail;
