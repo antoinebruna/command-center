@@ -3571,27 +3571,80 @@ function showHubspotInstructions() {
 // TODOS — full table view with subtasks, categories, modal
 // ═══════════════════════════════════════════════════
 
-// ── Data ──
-let todoCategories = [
-  { id: 'c1', name: 'Strategy',  color: '#6c63ff' },
-  { id: 'c2', name: 'Sales',     color: '#34d399' },
-  { id: 'c3', name: 'Marketing', color: '#fbbf24' },
-  { id: 'c4', name: 'Operations',color: '#60a5fa' },
-  { id: 'c5', name: 'Finance',   color: '#f87171' },
+// ── Data — starts empty, loaded from KV via /api/todos ──
+let todoCategories = [];
+let todoTasks = [];
+let _todosLoaded = false;
+let _todosSaveTimer = null;
+
+// Default categories used only on first-ever load (empty KV)
+const DEFAULT_CATEGORIES = [
+  { id: 'c1', name: 'Strategy',   color: '#6c63ff' },
+  { id: 'c2', name: 'Sales',      color: '#34d399' },
+  { id: 'c3', name: 'Marketing',  color: '#fbbf24' },
+  { id: 'c4', name: 'Operations', color: '#60a5fa' },
+  { id: 'c5', name: 'Finance',    color: '#f87171' },
 ];
 
-let todoTasks = [
-  { id:'t1', name:'Send pipeline update before stand-up', category:'c2', priority:'high', due:'2026-03-22', person:'You', done:false, subtasks:[] },
-  { id:'t2', name:'Forward NDA to legal for countersigning', category:'c5', priority:'high', due:'2026-03-21', person:'You', done:false, subtasks:[
-    { id:'s1', name:'Review NDA terms', category:'c5', priority:'high', due:'2026-03-21', person:'You', done:false },
-    { id:'s2', name:'Send to legal team', category:'c5', priority:'high', due:'2026-03-21', person:'Legal', done:false },
-  ]},
-  { id:'t3', name:'Prepare pricing sheet for client review', category:'c2', priority:'high', due:'2026-03-23', person:'You', done:false, subtasks:[] },
-  { id:'t4', name:'Review Q1 board deck with CFO', category:'c5', priority:'med', due:'2026-03-25', person:'CFO', done:false, subtasks:[] },
-  { id:'t5', name:'Schedule product roadmap review', category:'c4', priority:'med', due:'2026-03-28', person:'You', done:false, subtasks:[] },
-  { id:'t6', name:'Update CRM with latest deal progress', category:'c2', priority:'low', due:'2026-03-30', person:'You', done:false, subtasks:[] },
-  { id:'t7', name:'Book team lunch end of quarter', category:'c4', priority:'low', due:'2026-03-31', person:'You', done:true, subtasks:[] },
-];
+// ── KV persistence ──
+async function loadTodosFromKV() {
+  try {
+    const res = await fetch('/api/todos');
+    if (!res.ok) throw new Error('Failed to load');
+    const data = await res.json();
+
+    // First-ever load: KV is empty, seed with defaults
+    if (!data.tasks || !data.categories || (!data.tasks.length && !data.categories.length)) {
+      todoCategories = DEFAULT_CATEGORIES.map(c => ({ ...c }));
+      todoTasks = [];
+      todosPriorities_reset();
+      _todosLoaded = true;
+      await saveTodosToKV(); // persist defaults immediately
+    } else {
+      todoTasks      = data.tasks      || [];
+      todoCategories = data.categories || [];
+      if (data.priorities && data.priorities.length === 3) {
+        todoPriorities = data.priorities;
+      } else {
+        todosPriorities_reset();
+      }
+      _todosLoaded = true;
+    }
+  } catch (e) {
+    console.error('Could not load todos from KV:', e);
+    // Fallback: use defaults in memory so UI still works
+    todoCategories = DEFAULT_CATEGORIES.map(c => ({ ...c }));
+    todoTasks = [];
+    todosPriorities_reset();
+    _todosLoaded = true;
+  }
+  renderTodos();
+}
+
+function todosPriorities_reset() {
+  todoPriorities = [
+    { value: 'high', label: 'High', color: '#f87171', bg: 'rgba(248,113,113,0.15)' },
+    { value: 'med',  label: 'Med',  color: '#fbbf24', bg: 'rgba(251,191,36,0.15)'  },
+    { value: 'low',  label: 'Low',  color: '#34d399', bg: 'rgba(52,211,153,0.12)'  },
+  ];
+}
+
+// Debounced save — batches rapid changes into one write
+function saveTodosToKV() {
+  if (_todosSaveTimer) clearTimeout(_todosSaveTimer);
+  _todosSaveTimer = setTimeout(async () => {
+    try {
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tasks: todoTasks, categories: todoCategories, priorities: todoPriorities }),
+      });
+    } catch (e) {
+      console.error('Could not save todos to KV:', e);
+      showToast('Could not save changes — check connection', true);
+    }
+  }, 800); // wait 800ms after last change before writing
+}
 
 let todoExpandedTasks = new Set(); // which task IDs have subtasks shown
 let todoActiveCategoryFilter = 'all';
@@ -3644,7 +3697,11 @@ function todoDueLabel(dateStr) {
 function renderTodos() {
   const container = document.getElementById('todo-table-container');
   if (!container) return;
-
+  if (!_todosLoaded) {
+    container.innerHTML = '<div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div>';
+    return;
+  }
+  
   // Update subtitle
   const openCount = todoTasks.filter(t => !t.done).length;
   const sub = document.getElementById('todo-subtitle');
@@ -3880,9 +3937,10 @@ function todoToggleCheck(id, parentId) {
     const t = todoTasks.find(t => t.id === id);
     if (t) t.done = !t.done;
   }
+  saveTodosToKV();
   renderTodos();
 }
-
+  
 function todoToggleExpand(id) {
   if (todoExpandedTasks.has(id)) todoExpandedTasks.delete(id);
   else todoExpandedTasks.add(id);
@@ -3917,9 +3975,10 @@ function todoDelete(id, parentId) {
     const idx = todoTasks.findIndex(t => t.id === id);
     if (idx > -1) todoTasks.splice(idx, 1);
   }
+  saveTodosToKV();
   renderTodos();
 }
-
+  
 // ── Task Modal ──
 function _populateCategorySelect(selId, selectedCatId) {
   const sel = document.getElementById(selId);
@@ -4052,6 +4111,7 @@ function saveTaskModal() {
     if (st) Object.assign(st, data);
   }
 
+  saveTodosToKV();
   closeTaskModal();
   renderTodos();
 }
@@ -4069,10 +4129,11 @@ function openCategoryModal() {
 }
 
 function closeCategoryModal() {
+  saveTodosToKV();
   document.getElementById('cat-modal-overlay').classList.remove('open');
   renderTodos();
 }
-
+  
 function renderCategoryList() {
   const list = document.getElementById('cat-list');
   if (!list) return;
@@ -4125,9 +4186,10 @@ function deleteCategory(id) {
     if (t.category === id) t.category = '';
     t.subtasks?.forEach(st => { if (st.category === id) st.category = ''; });
   });
+  saveTodosToKV();
   renderCategoryList();
 }
-
+  
 document.getElementById('cat-modal-overlay')?.addEventListener('click', function(e) {
   if (e.target === this) closeCategoryModal();
 });
@@ -4139,10 +4201,11 @@ function openPriorityModal() {
 }
 
 function closePriorityModal() {
+  saveTodosToKV();
   document.getElementById('priority-modal-overlay').classList.remove('open');
-  renderTodos(); // re-render to pick up any label/colour changes
+  renderTodos();
 }
-
+  
 function renderPriorityList() {
   const list = document.getElementById('priority-list');
   if (!list) return;
@@ -4352,7 +4415,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   initDate();
   hideAIButtons();
   initExcelUpload();
-  renderTodos();
+  loadTodosFromKV(); // loads from KV then calls renderTodos() internally
   initOverviewChart();
   renderLinkedInCalendar();
   calAdjustLayout(3);
