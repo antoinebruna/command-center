@@ -3867,6 +3867,71 @@ function renderTodos() {
   }
 
   // Completed section
+  // ── Person filter buttons ──
+  const personFilterEl = document.getElementById('todo-person-filter-btns');
+  if (personFilterEl) {
+    // Rebuild with current users
+    let pfHtml = `<button class="filter-btn ${todoActivePersonFilter==='all'?'active':''}" onclick="todoSetPersonFilter('all')" id="ppf-all">All</button>`;
+    pfHtml += `<button class="filter-btn ${todoActivePersonFilter==='me'?'active':''}" onclick="todoSetPersonFilter('me')" id="ppf-me">Assigned to me</button>`;
+    pfHtml += `<button class="filter-btn ${todoActivePersonFilter==='by-me'?'active':''}" onclick="todoSetPersonFilter('by-me')" id="ppf-by-me">Assigned by me</button>`;
+    dashboardUsers.filter(u => u.email !== currentUser?.email).forEach(u => {
+      pfHtml += `<button class="filter-btn ${todoActivePersonFilter===u.email?'active':''}" onclick="todoSetPersonFilter('${u.email}')">${u.name}</button>`;
+    });
+    personFilterEl.innerHTML = pfHtml;
+  }
+
+  // ── Merge team tasks into personal task rendering ──
+  const myEmail = currentUser?.email?.toLowerCase() || '';
+  let visibleTeamTasks = teamTasks.filter(t => {
+    if (todoActivePersonFilter === 'me') return t.assignedTo === myEmail;
+    if (todoActivePersonFilter === 'by-me') return t.assignedBy === myEmail;
+    if (todoActivePersonFilter !== 'all') return t.assignedTo === todoActivePersonFilter || t.assignedBy === todoActivePersonFilter;
+    return t.assignedTo === myEmail || t.assignedBy === myEmail;
+  }).filter(t => !t.done);
+
+  if (todoActivePriorityFilter !== 'all') {
+    visibleTeamTasks = visibleTeamTasks.filter(t => t.priority === todoActivePriorityFilter);
+  }
+
+  // Tag team tasks so the renderer knows to use team categories and show assignment badge
+  const taggedTeamTasks = visibleTeamTasks.map(t => ({ ...t, _isTeam: true }));
+
+  // Merge with personal filtered tasks into the same category grouping
+  const allFiltered = [...filtered, ...taggedTeamTasks];
+
+  // Rebuild byCategory and noCat with merged tasks using team categories where applicable
+  const mergedByCategory = {};
+  const mergedNoCat = [];
+
+  allFiltered.forEach(t => {
+    const catId = t.category;
+    // For team tasks, look up in teamCategories; for personal, todoCategories
+    const cat = t._isTeam
+      ? teamCategories.find(c => c.id === catId)
+      : todoCatById(catId);
+    if (cat) {
+      if (!mergedByCategory[catId]) mergedByCategory[catId] = [];
+      mergedByCategory[catId].push(t);
+    } else {
+      mergedNoCat.push(t);
+    }
+  });
+
+  // Use the combined category list for rendering order
+  const allCategories = [
+    ...todoCategories,
+    ...teamCategories.filter(tc => !todoCategories.find(c => c.id === tc.id))
+  ];
+
+  if (!allFiltered.length) {
+    container.innerHTML = `<div class="card" style="padding:32px;text-align:center;color:var(--text3)">
+      ${todoActiveCategoryFilter !== 'all' ? 'No tasks in this category.' : 'All tasks completed! 🎉'}
+    </div>`;
+  } else {
+    container.innerHTML = renderTodoTableHTMLMerged(mergedByCategory, mergedNoCat, allCategories);
+  }
+
+  // Completed section
   const doneSection = document.getElementById('todo-done-section');
   const doneTasks = todoTasks.filter(t => t.done);
   const doneBtn = document.getElementById('todo-show-done-btn');
@@ -4013,6 +4078,135 @@ function renderTodoDoneTableHTML(tasks) {
   </div>`;
 }
 
+function renderTodoTableHTMLMerged(byCategory, noCat, allCategories) {
+  let html = '';
+  const myEmail = currentUser?.email?.toLowerCase() || '';
+
+  const renderTable = (tasks, catLabel, catColor) => {
+    if (!tasks.length) return '';
+    let h = `<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border)">
+        <span class="cat-color-dot" style="background:${catColor||'var(--text3)'}"></span>
+        <span style="font-family:var(--font-head);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2)">${catLabel}</span>
+        <span style="font-size:11px;color:var(--text3);margin-left:4px">${tasks.length} task${tasks.length!==1?'s':''}</span>
+      </div>
+      <div class="todo-table-wrap">
+      <table class="todo-table">
+        <colgroup>
+          <col style="width:36px">
+          <col style="min-width:200px">
+          <col style="width:120px">
+          <col style="width:90px">
+          <col style="width:105px">
+          <col style="width:100px">
+          <col style="width:110px">
+          <col style="width:110px">
+        </colgroup>
+        <thead><tr>
+          <th></th>
+          <th>Task</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Due date</th>
+          <th>Person</th>
+          <th>Assigned by</th>
+          <th></th>
+        </tr></thead>
+        <tbody>`;
+
+    tasks.forEach(t => {
+      if (t._isTeam) {
+        // Team task row
+        const cat = teamCategories.find(c => c.id === t.category);
+        const pr = teamPriorities.find(p => p.value === t.priority);
+        const isAssignedToMe = t.assignedTo === myEmail;
+        const canComplete = isAssignedToMe || t.assignedBy === myEmail;
+        const prBadge = pr ? `<span style="font-size:10px;padding:2px 8px;border-radius:10px;background:${pr.bg};color:${pr.color}">● ${pr.label}</span>` : '—';
+        const catBadge = cat ? `<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${cat.color}20;color:${cat.color}">${cat.name}</span>` : '<span style="color:var(--text3)">—</span>';
+        h += `<tr style="background:rgba(108,99,255,0.03)">
+          <td style="text-align:center">
+            <div class="todo-checkbox ${t.done?'checked':''}" onclick="${canComplete?`toggleTeamTaskDone('${t.id}',${!t.done})`:''}" style="${!canComplete?'cursor:default;opacity:0.4':''}" title="${canComplete?(t.done?'Mark incomplete':'Mark complete'):'Only assignee can complete'}">${t.done?'✓':''}</div>
+          </td>
+          <td>
+            <span style="display:inline-block;width:18px"></span>
+            <span class="todo-name-text" style="color:var(--text);font-weight:500">${t.name}</span>
+            <span style="font-size:10px;color:var(--accent2);margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(108,99,255,0.12)">${isAssignedToMe ? '← team' : '→ team'}</span>
+          </td>
+          <td>${catBadge}</td>
+          <td>${prBadge}</td>
+          <td>${todoDueLabel(t.due)}</td>
+          <td style="color:var(--text2)">${t.assignedToLabel || '—'}</td>
+          <td style="color:var(--text3);font-size:12px">${t.assignedByLabel || '—'}</td>
+          <td>
+            <div class="todo-actions">
+              ${t.assignedBy === myEmail ? `<button class="todo-action-btn danger" onclick="deleteTeamTask('${t.id}')">✕</button>` : ''}
+            </div>
+          </td>
+        </tr>`;
+      } else {
+        // Personal task row — identical to existing renderTodoTableHTML
+        const hasSubtasks = t.subtasks && t.subtasks.length > 0;
+        const isExpanded = todoExpandedTasks.has(t.id);
+        const cat = todoCatById(t.category);
+        h += `<tr class="${t.done?'todo-row-done':''}">
+          <td style="text-align:center">
+            <div class="todo-checkbox ${t.done?'checked':''}" onclick="todoToggleCheck('${t.id}')" title="${t.done?'Mark incomplete':'Mark complete'}">${t.done?'✓':''}</div>
+          </td>
+          <td>
+            ${hasSubtasks ? `<button class="todo-expand-btn ${isExpanded?'open':''}" onclick="todoToggleExpand('${t.id}')" title="Toggle subtasks">▶</button>` : '<span style="display:inline-block;width:18px"></span>'}
+            <span class="todo-name-text" style="color:var(--text);font-weight:500">${t.name}</span>
+            ${hasSubtasks ? `<span style="font-size:10px;color:var(--text3);margin-left:6px">${t.subtasks.length} sub</span>` : ''}
+          </td>
+          <td>${cat ? `<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${cat.color}20;color:${cat.color}">${cat.name}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+          <td>${todoPriorityBadge(t.priority)}</td>
+          <td>${todoDueLabel(t.due)}</td>
+          <td style="color:var(--text2)">${t.person||'—'}</td>
+          <td style="color:var(--text3);font-size:12px">${t.assignedBy||'—'}</td>
+          <td>
+            <div class="todo-actions">
+              <button class="todo-action-btn" onclick="openSubtaskModal('${t.id}')" title="Add subtask">+ Sub</button>
+              <button class="todo-action-btn" onclick="openTaskModal('${t.id}')" title="Edit">✎</button>
+              <button class="todo-action-btn danger" onclick="todoDelete('${t.id}')" title="Delete">✕</button>
+            </div>
+          </td>
+        </tr>`;
+
+        if (hasSubtasks && isExpanded) {
+          t.subtasks.forEach(st => {
+            const stCat = todoCatById(st.category);
+            h += `<tr class="todo-subtask ${st.done?'todo-row-done':''}">
+              <td style="text-align:center"><div class="todo-checkbox ${st.done?'checked':''}" onclick="todoToggleCheck('${st.id}','${t.id}')">${st.done?'✓':''}</div></td>
+              <td><span style="display:inline-block;width:18px"></span><span class="todo-name-text" style="color:var(--text2)">${st.name}</span></td>
+              <td>${stCat ? `<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${stCat.color}20;color:${stCat.color}">${stCat.name}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
+              <td>${todoPriorityBadge(st.priority)}</td>
+              <td>${todoDueLabel(st.due)}</td>
+              <td style="color:var(--text2)">${st.person||'—'}</td>
+              <td style="color:var(--text3);font-size:12px">${st.assignedBy||'—'}</td>
+              <td><div class="todo-actions">
+                <button class="todo-action-btn" onclick="openTaskModal('${st.id}','${t.id}')" title="Edit">✎</button>
+                <button class="todo-action-btn danger" onclick="todoDelete('${st.id}','${t.id}')" title="Delete">✕</button>
+              </div></td>
+            </tr>`;
+          });
+        }
+      }
+    });
+
+    h += `</tbody></table></div></div>`;
+    return h;
+  };
+
+  allCategories.forEach(cat => {
+    if (byCategory[cat.id]) {
+      html += renderTable(byCategory[cat.id], cat.name, cat.color);
+    }
+  });
+  if (noCat.length) {
+    html += renderTable(noCat, 'Uncategorised', 'var(--text3)');
+  }
+  return html;
+}
+
 // ── Actions ──
 function todoToggleCheck(id, parentId) {
   if (parentId) {
@@ -4049,7 +4243,12 @@ function todoSetPriorityFilter(p) {
   renderTodos();
 }
   
-function todoToggleDone() {
+function todoSetPersonFilter(val) {
+  todoActivePersonFilter = val;
+  renderTodos();
+}
+  
+  function todoToggleDone() {
   todoShowDone = !todoShowDone;
   renderTodos();
 }
@@ -4575,7 +4774,8 @@ window.addEventListener("DOMContentLoaded", async () => {
   initDate();
   hideAIButtons();
   initExcelUpload();
-  loadTodosFromKV(); // loads from KV then calls renderTodos() internally
+  loadTodosFromKV();
+  loadTeamData();
   initOverviewChart();
   renderLinkedInCalendar();
   calAdjustLayout(3);
@@ -4595,6 +4795,18 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   // Redraw now-line every minute without a full calendar reload
   setInterval(updateNowLine, 60 * 1000);
+
+  // Refresh team tasks every 30 seconds to pick up completions by others
+  setInterval(async () => {
+    const res = await fetch('/api/tasks');
+    if (res.ok) {
+      const data = await res.json();
+      teamTasks = data.tasks || [];
+      if (document.getElementById('panel-todos').classList.contains('active')) {
+        renderTodos();
+      }
+    }
+  }, 30 * 1000);
 
   // Auto-refresh HubSpot every 30 minutes
   setInterval(() => {
