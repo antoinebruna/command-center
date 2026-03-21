@@ -145,5 +145,14 @@ export default async function handler(req, res) {
     });
   }
 
+  // ── GET /api/users?action=directory — public user list (any logged-in user) ──
+  if (method === 'GET' && action === 'directory') {
+    return res.status(200).json({
+      users: listUsers()
+        .filter(u => u.status === 'active')
+        .map(u => ({ name: u.name, email: u.email }))
+    });
+  }
+
   return res.status(400).json({ error: 'unknown action' });
 }
