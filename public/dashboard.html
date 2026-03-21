@@ -3683,11 +3683,12 @@ async function loadTeamData() {
       const data = await taskRes.json();
       teamTasks = data.tasks || [];
     }
-    // Load dashboard users for dropdowns
-    const usersRes = await fetch('/api/users');
+    
+    // Load dashboard users for dropdowns — use /directory so non-admins can also call it
+    const usersRes = await fetch('/api/users?action=directory');
     if (usersRes.ok) {
       const data = await usersRes.json();
-      dashboardUsers = (data.users || []).filter(u => u.status === 'active');
+      dashboardUsers = data.users || [];
     }
   } catch(e) {
     console.error('Could not load team data:', e);
@@ -3840,11 +3841,14 @@ function renderTodos() {
 
   // Group open tasks by category
   const filtered = todoTasks.filter(t => {
-    if (t.done) return false;
-    if (todoActiveCategoryFilter !== 'all' && t.category !== todoActiveCategoryFilter) return false;
-    if (todoActivePriorityFilter !== 'all' && t.priority !== todoActivePriorityFilter) return false;
-    return true;
-  });
+  if (t.done) return false;
+  if (todoActiveCategoryFilter !== 'all' && t.category !== todoActiveCategoryFilter) return false;
+  if (todoActivePriorityFilter !== 'all' && t.priority !== todoActivePriorityFilter) return false;
+  // Person filter: 'me' or 'by-me' should hide personal tasks when filtering to team
+  if (todoActivePersonFilter === 'by-me') return false; // personal tasks have no real assigner
+  if (todoActivePersonFilter !== 'all' && todoActivePersonFilter !== 'me') return false;
+  return true;
+});
 
   // Group by category
   const byCategory = {};
