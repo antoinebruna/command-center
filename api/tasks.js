@@ -1,5 +1,4 @@
 import { createClient } from 'redis';
-import { createClient as createAuthClient } from 'redis';
 
 let _redis = null;
 
