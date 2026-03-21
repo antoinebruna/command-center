@@ -3864,7 +3864,7 @@ function renderTodoTableHTML(byCategory, noCat) {
             <td style="text-align:center">
               <div class="todo-checkbox ${st.done?'checked':''}" onclick="todoToggleCheck('${st.id}','${t.id}')">${st.done?'✓':''}</div>
             </td>
-            <td><span class="todo-name-text" style="color:var(--text2)">${st.name}</span></td>
+            <td><span style="display:inline-block;width:18px"></span><span class="todo-name-text" style="color:var(--text2)">${st.name}</span></td>
             <td>${stCat ? `<span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${stCat.color}20;color:${stCat.color}">${stCat.name}</span>` : '<span style="color:var(--text3)">—</span>'}</td>
             <td>${todoPriorityBadge(st.priority)}</td>
             <td>${todoDueLabel(st.due)}</td>
