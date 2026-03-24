@@ -1322,6 +1322,151 @@
   /* REVOKED BANNER */
   .revoked-banner { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.2); border-radius: var(--r); padding: 10px 16px; font-size: 12px; color: var(--red); display: flex; align-items: center; gap: 8px; }
   
+  /* DATA ROOM */
+  .dr-category-section {
+    margin-bottom: 20px;
+  }
+  .dr-category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-bottom: 0;
+    user-select: none;
+  }
+  .dr-category-header:hover { background: var(--bg3); }
+  .dr-category-header.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .dr-category-body {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-bottom-left-radius: var(--r);
+    border-bottom-right-radius: var(--r);
+    overflow: hidden;
+    display: none;
+  }
+  .dr-category-body.open { display: block; }
+  .dr-item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg);
+  }
+  .dr-item-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dr-item-card:hover { border-color: var(--border2); background: var(--bg3); }
+  .dr-item-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .dr-item-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .dr-item-desc {
+    font-size: 11px;
+    color: var(--text3);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .dr-item-meta {
+    font-size: 10px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .dr-item-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .dr-item-card:hover .dr-item-actions { opacity: 1; }
+  .dr-action-btn {
+    background: var(--bg4);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 3px 7px;
+    transition: all 0.15s;
+  }
+  .dr-action-btn:hover { color: var(--text); border-color: var(--border2); }
+  .dr-action-btn.danger:hover { background: rgba(248,113,113,0.1); color: var(--red); border-color: rgba(248,113,113,0.3); }
+
+  /* Preview panel */
+  .dr-preview-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+  }
+  .dr-preview-overlay.open { display: flex; }
+  .dr-preview-box {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    width: 90vw;
+    height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dr-preview-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .dr-preview-title {
+    font-family: var(--font-head);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .dr-preview-iframe {
+    flex: 1;
+    border: none;
+    background: white;
+  }
+
   /* HUBSPOT CONNECT PROMPT */
   .connect-prompt {
     background: var(--bg3);
@@ -1398,6 +1543,12 @@
       <span class="nav-icon">◫</span><span class="nav-label"> Post Calendar</span>
     </div>
 
+    <div class="sidebar-section-label">Settings</div>
+    <div class="nav-item" onclick="showPanel('dataroom', this)">
+      <span class="nav-icon">◫</span><span class="nav-label"> Data Room</span>
+      <span class="nav-badge" id="dataroom-badge" style="display:none"></span>
+    </div>
+    
     <div class="sidebar-section-label">Settings</div>
     <div class="nav-item" onclick="showPanel('integrations', this)">
       <span class="nav-icon">◎</span><span class="nav-label"> Integrations</span>
@@ -2140,6 +2291,135 @@
       </div>
     </div>
     
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- DATA ROOM PANEL -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div class="panel" id="panel-dataroom">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Data Room</div>
+          <div class="page-subtitle" id="dr-subtitle">Shared documents, links and resources</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="openDrCategoryModal()">⊕ Category</button>
+          <button class="btn btn-primary" onclick="openDrItemModal()">+ Add item</button>
+        </div>
+      </div>
+
+      <!-- Search bar -->
+      <div style="margin-bottom:20px">
+        <input id="dr-search" type="text" placeholder="Search documents and links…"
+          oninput="drRender()"
+          style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 16px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+      </div>
+
+      <!-- Category sections -->
+      <div id="dr-container">
+        <div class="loading-shimmer"></div>
+        <div class="loading-shimmer" style="width:80%"></div>
+      </div>
+    </div>
+
+    <!-- DATA ROOM — Add/Edit Item Modal -->
+    <div id="dr-item-modal-overlay" class="modal-overlay">
+      <div class="modal-box" style="width:560px">
+        <button onclick="closeDrItemModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1">✕</button>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:22px;color:var(--text)" id="dr-item-modal-title">Add Item</div>
+
+        <!-- Type toggle -->
+        <div style="display:flex;gap:8px;margin-bottom:20px">
+          <button id="dr-type-link-btn" onclick="drSetItemType('link')"
+            class="btn btn-primary" style="flex:1">🔗 Link / URL</button>
+          <button id="dr-type-upload-btn" onclick="drSetItemType('upload')"
+            class="btn" style="flex:1">📄 Upload file</button>
+        </div>
+
+        <div style="display:grid;gap:14px">
+          <!-- Name -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Name *</label>
+            <input id="dr-item-name" type="text" placeholder="e.g. Q1 2026 Pitch Deck"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+          </div>
+
+          <!-- URL field (link type) -->
+          <div id="dr-url-field">
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">URL *</label>
+            <input id="dr-item-url" type="url" placeholder="https://docs.google.com/…"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+          </div>
+
+          <!-- File upload field (upload type) -->
+          <div id="dr-file-field" style="display:none">
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">File * (max 25MB)</label>
+            <div id="dr-file-drop" onclick="document.getElementById('dr-file-input').click()"
+              style="border:2px dashed var(--border2);border-radius:var(--r2);padding:24px;text-align:center;cursor:pointer;transition:border-color 0.15s;background:var(--bg3)">
+              <div style="font-size:24px;margin-bottom:8px">📄</div>
+              <div id="dr-file-label" style="font-size:13px;color:var(--text3)">Click to select or drag & drop</div>
+              <div style="font-size:11px;color:var(--text3);margin-top:4px">PDF, Excel, PowerPoint, Word, CSV (max 25MB)</div>
+            </div>
+            <input id="dr-file-input" type="file"
+              accept=".pdf,.xlsx,.xls,.pptx,.ppt,.docx,.doc,.csv"
+              style="display:none" onchange="drHandleFileSelect(this)">
+            <div id="dr-upload-progress" style="display:none;margin-top:8px">
+              <div style="background:var(--bg4);border-radius:4px;height:6px;overflow:hidden">
+                <div id="dr-upload-bar" style="height:100%;background:var(--accent);width:0%;transition:width 0.3s;border-radius:4px"></div>
+              </div>
+              <div id="dr-upload-status" style="font-size:11px;color:var(--text3);margin-top:4px">Uploading…</div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Description</label>
+            <input id="dr-item-desc" type="text" placeholder="Brief description…"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+          </div>
+
+          <!-- Category -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Category</label>
+            <select id="dr-item-category"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer"></select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:24px;justify-content:flex-end">
+          <button class="btn" onclick="closeDrItemModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveDrItem()" id="dr-item-save-btn">Add item</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA ROOM — Manage Categories Modal -->
+    <div id="dr-cat-modal-overlay" class="modal-overlay">
+      <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:28px;width:440px;max-width:95vw;position:relative">
+        <button onclick="closeDrCategoryModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1">✕</button>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:20px;color:var(--text)">Manage Categories</div>
+        <div id="dr-cat-list" style="margin-bottom:16px;display:flex;flex-direction:column;gap:8px"></div>
+        <div style="display:flex;gap:8px">
+          <input id="dr-cat-new-input" type="text" placeholder="New category name…"
+            style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none"
+            onkeydown="if(event.key==='Enter')drAddCategory()">
+          <button class="btn btn-primary" onclick="drAddCategory()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DATA ROOM — Preview Modal -->
+    <div id="dr-preview-overlay" class="dr-preview-overlay">
+      <div class="dr-preview-box">
+        <div class="dr-preview-header">
+          <div class="dr-preview-title" id="dr-preview-title">Document Preview</div>
+          <a id="dr-preview-open-btn" href="#" target="_blank"
+            class="btn" style="font-size:12px;padding:6px 12px;text-decoration:none">↗ Open in new tab</a>
+          <button onclick="closeDrPreview()"
+            style="background:none;border:none;color:var(--text3);font-size:20px;cursor:pointer;padding:0 4px;line-height:1">✕</button>
+        </div>
+        <iframe id="dr-preview-iframe" class="dr-preview-iframe" src="about:blank"></iframe>
+      </div>
+    </div>
+
     <!-- ═══════════════════════════════════════════════════════════
          ADMIN PANEL — User Access Management
     ═══════════════════════════════════════════════════════════ -->
@@ -2282,6 +2562,8 @@ function showPanel(id, navEl) {
   if (id === 'lincal') renderLinkedInCalendar();
   if (id === 'todos') renderTodos();
   if (id === 'integrations') renderIntegrations();
+  if (id === 'dataroom' && !_drLoaded) loadDataRoom();
+  if (id === 'dataroom' && _drLoaded) drRender();
   if (id === 'admin') loadAdminUsers();
 }
 
@@ -4621,6 +4903,540 @@ document.getElementById('priority-modal-overlay')?.addEventListener('click', fun
 });
   
 // ═══════════════════════════════════════════════════
+// DATA ROOM
+// ═══════════════════════════════════════════════════
+
+let drData = { categories: [], items: [] };
+let _drLoaded = false;
+let _drItemModalMode = 'create';
+let _drItemEditId = null;
+let _drItemType = 'link';
+let _drSelectedFile = null;
+let _drUploadedBlobUrl = null;
+let _drUploadedFilename = null;
+
+const DR_TYPE_ICONS = {
+  google_sheets:  { icon: '📊', bg: 'rgba(52,211,153,0.12)',  color: '#34d399' },
+  google_slides:  { icon: '📑', bg: 'rgba(251,191,36,0.12)',  color: '#fbbf24' },
+  google_doc:     { icon: '📝', bg: 'rgba(96,165,250,0.12)',  color: '#60a5fa' },
+  notion:         { icon: '◼',  bg: 'rgba(255,255,255,0.08)', color: '#f0eff8' },
+  pdf:            { icon: '📄', bg: 'rgba(248,113,113,0.12)', color: '#f87171' },
+  excel:          { icon: '📊', bg: 'rgba(52,211,153,0.12)',  color: '#34d399' },
+  powerpoint:     { icon: '📑', bg: 'rgba(251,191,36,0.12)',  color: '#fbbf24' },
+  word:           { icon: '📝', bg: 'rgba(96,165,250,0.12)',  color: '#60a5fa' },
+  link:           { icon: '🔗', bg: 'rgba(108,99,255,0.12)',  color: '#6c63ff' },
+};
+
+function drDetectLinkType(url) {
+  if (!url) return 'link';
+  if (url.includes('docs.google.com/spreadsheets')) return 'google_sheets';
+  if (url.includes('docs.google.com/presentation')) return 'google_slides';
+  if (url.includes('docs.google.com/document'))     return 'google_doc';
+  if (url.includes('notion.so'))                    return 'notion';
+  return 'link';
+}
+
+function drDetectUploadType(filename) {
+  if (!filename) return 'pdf';
+  const ext = filename.split('.').pop().toLowerCase();
+  if (ext === 'pdf')                          return 'pdf';
+  if (['xlsx','xls','csv'].includes(ext))     return 'excel';
+  if (['pptx','ppt'].includes(ext))           return 'powerpoint';
+  if (['docx','doc'].includes(ext))           return 'word';
+  return 'pdf';
+}
+
+function drGetIconConfig(item) {
+  let key = 'link';
+  if (item.type === 'upload') {
+    key = drDetectUploadType(item.filename);
+  } else {
+    key = drDetectLinkType(item.url);
+  }
+  return DR_TYPE_ICONS[key] || DR_TYPE_ICONS.link;
+}
+
+async function loadDataRoom() {
+  try {
+    const res = await fetch('/api/dataroom');
+    if (res.ok) {
+      drData = await res.json();
+    }
+  } catch(e) {
+    console.error('Could not load data room:', e);
+  }
+  _drLoaded = true;
+  drRender();
+  drUpdateBadge();
+}
+
+function drUpdateBadge() {
+  const badge = document.getElementById('dataroom-badge');
+  if (!badge) return;
+  const count = drData.items?.length || 0;
+  if (count > 0) {
+    badge.textContent = count;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function drRender() {
+  const container = document.getElementById('dr-container');
+  if (!container) return;
+  if (!_drLoaded) {
+    container.innerHTML = '<div class="loading-shimmer"></div><div class="loading-shimmer" style="width:80%"></div>';
+    return;
+  }
+
+  const query = (document.getElementById('dr-search')?.value || '').toLowerCase().trim();
+  const subtitle = document.getElementById('dr-subtitle');
+
+  const filteredItems = drData.items.filter(item => {
+    if (!query) return true;
+    return (
+      item.name?.toLowerCase().includes(query) ||
+      item.description?.toLowerCase().includes(query) ||
+      drData.categories.find(c => c.id === item.categoryId)?.name.toLowerCase().includes(query)
+    );
+  });
+
+  if (subtitle) {
+    subtitle.textContent = `${drData.items.length} item${drData.items.length !== 1 ? 's' : ''} · ${drData.categories.length} categories`;
+  }
+
+  if (!drData.categories.length) {
+    container.innerHTML = `<div class="card" style="padding:32px;text-align:center;color:var(--text3)">
+      No categories yet. Click <strong>⊕ Category</strong> to get started.
+    </div>`;
+    return;
+  }
+
+  let html = '';
+  drData.categories.forEach(cat => {
+    const catItems = filteredItems.filter(i => i.categoryId === cat.id);
+    if (query && !catItems.length) return; // hide empty categories during search
+
+    html += `<div class="dr-category-section" id="dr-cat-section-${cat.id}">
+      <div class="dr-category-header open" onclick="drToggleCategory('${cat.id}')">
+        <span style="width:10px;height:10px;border-radius:50%;background:${cat.color};display:inline-block;flex-shrink:0"></span>
+        <span style="font-family:var(--font-head);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2)">${cat.name}</span>
+        <span style="font-size:11px;color:var(--text3);margin-left:2px">${catItems.length} item${catItems.length !== 1 ? 's' : ''}</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--text3)" id="dr-cat-chevron-${cat.id}">▾</span>
+      </div>
+      <div class="dr-category-body open" id="dr-cat-body-${cat.id}">
+        <div class="dr-item-grid">
+          ${catItems.map(item => drRenderItemCard(item)).join('')}
+          <div onclick="openDrItemModal(null, '${cat.id}')"
+            style="border:2px dashed var(--border);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text3);font-size:13px;transition:all 0.15s;min-height:80px"
+            onmouseenter="this.style.borderColor='var(--accent)';this.style.color='var(--accent2)'"
+            onmouseleave="this.style.borderColor='var(--border)';this.style.color='var(--text3)'">
+            + Add item
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  // Uncategorised items
+  const uncatItems = filteredItems.filter(i => !i.categoryId || !drData.categories.find(c => c.id === i.categoryId));
+  if (uncatItems.length) {
+    html += `<div class="dr-category-section">
+      <div class="dr-category-header open" onclick="drToggleCategory('uncat')">
+        <span style="width:10px;height:10px;border-radius:50%;background:var(--text3);display:inline-block;flex-shrink:0"></span>
+        <span style="font-family:var(--font-head);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2)">Uncategorised</span>
+        <span style="font-size:11px;color:var(--text3);margin-left:2px">${uncatItems.length}</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--text3)" id="dr-cat-chevron-uncat">▾</span>
+      </div>
+      <div class="dr-category-body open" id="dr-cat-body-uncat">
+        <div class="dr-item-grid">
+          ${uncatItems.map(item => drRenderItemCard(item)).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (!html) {
+    container.innerHTML = `<div class="card" style="padding:32px;text-align:center;color:var(--text3)">
+      No items match "<strong>${query}</strong>"
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = html;
+}
+
+function drRenderItemCard(item) {
+  const iconCfg = drGetIconConfig(item);
+  const typeLabel = item.type === 'upload' ? (item.filename || 'File') : 'Link';
+  const addedDate = item.addedAt
+    ? new Date(item.addedAt).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })
+    : '';
+
+  return `<div class="dr-item-card" onclick="drOpenPreview('${item.id}')">
+    <div class="dr-item-actions" onclick="event.stopPropagation()">
+      <button class="dr-action-btn" onclick="openDrItemModal('${item.id}')" title="Edit">✎</button>
+      <button class="dr-action-btn danger" onclick="drDeleteItem('${item.id}')" title="Delete">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="dr-item-icon" style="background:${iconCfg.bg}">
+        <span style="color:${iconCfg.color}">${iconCfg.icon}</span>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div class="dr-item-name">${item.name}</div>
+        <div style="font-size:10px;color:var(--text3);margin-top:1px">${typeLabel}</div>
+      </div>
+    </div>
+    ${item.description ? `<div class="dr-item-desc">${item.description}</div>` : ''}
+    <div class="dr-item-meta">
+      <span>${item.addedByName || item.addedBy || ''}</span>
+      ${addedDate ? `<span>·</span><span>${addedDate}</span>` : ''}
+    </div>
+  </div>`;
+}
+
+function drToggleCategory(catId) {
+  const body = document.getElementById(`dr-cat-body-${catId}`);
+  const header = body?.previousElementSibling;
+  const chevron = document.getElementById(`dr-cat-chevron-${catId}`);
+  if (!body) return;
+  const isOpen = body.classList.toggle('open');
+  if (header) header.classList.toggle('open', isOpen);
+  if (chevron) chevron.textContent = isOpen ? '▾' : '▸';
+}
+
+// ── Item Modal ──
+function openDrItemModal(editId, preselectedCatId) {
+  document.getElementById('dr-item-modal-overlay').classList.add('open');
+  _drSelectedFile = null;
+  _drUploadedBlobUrl = null;
+  _drUploadedFilename = null;
+
+  // Reset form
+  document.getElementById('dr-item-name').value = '';
+  document.getElementById('dr-item-url').value = '';
+  document.getElementById('dr-item-desc').value = '';
+  document.getElementById('dr-file-label').textContent = 'Click to select or drag & drop';
+  document.getElementById('dr-upload-progress').style.display = 'none';
+  document.getElementById('dr-upload-bar').style.width = '0%';
+
+  // Populate category dropdown
+  const catSel = document.getElementById('dr-item-category');
+  catSel.innerHTML = '<option value="">— No category —</option>' +
+    drData.categories.map(c =>
+      `<option value="${c.id}" ${c.id === preselectedCatId ? 'selected' : ''}>${c.name}</option>`
+    ).join('');
+
+  if (!editId) {
+    _drItemModalMode = 'create';
+    _drItemEditId = null;
+    document.getElementById('dr-item-modal-title').textContent = 'Add Item';
+    document.getElementById('dr-item-save-btn').textContent = 'Add item';
+    drSetItemType('link');
+  } else {
+    _drItemModalMode = 'edit';
+    _drItemEditId = editId;
+    document.getElementById('dr-item-modal-title').textContent = 'Edit Item';
+    document.getElementById('dr-item-save-btn').textContent = 'Save changes';
+
+    const item = drData.items.find(i => i.id === editId);
+    if (item) {
+      document.getElementById('dr-item-name').value = item.name || '';
+      document.getElementById('dr-item-url').value = item.url || '';
+      document.getElementById('dr-item-desc').value = item.description || '';
+      catSel.value = item.categoryId || '';
+      drSetItemType(item.type || 'link');
+      if (item.type === 'upload') {
+        document.getElementById('dr-file-label').textContent = item.filename || 'File already uploaded';
+        _drUploadedBlobUrl = item.blobUrl;
+        _drUploadedFilename = item.filename;
+      }
+    }
+  }
+
+  document.getElementById('dr-item-name').focus();
+}
+
+function closeDrItemModal() {
+  document.getElementById('dr-item-modal-overlay').classList.remove('open');
+}
+
+function drSetItemType(type) {
+  _drItemType = type;
+  const linkBtn   = document.getElementById('dr-type-link-btn');
+  const uploadBtn = document.getElementById('dr-type-upload-btn');
+  const urlField  = document.getElementById('dr-url-field');
+  const fileField = document.getElementById('dr-file-field');
+
+  if (type === 'link') {
+    linkBtn.className   = 'btn btn-primary';
+    uploadBtn.className = 'btn';
+    urlField.style.display  = 'block';
+    fileField.style.display = 'none';
+  } else {
+    linkBtn.className   = 'btn';
+    uploadBtn.className = 'btn btn-primary';
+    urlField.style.display  = 'none';
+    fileField.style.display = 'block';
+  }
+}
+
+function drHandleFileSelect(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 25 * 1024 * 1024) {
+    showToast('File exceeds 25MB limit', true);
+    return;
+  }
+  _drSelectedFile = file;
+  document.getElementById('dr-file-label').textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB)`;
+}
+
+async function drUploadFile(file) {
+  // Use Vercel Blob client upload
+  const { upload } = await import('https://unpkg.com/@vercel/blob@0.23.0/dist/client.js');
+  document.getElementById('dr-upload-progress').style.display = 'block';
+  document.getElementById('dr-upload-status').textContent = 'Uploading…';
+
+  try {
+    const blob = await upload(file.name, file, {
+      access: 'public',
+      handleUploadUrl: '/api/dataroom-upload',
+      onUploadProgress: ({ percentage }) => {
+        document.getElementById('dr-upload-bar').style.width = percentage + '%';
+        document.getElementById('dr-upload-status').textContent = `Uploading… ${Math.round(percentage)}%`;
+      },
+    });
+    document.getElementById('dr-upload-status').textContent = '✓ Upload complete';
+    return { blobUrl: blob.url, filename: file.name };
+  } catch(e) {
+    document.getElementById('dr-upload-status').textContent = 'Upload failed';
+    throw e;
+  }
+}
+
+async function saveDrItem() {
+  const name = document.getElementById('dr-item-name').value.trim();
+  if (!name) {
+    document.getElementById('dr-item-name').style.borderColor = 'var(--red)';
+    return;
+  }
+  document.getElementById('dr-item-name').style.borderColor = '';
+
+  const saveBtn = document.getElementById('dr-item-save-btn');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving…';
+
+  try {
+    let blobUrl = _drUploadedBlobUrl;
+    let filename = _drUploadedFilename;
+
+    // Upload file if new file selected
+    if (_drItemType === 'upload' && _drSelectedFile) {
+      const result = await drUploadFile(_drSelectedFile);
+      blobUrl = result.blobUrl;
+      filename = result.filename;
+    }
+
+    // Validate
+    if (_drItemType === 'link' && !document.getElementById('dr-item-url').value.trim()) {
+      showToast('Please enter a URL', true);
+      saveBtn.disabled = false;
+      saveBtn.textContent = _drItemModalMode === 'create' ? 'Add item' : 'Save changes';
+      return;
+    }
+    if (_drItemType === 'upload' && !blobUrl) {
+      showToast('Please select a file to upload', true);
+      saveBtn.disabled = false;
+      saveBtn.textContent = _drItemModalMode === 'create' ? 'Add item' : 'Save changes';
+      return;
+    }
+
+    const item = {
+      id: _drItemEditId || ('dr_' + Date.now() + Math.floor(Math.random() * 1000)),
+      name,
+      description: document.getElementById('dr-item-desc').value.trim(),
+      categoryId: document.getElementById('dr-item-category').value || null,
+      type: _drItemType,
+      url: _drItemType === 'link' ? document.getElementById('dr-item-url').value.trim() : null,
+      blobUrl: _drItemType === 'upload' ? blobUrl : null,
+      filename: _drItemType === 'upload' ? filename : null,
+      addedBy: currentUser?.email,
+      addedByName: currentUser?.name?.split(' ')[0] || currentUser?.email,
+    };
+
+    const res = await fetch('/api/dataroom?action=save-item', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ item }),
+    });
+
+    if (!res.ok) throw new Error('Failed to save');
+
+    // Update local state
+    const idx = drData.items.findIndex(i => i.id === item.id);
+    if (idx >= 0) {
+      drData.items[idx] = { ...drData.items[idx], ...item };
+    } else {
+      drData.items.unshift({ ...item, addedAt: new Date().toISOString() });
+    }
+
+    closeDrItemModal();
+    drRender();
+    drUpdateBadge();
+    showToast(_drItemModalMode === 'create' ? '✓ Item added' : '✓ Item updated');
+  } catch(e) {
+    showToast('Could not save item: ' + e.message, true);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = _drItemModalMode === 'create' ? 'Add item' : 'Save changes';
+  }
+}
+
+async function drDeleteItem(itemId) {
+  if (!confirm('Delete this item? This cannot be undone.')) return;
+
+  try {
+    const res = await fetch('/api/dataroom?action=delete-item', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itemId }),
+    });
+    if (!res.ok) throw new Error('Failed to delete');
+
+    drData.items = drData.items.filter(i => i.id !== itemId);
+    drRender();
+    drUpdateBadge();
+    showToast('Item deleted');
+  } catch(e) {
+    showToast('Could not delete: ' + e.message, true);
+  }
+}
+
+// ── Preview ──
+function drOpenPreview(itemId) {
+  const item = drData.items.find(i => i.id === itemId);
+  if (!item) return;
+
+  const url = item.type === 'upload' ? item.blobUrl : item.url;
+  if (!url) return;
+
+  // For Google Docs/Sheets/Slides — use the /preview embed URL
+  let embedUrl = url;
+  if (url.includes('docs.google.com')) {
+    embedUrl = url.replace(/\/edit.*$/, '/preview').replace(/\/pub.*$/, '/preview');
+  }
+
+  document.getElementById('dr-preview-title').textContent = item.name;
+  document.getElementById('dr-preview-open-btn').href = url;
+  document.getElementById('dr-preview-iframe').src = embedUrl;
+  document.getElementById('dr-preview-overlay').classList.add('open');
+}
+
+function closeDrPreview() {
+  document.getElementById('dr-preview-overlay').classList.remove('open');
+  document.getElementById('dr-preview-iframe').src = 'about:blank';
+}
+
+// Close preview on overlay click
+document.getElementById('dr-preview-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeDrPreview();
+});
+
+// ── Category Modal ──
+function openDrCategoryModal() {
+  document.getElementById('dr-cat-modal-overlay').classList.add('open');
+  drRenderCategoryList();
+  document.getElementById('dr-cat-new-input').value = '';
+}
+
+function closeDrCategoryModal() {
+  document.getElementById('dr-cat-modal-overlay').classList.remove('open');
+  // Save categories
+  fetch('/api/dataroom?action=save-categories', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ categories: drData.categories }),
+  }).catch(e => console.error('Could not save categories:', e));
+  drRender();
+}
+
+function drRenderCategoryList() {
+  const list = document.getElementById('dr-cat-list');
+  if (!list) return;
+  const catColors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa','#38d9a9','#fb923c'];
+
+  if (!drData.categories.length) {
+    list.innerHTML = '<div style="color:var(--text3);font-size:13px">No categories yet.</div>';
+    return;
+  }
+
+  list.innerHTML = drData.categories.map((c) => `
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border)">
+      <span style="width:10px;height:10px;border-radius:50%;background:${c.color};flex-shrink:0;display:inline-block"></span>
+      <input value="${c.name}" id="dr-cat-name-${c.id}"
+        style="flex:1;background:transparent;border:none;color:var(--text);font-size:13px;font-family:var(--font-body);outline:none"
+        onblur="drUpdateCategoryName('${c.id}', this.value)">
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        ${catColors.map(col => `
+          <div onclick="drUpdateCategoryColor('${c.id}','${col}')"
+            style="width:12px;height:12px;border-radius:50%;background:${col};cursor:pointer;
+            ${c.color === col ? 'box-shadow:0 0 0 2px var(--bg3),0 0 0 3px ' + col : ''}"></div>
+        `).join('')}
+        <button onclick="drDeleteCategory('${c.id}')"
+          style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0 4px;margin-left:4px">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function drAddCategory() {
+  const input = document.getElementById('dr-cat-new-input');
+  const name = input.value.trim();
+  if (!name) return;
+  const colors = ['#6c63ff','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa'];
+  const color = colors[drData.categories.length % colors.length];
+  drData.categories.push({
+    id: 'dc_' + Date.now(),
+    name,
+    color,
+    order: drData.categories.length
+  });
+  input.value = '';
+  drRenderCategoryList();
+}
+
+function drUpdateCategoryName(id, name) {
+  const cat = drData.categories.find(c => c.id === id);
+  if (cat && name.trim()) cat.name = name.trim();
+}
+
+function drUpdateCategoryColor(id, color) {
+  const cat = drData.categories.find(c => c.id === id);
+  if (cat) { cat.color = color; drRenderCategoryList(); }
+}
+
+function drDeleteCategory(id) {
+  const itemsInCat = drData.items.filter(i => i.categoryId === id);
+  if (itemsInCat.length) {
+    if (!confirm(`This category has ${itemsInCat.length} item(s). They will become uncategorised. Continue?`)) return;
+    drData.items.forEach(i => { if (i.categoryId === id) i.categoryId = null; });
+  } else {
+    if (!confirm('Delete this category?')) return;
+  }
+  drData.categories = drData.categories.filter(c => c.id !== id);
+  drRenderCategoryList();
+}
+
+document.getElementById('dr-cat-modal-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeDrCategoryModal();
+});
+
+document.getElementById('dr-item-modal-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeDrItemModal();
+});
+
+// ═══════════════════════════════════════════════════
 // CHARTS
 // ═══════════════════════════════════════════════════
 let salesChartInit=false, kpiChartInit=false, overviewChartInit=false;
@@ -4795,6 +5611,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   initExcelUpload();
   loadTodosFromKV();
   loadTeamData();
+  loadDataRoom();
   initOverviewChart();
   renderLinkedInCalendar();
   calAdjustLayout(3);
