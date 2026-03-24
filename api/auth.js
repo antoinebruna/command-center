@@ -108,18 +108,12 @@ export default async function handler(req, res) {
       const email = user.email.toLowerCase();
 
       // ── Access control ──
-      // Legacy single-user mode (ALLOWED_EMAIL env var)
-      if (ALLOWED_EMAIL && email !== ALLOWED_EMAIL.toLowerCase()) {
-        // Auto-allow admin
-        if (email !== ADMIN_EMAIL.toLowerCase()) {
-          return res.redirect(302, '/?error=unauthorized');
-        }
-      }
-
-      // Multi-user mode: check the access list
-      // Admin is always allowed; others must be on the list
+      // Multi-user mode: admin is always allowed; others must be on the access list.
+      // ALLOWED_EMAIL (legacy single-user env var) is treated as an additional always-allowed email.
       const adminEmail = ADMIN_EMAIL.toLowerCase();
-      if (email !== adminEmail && !isAllowed(email)) {
+      const isLegacyAllowed = ALLOWED_EMAIL && email === ALLOWED_EMAIL.toLowerCase();
+
+      if (email !== adminEmail && !isLegacyAllowed && !isAllowed(email)) {
         return res.redirect(302, '/?error=unauthorized&email=' + encodeURIComponent(email));
       }
 
