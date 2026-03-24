@@ -2,13 +2,14 @@
 // Supports per-user Google tokens, admin-controlled access list
 import * as cookie from 'cookie';
 import { SignJWT, jwtVerify } from 'jose';
-import { isAllowed, getUser, updateLastSeen, grantAccess } from './users.js';
+import { isAllowed, getUser, updateLastSeen, grantAccess, _setCache } from './users.js';
+import { kv } from '@vercel/kv';
 
 const {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   JWT_SECRET,
-  ALLOWED_EMAIL,   // legacy single-user override — if set, still respected
+  ALLOWED_EMAIL,   // legacy single-user override — still respected as an extra allowed email
 } = process.env;
 
 const ADMIN_EMAIL = 'antoine@capquest.io';
@@ -17,6 +18,7 @@ const REDIRECT_URI = `${BASE_URL}/api/auth?action=callback`;
 const JWT_SECRET_KEY = new TextEncoder().encode(JWT_SECRET || 'change-me');
 const COOKIE_NAME = 'dashboard_session';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
+const KV_KEY = 'users_store';
 
 const SCOPES = [
   'openid', 'email', 'profile',
@@ -65,6 +67,18 @@ async function refreshAccessToken(refreshToken) {
   return data.access_token;
 }
 
+// Load KV user store into the users.js cache before access checks
+async function warmUsersCache() {
+  try {
+    const store = await kv.get(KV_KEY);
+    if (store && typeof store === 'object') {
+      _setCache(store);
+    }
+  } catch (e) {
+    console.error('auth.js: could not warm users cache:', e);
+  }
+}
+
 export default async function handler(req, res) {
   const url = new URL(req.url, `https://${req.headers.host}`);
   const action = url.searchParams.get('action');
@@ -107,9 +121,13 @@ export default async function handler(req, res) {
       const user = await userRes.json();
       const email = user.email.toLowerCase();
 
+      // Warm the users cache from KV before doing access checks
+      await warmUsersCache();
+
       // ── Access control ──
-      // Multi-user mode: admin is always allowed; others must be on the access list.
-      // ALLOWED_EMAIL (legacy single-user env var) is treated as an additional always-allowed email.
+      // Admin is always allowed.
+      // ALLOWED_EMAIL (legacy env var) is treated as an additional always-allowed email.
+      // All other users must be on the KV-backed access list.
       const adminEmail = ADMIN_EMAIL.toLowerCase();
       const isLegacyAllowed = ALLOWED_EMAIL && email === ALLOWED_EMAIL.toLowerCase();
 
@@ -154,6 +172,9 @@ export default async function handler(req, res) {
   if (action === 'me') {
     const session = await verifySession(req);
     if (!session) return res.status(401).json({ error: 'not authenticated' });
+
+    // Warm cache before access check
+    await warmUsersCache();
 
     // Check if access was revoked after login
     if (session.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() && !isAllowed(session.email)) {
