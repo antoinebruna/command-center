@@ -4,5 +4,13 @@
     { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/dashboard.html", "dest": "/public/dashboard.html" },
     { "src": "/", "dest": "/public/index.html" }
-  ]
+  ],
+  "functions": {
+    "api/dataroom.js": {
+      "maxDuration": 30
+    },
+    "api/dataroom-upload.js": {
+      "maxDuration": 60
+    }
+  }
 }
