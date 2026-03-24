@@ -1250,6 +1250,228 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
 
+  /* ── LINKEDIN CALENDAR ── */
+  .lincal-author-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: opacity 0.1s;
+    max-width: 100%;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .lincal-author-pill:hover { opacity: 0.8; }
+
+  /* Author colors */
+  .lincal-remy    { background: rgba(167,139,250,0.2); color: #a78bfa; border-left: 2px solid #a78bfa; }
+  .lincal-marco   { background: rgba(96,165,250,0.2);  color: #60a5fa; border-left: 2px solid #60a5fa; }
+  .lincal-antoine { background: rgba(251,191,36,0.2);  color: #fbbf24; border-left: 2px solid #fbbf24; }
+  .lincal-anvita  { background: rgba(52,211,153,0.2);  color: #34d399; border-left: 2px solid #34d399; }
+  .lincal-capquest{ background: rgba(108,99,255,0.2);  color: #6c63ff; border-left: 2px solid #6c63ff; }
+
+  /* Status badges */
+  .lincal-status {
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .lincal-draft     { background: rgba(251,191,36,0.12); color: #fbbf24; }
+  .lincal-ready     { background: rgba(96,165,250,0.12); color: #60a5fa; }
+  .lincal-scheduled { background: rgba(108,99,255,0.12); color: #a78bfa; }
+  .lincal-published { background: rgba(52,211,153,0.12); color: #34d399; }
+  .lincal-missed    { background: rgba(248,113,113,0.12); color: #f87171; }
+
+  /* Calendar grid cells */
+  .lincal-grid-cell {
+    min-height: 90px;
+    padding: 5px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.1s;
+    overflow: hidden;
+    box-sizing: border-box;
+    vertical-align: top;
+  }
+  .lincal-grid-cell:hover { background: var(--bg3); }
+  .lincal-grid-cell.lincal-selected { background: rgba(108,99,255,0.08); }
+  .lincal-grid-cell.lincal-today { outline: 1px inset rgba(108,99,255,0.4); }
+  .lincal-grid-cell.lincal-other-month { opacity: 0.3; }
+  .lincal-cell-num {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    margin-bottom: 3px;
+    flex-shrink: 0;
+  }
+  .lincal-cell-num.is-today {
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+  }
+
+  /* Filter chips */
+  .lincal-chip {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: var(--font-body);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .lincal-chip:hover { color: var(--text); border-color: var(--border2); }
+  .lincal-chip.active { background: rgba(108,99,255,0.12); color: var(--accent2); border-color: rgba(108,99,255,0.3); }
+
+  /* Post detail sidebar */
+  .lincal-post-detail {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .lincal-post-detail:hover { border-color: var(--border2); }
+  .lincal-post-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; line-height: 1.4; }
+  .lincal-post-topic { font-size: 11px; color: var(--text3); margin-bottom: 8px; }
+  .lincal-post-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+  /* Best times card */
+  .lincal-best-time-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .lincal-best-time-row:last-child { border-bottom: none; }
+  .lincal-time-badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 500;
+    background: rgba(52,211,153,0.1);
+    color: var(--accent3);
+  }
+  .lincal-time-badge.ok {
+    background: rgba(96,165,250,0.1);
+    color: var(--accent6);
+  }
+
+  /* Author counter */
+  .lincal-author-counter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text3);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+  }
+  .lincal-author-counter .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── LINKEDIN COMPOSER ── */
+  .linkedin-composer-box {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--r);
+    padding: 16px;
+  }
+  .linkedin-composer-box textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+    min-height: 140px;
+  }
+  .char-bar {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--bg4);
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .char-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent3);
+    transition: width 0.2s, background 0.2s;
+  }
+
+  /* Draft card */
+  .li-draft-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .li-draft-card:hover { border-color: var(--border2); }
+  .li-draft-card.active-draft { border-color: var(--accent); background: rgba(108,99,255,0.05); }
+
+  /* Dashboard this-week strip */
+  .dash-week-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .dash-week-day {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 10px 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    min-height: 80px;
+  }
+  .dash-week-day:hover { border-color: var(--border2); }
+  .dash-week-day.is-today { border-color: rgba(108,99,255,0.4); }
+  .dash-week-day-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 6px; }
+
+  /* Missed post alert */
+  .lincal-missed-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(248,113,113,0.06);
+    border: 1px solid rgba(248,113,113,0.2);
+    border-radius: var(--r2);
+    margin-bottom: 8px;
+  }
+  .lincal-missed-card:last-child { margin-bottom: 0; }
+  
   /* TABS */
   .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
   .tab-btn { font-size: 13px; padding: 8px 16px; background: none; border: none; color: var(--text3); cursor: pointer; font-family: var(--font-body); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
@@ -1633,7 +1855,7 @@
         </div>
       </div>
 
-      <!-- ACTION ITEMS + REVENUE CHART -->
+      <!-- ACTION ITEMS + THIS WEEK POSTS -->
       <div class="grid-2">
         <!-- Open action items -->
         <div class="card">
@@ -1646,15 +1868,37 @@
           </div>
         </div>
 
-        <!-- Mini revenue chart -->
+        <!-- This week's posts strip -->
+        <div class="card" id="dash-week-posts-card">
+          <div class="card-header">
+            <span class="card-title">This week's posts</span>
+            <button class="card-action" onclick="showPanel('lincal', document.querySelector('[onclick*=\'lincal\']'))">Post calendar →</button>
+          </div>
+          <div class="dash-week-strip" id="dash-week-strip">
+            <div class="loading-shimmer"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Missed posts alert (full width, shown only when relevant) -->
+      <div id="dash-missed-posts-card" style="display:none;margin-bottom:20px">
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Revenue (6mo)</span>
-            <button class="card-action" onclick="showPanel('sales', document.querySelector('[onclick*=\'sales\']'))">Full view →</button>
+            <span class="card-title" style="color:var(--red)">⚠ Missed posts</span>
+            <button class="card-action" onclick="showPanel('lincal', document.querySelector('[onclick*=\'lincal\']'))">View calendar →</button>
           </div>
-          <div class="chart-wrap" style="height:180px">
-            <canvas id="overview-chart"></canvas>
-          </div>
+          <div id="dash-missed-posts-list"></div>
+        </div>
+      </div>
+
+      <!-- Mini revenue chart (full width) -->
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header">
+          <span class="card-title">Revenue (6mo)</span>
+          <button class="card-action" onclick="showPanel('sales', document.querySelector('[onclick*=\'sales\']'))">Full view →</button>
+        </div>
+        <div class="chart-wrap" style="height:180px">
+          <canvas id="overview-chart"></canvas>
         </div>
       </div>
     </div>
@@ -2077,90 +2321,178 @@
       <div class="page-header">
         <div>
           <div class="page-title">LinkedIn</div>
-          <div class="page-subtitle">Compose posts, manage drafts, track performance</div>
+          <div class="page-subtitle" id="li-subtitle">Your personal workspace · drafts and posts are private to you</div>
         </div>
         <div class="page-actions">
-          <button class="btn btn-primary" onclick="newPost()">+ New post</button>
+          <button class="btn btn-primary" onclick="liNewDraft()">+ New draft</button>
         </div>
       </div>
 
-      <!-- Composer -->
-      <div class="card" style="margin-bottom:16px">
-        <div class="card-header"><span class="card-title">Composer</span><span style="font-size:12px;color:var(--text3)">AI-assisted</span></div>
-        <div class="composer">
-          <textarea id="post-textarea" placeholder="What's on your mind? Write your post, or describe an idea and click ✦ Generate…" oninput="updateCharCount()"></textarea>
-          <div class="composer-footer">
-            <span class="char-count"><span id="char-count">0</span> / 3000</span>
-            <div style="display:flex;gap:8px">
-              <button class="btn" onclick="generatePost()">✦ Generate with AI</button>
-              <button class="btn">Save as draft</button>
-              <button class="btn btn-primary">Schedule →</button>
-            </div>
-          </div>
-        </div>
-        <div id="ai-generated-post" style="display:none">
-          <div class="ai-summary" style="margin-top:0">
-            <div class="ai-summary-label">✦ AI generated</div>
-            <p id="ai-post-text"></p>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px">
-            <button class="btn btn-primary" onclick="useGeneratedPost()">Use this ↑</button>
-            <button class="btn" onclick="generatePost()">Regenerate</button>
-          </div>
-        </div>
-      </div>
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start">
 
-      <!-- Post performance metrics -->
-      <div class="grid-4" style="margin-bottom:16px">
-        <div class="metric-card" style="--accent-color:#6c63ff"><div class="metric-label">Profile views (7d)</div><div class="metric-value">1.2k</div><div class="metric-delta up">↑ 34%</div></div>
-        <div class="metric-card" style="--accent-color:#34d399"><div class="metric-label">Post impressions</div><div class="metric-value">8.4k</div><div class="metric-delta up">↑ 21%</div></div>
-        <div class="metric-card" style="--accent-color:#fbbf24"><div class="metric-label">Engagements</div><div class="metric-value">312</div><div class="metric-delta up">↑ 15%</div></div>
-        <div class="metric-card" style="--accent-color:#60a5fa"><div class="metric-label">New followers</div><div class="metric-value">48</div><div class="metric-delta up">↑ 8</div></div>
-      </div>
-
-      <!-- Draft & scheduled posts -->
-      <div class="grid-2">
+        <!-- Left: composer + drafts -->
         <div>
-          <div class="card-title" style="margin-bottom:12px;padding:0 2px">Drafts</div>
-          <div class="linkedin-post-card">
-            <div class="post-meta">
-              <span class="post-status status-draft">Draft</span>
-              <span style="font-size:11px;color:var(--text3)">Edited 2h ago</span>
+          <!-- Composer card -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+              <span class="card-title">Composer</span>
+              <span id="li-draft-indicator" style="font-size:11px;color:var(--text3)">No draft open</span>
             </div>
-            <div class="post-preview">5 lessons I learned from our Series A fundraise that nobody talks about…</div>
-            <div class="post-date">No schedule set</div>
+
+            <!-- Pull from calendar dropdown -->
+            <div style="margin-bottom:12px">
+              <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Pull from Post Calendar</label>
+              <select id="li-cal-picker" onchange="liPullFromCalendar()"
+                style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer">
+                <option value="">— Select a scheduled post as prompt —</option>
+              </select>
+            </div>
+
+            <!-- Pulled prompt preview -->
+            <div id="li-prompt-preview" style="display:none;background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.2);border-radius:var(--r2);padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--text2);line-height:1.6">
+            </div>
+
+            <!-- Textarea -->
+            <div class="linkedin-composer-box">
+              <textarea id="li-composer-textarea"
+                placeholder="Write your post here… or select a calendar post above and click Generate to use AI."
+                oninput="liUpdateCharCount(); liAutoSaveDraft()"></textarea>
+              <div class="char-bar"><div class="char-bar-fill" id="li-char-bar-fill" style="width:0%"></div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+                <span style="font-size:12px;color:var(--text3)"><span id="li-char-count">0</span> / 3000</span>
+                <div style="display:flex;gap:4px">
+                  <select id="li-format-select"
+                    style="font-size:11px;background:var(--bg4);border:1px solid var(--border);border-radius:var(--r2);padding:5px 8px;color:var(--text2);cursor:pointer;font-family:var(--font-body)">
+                    <option value="text">Text only</option>
+                    <option value="text+image">Text + image</option>
+                    <option value="carousel">Carousel</option>
+                    <option value="video">Video</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Generate button (disabled until API enabled) -->
+            <div style="margin-top:12px;padding:12px;background:rgba(108,99,255,0.04);border:1px solid rgba(108,99,255,0.15);border-radius:var(--r2)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <span style="font-size:12px;color:var(--accent2);font-weight:500">✦ AI Post Generator</span>
+                <span style="font-size:10px;padding:2px 8px;border-radius:8px;background:rgba(251,191,36,0.12);color:#fbbf24;font-weight:600">API not connected</span>
+              </div>
+              <div style="font-size:12px;color:var(--text3);margin-bottom:10px">
+                Select a calendar post above as context, then generate a full LinkedIn post draft using Claude AI. Enable by adding your Anthropic API key.
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn" onclick="liGeneratePost()" id="li-generate-btn" disabled style="opacity:0.4;flex:1;font-size:12px">
+                  ✦ Generate with Claude
+                </button>
+                <button class="btn btn-primary" onclick="liSaveDraft()" style="font-size:12px">
+                  Save draft
+                </button>
+              </div>
+              <div id="li-generate-result" style="display:none;margin-top:10px"></div>
+            </div>
+
+            <!-- Format hint -->
+            <div id="li-format-hint" style="display:none;margin-top:10px;font-size:12px;color:var(--text3)"></div>
           </div>
-          <div class="linkedin-post-card">
-            <div class="post-meta">
-              <span class="post-status status-draft">Draft</span>
-              <span style="font-size:11px;color:var(--text3)">Edited yesterday</span>
+
+          <!-- Drafts section -->
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+              <span class="card-title">My Drafts</span>
+              <span id="li-draft-count" style="font-size:12px;color:var(--text3)"></span>
             </div>
-            <div class="post-preview">Why we killed our most popular feature — and grew 30% after…</div>
-            <div class="post-date">No schedule set</div>
+            <div id="li-drafts-list">
+              <div style="color:var(--text3);font-size:13px;padding:8px 0">No drafts yet. Start writing above.</div>
+            </div>
+          </div>
+
+          <!-- Published section -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Published Posts</span>
+              <span id="li-published-count" style="font-size:12px;color:var(--text3)"></span>
+            </div>
+            <div id="li-published-list">
+              <div style="color:var(--text3);font-size:13px;padding:8px 0">No published posts yet.</div>
+            </div>
           </div>
         </div>
+
+        <!-- Right sidebar: analytics placeholders + account info -->
         <div>
-          <div class="card-title" style="margin-bottom:12px;padding:0 2px">Scheduled & published</div>
-          <div class="linkedin-post-card">
-            <div class="post-meta">
-              <span class="post-status status-scheduled">Scheduled</span>
-              <span style="font-size:11px;color:var(--text3)">Tomorrow 8:00 AM</span>
+
+          <!-- Analytics header card -->
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-header">
+              <span class="card-title">Analytics</span>
+              <span style="font-size:10px;padding:2px 8px;border-radius:8px;background:rgba(248,113,113,0.1);color:var(--red)">API pending</span>
             </div>
-            <div class="post-preview">The 3 questions I ask every candidate before I even look at their CV…</div>
-            <div class="post-date">Scheduled for Mar 21, 08:00</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:14px;line-height:1.6">
+              Connect LinkedIn API to pull live analytics. Apply at <a href="https://www.linkedin.com/developers/apps/new" target="_blank" style="color:var(--accent2)">linkedin.com/developers ↗</a>
+            </div>
+            <!-- Placeholder metrics -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px;text-align:center">
+                <div style="font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text3)">—</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:0.8px">Profile views</div>
+              </div>
+              <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px;text-align:center">
+                <div style="font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text3)">—</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:0.8px">Impressions</div>
+              </div>
+              <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px;text-align:center">
+                <div style="font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text3)">—</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:0.8px">Followers</div>
+              </div>
+              <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:12px;text-align:center">
+                <div style="font-family:var(--font-head);font-size:20px;font-weight:700;color:var(--text3)">—</div>
+                <div style="font-size:10px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:0.8px">Visitors</div>
+              </div>
+            </div>
           </div>
-          <div class="linkedin-post-card">
-            <div class="post-meta">
-              <span class="post-status status-published">Published</span>
-              <span style="font-size:11px;color:var(--text3)">2 days ago</span>
-            </div>
-            <div class="post-preview">We just closed our biggest enterprise deal. Here's what actually made it happen…</div>
-            <div class="post-metrics">
-              <span class="post-metric">👁 <span>3,241</span> impressions</span>
-              <span class="post-metric">♥ <span>187</span> likes</span>
-              <span class="post-metric">💬 <span>34</span> comments</span>
+
+          <!-- Tips card -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Post tips</span></div>
+            <div style="font-size:12px;color:var(--text3);line-height:1.8">
+              <div>📌 Hook in first line — no "I am pleased to…"</div>
+              <div>📌 Short paragraphs — 1–2 sentences max</div>
+              <div>📌 3000 char limit · aim for 1200–1500</div>
+              <div>📌 3–5 hashtags · place at end</div>
+              <div>📌 Engage within first 60 min of posting</div>
+              <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+                <span style="color:var(--accent2)">Carousel posts</span> get 3× more reach than text-only on average.
+              </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Published modal (mark draft as published) -->
+    <div id="li-publish-modal-overlay" class="modal-overlay">
+      <div class="modal-box" style="width:420px">
+        <button onclick="closeLiPublishModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer">✕</button>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:16px;color:var(--text)">Mark as published</div>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.6">
+          Mark this draft as published? It will move to your published posts list and you can optionally link it to a calendar post.
+        </p>
+        <div style="margin-bottom:16px">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Link to calendar post (optional)</label>
+          <select id="li-publish-cal-link"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer">
+            <option value="">— None —</option>
+          </select>
+        </div>
+        <div style="margin-bottom:20px">
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Published date</label>
+          <input type="date" id="li-publish-date"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;color-scheme:dark">
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn" onclick="closeLiPublishModal()">Cancel</button>
+          <button class="btn btn-success" onclick="confirmLiPublish()">Mark as published ✓</button>
         </div>
       </div>
     </div>
@@ -2172,56 +2504,200 @@
       <div class="page-header">
         <div>
           <div class="page-title">Post Calendar</div>
-          <div class="page-subtitle">Plan and schedule your LinkedIn content</div>
+          <div class="page-subtitle" id="lincal-subtitle">LinkedIn content schedule · shared across all users</div>
         </div>
         <div class="page-actions">
-          <button class="btn btn-primary">+ Schedule post</button>
+          <button class="btn" id="lincal-view-toggle" onclick="lincalToggleView()">Week view</button>
+          <button class="btn btn-primary" onclick="openLincalModal()">+ Add post</button>
         </div>
       </div>
 
-      <div class="grid-3-1">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title" id="cal-month-label">March 2026</span>
-            <div style="display:flex;gap:8px">
-              <button class="btn" onclick="prevMonth()" style="padding:6px 10px">←</button>
-              <button class="btn" onclick="nextMonth()" style="padding:6px 10px">→</button>
-            </div>
+    <!-- Author counters -->
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px" id="lincal-author-counters"></div>
+
+    <!-- Filter bars -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3)">Status:</span>
+      <button class="lincal-chip active" id="lcsf-all"       onclick="lincalSetStatusFilter('all')">All</button>
+      <button class="lincal-chip"        id="lcsf-draft"     onclick="lincalSetStatusFilter('draft')">Draft</button>
+      <button class="lincal-chip"        id="lcsf-ready"     onclick="lincalSetStatusFilter('ready')">Ready to post</button>
+      <button class="lincal-chip"        id="lcsf-scheduled" onclick="lincalSetStatusFilter('scheduled')">Scheduled</button>
+      <button class="lincal-chip"        id="lcsf-published" onclick="lincalSetStatusFilter('published')">Published</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <span style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3)">Author:</span>
+      <button class="lincal-chip active" id="lcaf-all"      onclick="lincalSetAuthorFilter('all')">All</button>
+      <button class="lincal-chip" id="lcaf-Remy"     onclick="lincalSetAuthorFilter('Remy')"><span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block"></span>Remy</button>
+      <button class="lincal-chip" id="lcaf-Marco"    onclick="lincalSetAuthorFilter('Marco')"><span style="width:7px;height:7px;border-radius:50%;background:#60a5fa;display:inline-block"></span>Marco</button>
+      <button class="lincal-chip" id="lcaf-Antoine"  onclick="lincalSetAuthorFilter('Antoine')"><span style="width:7px;height:7px;border-radius:50%;background:#fbbf24;display:inline-block"></span>Antoine</button>
+      <button class="lincal-chip" id="lcaf-Anvita"   onclick="lincalSetAuthorFilter('Anvita')"><span style="width:7px;height:7px;border-radius:50%;background:#34d399;display:inline-block"></span>Anvita</button>
+      <button class="lincal-chip" id="lcaf-Capquest" onclick="lincalSetAuthorFilter('Capquest')"><span style="width:7px;height:7px;border-radius:50%;background:#6c63ff;display:inline-block"></span>Capquest</button>
+    </div>
+
+    <!-- Main layout: calendar + sidebar -->
+    <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start">
+
+      <!-- Calendar card -->
+      <div class="card" style="padding:0;overflow:hidden">
+        <!-- Month/week header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);background:var(--bg3)">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn" onclick="lincalPrev()" style="padding:6px 10px">←</button>
+            <button class="btn" onclick="lincalGoToday()" style="padding:6px 12px;font-size:12px">Today</button>
+            <button class="btn" onclick="lincalNext()" style="padding:6px 10px">→</button>
           </div>
-          <div class="cal-grid" id="post-calendar"></div>
+          <span style="font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--text)" id="lincal-header-label"></span>
+          <div style="width:120px"></div>
+        </div>
+        <!-- DOW headers -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--bg3);border-bottom:1px solid var(--border)" id="lincal-dow-row"></div>
+        <!-- Grid -->
+        <div id="lincal-grid" style="display:grid;grid-template-columns:repeat(7,1fr)"></div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div>
+        <!-- Selected day detail -->
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-header">
+            <span class="card-title" id="lincal-selected-label">Select a day</span>
+            <button class="btn" style="font-size:11px;padding:4px 10px" onclick="openLincalModal(null, lincalSelectedDate)">+ Post</button>
+          </div>
+          <div id="lincal-day-detail">
+            <div style="color:var(--text3);font-size:13px;padding:4px 0">Click a day to see posts.</div>
+          </div>
         </div>
 
-        <div>
-          <div class="card" style="margin-bottom:12px">
-            <div class="card-header"><span class="card-title">This week</span></div>
-            <div class="cal-event green">
-              <div class="cal-time">Mon</div>
-              <div class="cal-details">
-                <div class="cal-title">Published ✓</div>
-                <div class="cal-sub">Enterprise deal story</div>
-              </div>
-            </div>
-            <div class="cal-event yellow">
-              <div class="cal-time">Fri</div>
-              <div class="cal-details">
-                <div class="cal-title">Scheduled</div>
-                <div class="cal-sub">3 candidate questions</div>
-              </div>
+        <!-- Best times to post -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Best times to post</span></div>
+          <div style="font-size:10px;color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.8px">Based on LinkedIn engagement data</div>
+          <div class="lincal-best-time-row">
+            <span style="color:var(--text2);font-weight:500">Monday</span>
+            <div style="display:flex;gap:6px">
+              <span class="lincal-time-badge ok">8am CET · 10am GST</span>
             </div>
           </div>
-
-          <div class="card">
-            <div class="card-header"><span class="card-title">Best times to post</span></div>
-            <div style="font-size:13px;color:var(--text2);line-height:2">
-              <div style="display:flex;justify-content:space-between"><span>Tuesday</span><span style="color:var(--accent3);font-weight:500">8–9 AM ✦</span></div>
-              <div style="display:flex;justify-content:space-between"><span>Wednesday</span><span style="color:var(--accent3);font-weight:500">12 PM ✦</span></div>
-              <div style="display:flex;justify-content:space-between"><span>Thursday</span><span style="color:var(--text3)">5 PM</span></div>
-              <div style="display:flex;justify-content:space-between"><span>Sunday</span><span style="color:var(--text3)">7 PM</span></div>
+          <div class="lincal-best-time-row">
+            <span style="color:var(--text2);font-weight:500">Tuesday</span>
+            <div style="display:flex;gap:6px">
+              <span class="lincal-time-badge">8am CET · 10am GST ✦</span>
             </div>
+          </div>
+          <div class="lincal-best-time-row">
+            <span style="color:var(--text2);font-weight:500">Wednesday</span>
+            <div style="display:flex;gap:6px">
+              <span class="lincal-time-badge">12pm CET · 2pm GST ✦</span>
+            </div>
+          </div>
+          <div class="lincal-best-time-row">
+            <span style="color:var(--text2);font-weight:500">Thursday</span>
+            <div style="display:flex;gap:6px">
+              <span class="lincal-time-badge ok">9am CET · 11am GST</span>
+            </div>
+          </div>
+          <div class="lincal-best-time-row">
+            <span style="color:var(--text2);font-weight:500">Friday</span>
+            <div style="display:flex;gap:6px">
+              <span class="lincal-time-badge ok">8am CET · 10am GST</span>
+            </div>
+          </div>
+          <div style="margin-top:10px;font-size:10px;color:var(--text3);line-height:1.6">
+            ✦ Highest engagement · All times CET (Paris) / GST (Dubai, UTC+4)
           </div>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- ═══ Add/Edit Post Modal ══════════════════════════════════════════ -->
+  <div id="lincal-modal-overlay" class="modal-overlay">
+    <div class="modal-box" style="width:540px">
+      <button onclick="closeLincalModal()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer">✕</button>
+      <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:22px;color:var(--text)" id="lincal-modal-title">New Post</div>
+
+      <div style="display:grid;gap:14px">
+        <!-- Post name -->
+        <div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Post title / subject *</label>
+          <input id="lm-name" type="text" placeholder="e.g. ESOP: The promise founders forget to keep"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Description / prompt</label>
+          <textarea id="lm-desc" placeholder="Brief description of the post angle, key points, tone…"
+          style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;resize:vertical;min-height:80px;line-height:1.5"></textarea>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <!-- Author -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Author</label>
+            <select id="lm-author" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer">
+              <option value="Remy">Remy</option>
+              <option value="Marco">Marco</option>
+              <option value="Antoine">Antoine</option>
+              <option value="Anvita">Anvita</option>
+              <option value="Capquest">Capquest</option>
+            </select>
+            <div id="lm-author-custom-wrap" style="display:none;margin-top:6px">
+              <input id="lm-author-custom" type="text" placeholder="Enter name…"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+            </div>
+          </div>
+          <!-- Date -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Scheduled date</label>
+            <input id="lm-date" type="date"
+              style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;color-scheme:dark;cursor:pointer">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <!-- Topic -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Topic / pillar</label>
+            <select id="lm-topic" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer">
+              <option value="Cap Table / Equity Education">Cap Table / Equity Education</option>
+              <option value="Client Feedback / CRO Insights">Client Feedback / CRO Insights</option>
+              <option value="Market Insights / Finance">Market Insights / Finance</option>
+              <option value="Industry / Investor POV">Industry / Investor POV</option>
+              <option value="Product Update / Corporate">Product Update / Corporate</option>
+            </select>
+          </div>
+          <!-- Format -->
+          <div>
+            <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Format</label>
+            <select id="lm-format" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer">
+              <option value="Text / text + image">Text / text + image</option>
+              <option value="Carousel / text + image">Carousel / text + image</option>
+              <option value="Text only">Text only</option>
+              <option value="Video">Video</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:6px">Status</label>
+          <div style="display:flex;gap:8px">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text2)"><input type="radio" name="lm-status" value="draft" checked style="accent-color:var(--accent)"> Draft</label>
+            <label style="display:flex;align-items:center;gap=6px;cursor:pointer;font-size:13px;color:var(--text2)"><input type="radio" name="lm-status" value="ready" style="accent-color:var(--accent)"> Ready</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text2)"><input type="radio" name="lm-status" value="scheduled" style="accent-color:var(--accent)"> Scheduled</label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text2)"><input type="radio" name="lm-status" value="published" style="accent-color:var(--accent)"> Published</label>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:24px;justify-content:flex-end">
+        <button class="btn btn-danger" id="lm-delete-btn" style="display:none;margin-right:auto" onclick="lincalDeletePost()">Delete post</button>
+        <button class="btn" onclick="closeLincalModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveLincalPost()" id="lm-save-btn">Create post</button>
+      </div>
+    </div>
+  </div>
 
     <!-- ═══════════════════════════════════════════ -->
     <!-- INTEGRATIONS PANEL -->
@@ -2559,7 +3035,8 @@ function showPanel(id, navEl) {
   if (id === 'sales' && !salesChartInit) initSalesCharts();
   if (id === 'kpis' && !kpiChartInit) initKpiCharts();
   if (id === 'overview' && !overviewChartInit) initOverviewChart();
-  if (id === 'lincal') renderLinkedInCalendar();
+  if (id === 'lincal') { if (_lincalLoaded) lincalRender(); else loadLincalFromKV(); }
+  if (id === 'linkedin' && !_liLoaded) loadLinkedInData();
   if (id === 'todos') renderTodos();
   if (id === 'integrations') renderIntegrations();
   if (id === 'dataroom' && !_drLoaded) loadDataRoom();
@@ -5515,40 +5992,7 @@ function hideAIButtons() {
     const el = document.getElementById(id);
     if (el) el.style.display = 'none';
   });
-  // Replace AI generate post button with note
-  const genBtn = document.querySelector('[onclick="generatePost()"]');
-  if (genBtn) {
-    genBtn.textContent = 'AI features paused';
-    genBtn.disabled = true;
-    genBtn.style.opacity = '0.4';
-  }
 }
-
-// ═══════════════════════════════════════════════════
-// LINKEDIN CALENDAR
-// ═══════════════════════════════════════════════════
-let linCalViewDate = new Date();
-const scheduledPosts = [21, 24, 28];
-  
-function renderLinkedInCalendar() {
-  const grid = document.getElementById('post-calendar');
-  if (!grid) return;
-  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('cal-month-label').textContent = months[linCalViewDate.getMonth()] + ' ' + linCalViewDate.getFullYear();
-  const firstDay = new Date(linCalViewDate.getFullYear(), linCalViewDate.getMonth(), 1).getDay();
-  const days = new Date(linCalViewDate.getFullYear(), linCalViewDate.getMonth()+1, 0).getDate();
-  const today = new Date();
-  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-day-header">${d}</div>`).join('');
-  for (let i=0; i<firstDay; i++) html+=`<div class="cal-day empty"></div>`;
-  for (let d=1; d<=days; d++) {
-    const isToday = linCalViewDate.getMonth()===today.getMonth() && linCalViewDate.getFullYear()===today.getFullYear() && d===today.getDate();
-    html+=`<div class="cal-day ${isToday?'today':''} ${scheduledPosts.includes(d)?'has-post':''}">${d}</div>`;
-  }
-  grid.innerHTML = html;
-}
-
-function prevMonth() { linCalViewDate.setMonth(linCalViewDate.getMonth()-1); renderLinkedInCalendar(); }
-function nextMonth() { linCalViewDate.setMonth(linCalViewDate.getMonth()+1); renderLinkedInCalendar(); }
   
 // ═══════════════════════════════════════════════════
 // HELPERS
@@ -5590,8 +6034,10 @@ async function loadAll() {
   buildBriefing();
   initOverviewChart();
   renderTodos();
+  renderDashWeekStrip();
+  renderDashMissedPosts();
 }
-
+  
 // ═══════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════
@@ -5613,11 +6059,12 @@ window.addEventListener("DOMContentLoaded", async () => {
   loadTeamData();
   loadDataRoom();
   initOverviewChart();
-  renderLinkedInCalendar();
   calAdjustLayout(3);
   initTimezoneSelects();
   loadAll();
-
+  loadLincalFromKV();
+  loadLinkedInData();
+  
   // Set main login URL in admin panel (only if element exists)
   const loginUrlEl = document.getElementById('main-login-url');
   if (loginUrlEl) loginUrlEl.textContent = window.location.origin + '/api/auth?action=login';
@@ -5649,6 +6096,964 @@ window.addEventListener("DOMContentLoaded", async () => {
   setInterval(() => {
     loadHubspot();
   }, 30 * 60 * 1000);
+});
+</script>
+
+<script id="PASTE-BEFORE-CLOSING-SCRIPT">
+// ═══════════════════════════════════════════════════
+// POST CALENDAR — Seed data from content calendar
+// ═══════════════════════════════════════════════════
+const LINCAL_SEED_POSTS = [
+  // Week 1
+  { date:'2026-03-11', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'Week 1 as CRO. What\'s already keeping me up at night [GIF: Jared Dunn]', format:'Text / text + image', status:'published' },
+  { date:'2026-03-12', author:'Capquest', topic:'Product Update / Corporate',       subject:'How our dilution scenario tool works', format:'Carousel / text + image', status:'published' },
+  { date:'2026-03-13', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'ESOP: The promise founders forget to keep', format:'Text / text + image', status:'published' },
+  // Week 2
+  { date:'2026-03-16', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'The most dangerous cap table is the one you stopped looking at', format:'Text / text + image', status:'published' },
+  { date:'2026-03-17', author:'Capquest', topic:'Product Update / Corporate',       subject:'Client spotlight or accelerator announcement (Sandbox)', format:'Carousel / text + image', status:'published' },
+  { date:'2026-03-18', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'The 5 biggest cap table mistakes founders make before Series A [GIF: Erlich]', format:'Text / text + image', status:'published' },
+  { date:'2026-03-19', author:'Capquest', topic:'Product Update / Corporate',       subject:'Feature highlight: ESOP administration', format:'Carousel / text + image', status:'published' },
+  { date:'2026-03-20', author:'Anvita',   topic:'Industry / Investor POV',          subject:'When founders give away too much equity too early [GIF: Richard Hendricks]', format:'Text / text + image', status:'published' },
+  // Week 3
+  { date:'2026-03-23', author:'Antoine',  topic:'Market Insights / Finance',        subject:'Why most ESOP pools are structured incorrectly and who actually pays the price', format:'Text / text + image', status:'scheduled' },
+  { date:'2026-03-24', author:'Capquest', topic:'Product Update / Corporate',       subject:'What makes a cap table investor ready', format:'Carousel / text + image', status:'scheduled' },
+  { date:'2026-03-25', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'What investors actually look for in your cap table before saying yes [GIF: Monica Hall]', format:'Text / text + image', status:'scheduled' },
+  { date:'2026-03-26', author:'Capquest', topic:'Product Update / Corporate',       subject:'Feature highlight: Share class management', format:'Carousel / text + image', status:'scheduled' },
+  { date:'2026-03-27', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'Why a messy cap table kills deals in due diligence [GIF: Gavin Belson]', format:'Text / text + image', status:'scheduled' },
+  // Week 4
+  { date:'2026-03-30', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'Seed vs Series A: what equity expectations actually look like [GIF: Jared presenting]', format:'Text / text + image', status:'draft' },
+  { date:'2026-03-31', author:'Capquest', topic:'Product Update / Corporate',       subject:'Client spotlight or accelerator announcement (MBRIF)', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-01', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'How much equity should your first 10 employees actually get? [GIF: Big Head]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-02', author:'Capquest', topic:'Product Update / Corporate',       subject:'Feature highlight: Investor relations portal', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-03', author:'Anvita',   topic:'Industry / Investor POV',          subject:'Equity vs salary for early hires: what founders get wrong [GIF: Dinesh]', format:'Text / text + image', status:'draft' },
+  // Week 5
+  { date:'2026-04-06', author:'Antoine',  topic:'Market Insights / Finance',        subject:'When to expand your ESOP pool and when it\'s already too late [GIF: Richard whiteboard]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-07', author:'Capquest', topic:'Product Update / Corporate',       subject:'How Capquest supports founders from pre-seed to Series B', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-08', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'I met a founder last week who had no idea what their ownership was [GIF: Jared devastated]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-09', author:'Capquest', topic:'Product Update / Corporate',       subject:'Product update or new feature release', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-10', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'The founder who nearly lost their Series A over a cap table error [GIF: Pied Piper]', format:'Text / text + image', status:'draft' },
+  // Week 6
+  { date:'2026-04-13', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'What happens to equity when you raise a convertible note [GIF: Erlich]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-14', author:'Capquest', topic:'Product Update / Corporate',       subject:'Client testimonial or case study', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-15', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'What a healthy cap table looks like after a Seed round [GIF: Jared spreadsheet]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-16', author:'Capquest', topic:'Product Update / Corporate',       subject:'Feature highlight: Vesting schedule builder', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-17', author:'Anvita',   topic:'Industry / Investor POV',          subject:'Founder dilution timeline: what your ownership looks like from day 1 to Series B', format:'Text / text + image', status:'draft' },
+  // Week 7
+  { date:'2026-04-20', author:'Antoine',  topic:'Market Insights / Finance',        subject:'The cap table structure investors actually want to see [GIF: Monica nodding]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-21', author:'Capquest', topic:'Product Update / Corporate',       subject:'Partnership announcement or ecosystem news', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-22', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'SAFEs are not as simple as they look. Here\'s what founders miss [GIF: Gilfoyle]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-23', author:'Capquest', topic:'Product Update / Corporate',       subject:'Feature highlight: SAFE management', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-24', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'What happens to your equity during an acquisition [GIF: Gavin Belson]', format:'Text / text + image', status:'draft' },
+  // Week 8
+  { date:'2026-04-27', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'How option vesting actually works and the cliff nobody talks about', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-28', author:'Capquest', topic:'Product Update / Corporate',       subject:'Team or employee update', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-04-29', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'Why transparency around equity changes everything in your team [GIF: Jared speech]', format:'Text / text + image', status:'draft' },
+  { date:'2026-04-30', author:'Capquest', topic:'Product Update / Corporate',       subject:'Product milestone or company update', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-05-01', author:'Anvita',   topic:'Industry / Investor POV',          subject:'How ownership shapes startup culture more than any value statement', format:'Text / text + image', status:'draft' },
+  // Week 9
+  { date:'2026-05-04', author:'Antoine',  topic:'Market Insights / Finance',        subject:'Lessons learned from founders in my first month as CRO [GIF: Richard wiser]', format:'Text / text + image', status:'draft' },
+  { date:'2026-05-05', author:'Capquest', topic:'Product Update / Corporate',       subject:'Client spotlight or community feature', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-05-06', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'We ran cap table reviews for 10 founders. Here\'s what we found.', format:'Text / text + image', status:'draft' },
+  { date:'2026-05-07', author:'Capquest', topic:'Product Update / Corporate',       subject:'Feature highlight: Cap table audit readiness', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-05-08', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'What VCs wish founders knew about cap tables before pitching [GIF: Monica]', format:'Text / text + image', status:'draft' },
+  // Week 10
+  { date:'2026-05-11', author:'Remy',     topic:'Client Feedback / CRO Insights',  subject:'The question every founder should answer but most can\'t: what is my ownership today?', format:'Text / text + image', status:'draft' },
+  { date:'2026-05-12', author:'Capquest', topic:'Product Update / Corporate',       subject:'Capquest 6-month recap and what\'s coming next', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-05-13', author:'Marco',    topic:'Cap Table / Equity Education',     subject:'6 months ago Capquest was an idea. Here\'s what we\'ve learned building it.', format:'Text / text + image', status:'draft' },
+  { date:'2026-05-14', author:'Capquest', topic:'Product Update / Corporate',       subject:'Call to action: book a demo or cap table review', format:'Carousel / text + image', status:'draft' },
+  { date:'2026-05-15', author:'Anvita',   topic:'Industry / Investor POV',          subject:'If you are raising in the next 6 months, you need to do this now [GIF: Jared urgent]', format:'Text / text + image', status:'draft' },
+];
+
+// ── State ──
+let lincalPosts = [];
+let _lincalLoaded = false;
+let _lincalSaveTimer = null;
+let lincalViewDate = new Date();
+let lincalView = 'month'; // 'month' | 'week'
+let lincalSelectedDate = null;
+let lincalStatusFilter = 'all';
+let lincalAuthorFilter = 'all';
+let _lincalModalEditId = null;
+
+const AUTHOR_COLORS = {
+  Remy:     { css: 'lincal-remy',     hex: '#a78bfa' },
+  Marco:    { css: 'lincal-marco',    hex: '#60a5fa' },
+  Antoine:  { css: 'lincal-antoine',  hex: '#fbbf24' },
+  Anvita:   { css: 'lincal-anvita',   hex: '#34d399' },
+  Capquest: { css: 'lincal-capquest', hex: '#6c63ff' },
+};
+
+function lincalAuthorCSS(author) {
+  return AUTHOR_COLORS[author]?.css || 'lincal-capquest';
+}
+function lincalAuthorHex(author) {
+  return AUTHOR_COLORS[author]?.hex || '#6c63ff';
+}
+
+// ── KV persistence ──
+async function loadLincalFromKV() {
+  try {
+    const res = await fetch('/api/lincal');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.posts && data.posts.length > 0) {
+        lincalPosts = data.posts;
+      } else {
+        // Seed with spreadsheet data on first load
+        lincalPosts = LINCAL_SEED_POSTS.map((p, i) => ({
+          ...p,
+          id: 'lp_' + i + '_' + Date.now(),
+          desc: '',
+          createdAt: new Date().toISOString(),
+        }));
+        await saveLincalToKV();
+      }
+    }
+  } catch(e) {
+    console.warn('Could not load lincal from KV, using seed:', e);
+    lincalPosts = LINCAL_SEED_POSTS.map((p, i) => ({
+      ...p,
+      id: 'lp_' + i,
+      desc: '',
+      createdAt: new Date().toISOString(),
+    }));
+  }
+  _lincalLoaded = true;
+  lincalRender();
+  liRefreshCalPicker();
+  renderDashWeekStrip();
+  renderDashMissedPosts();
+}
+
+function saveLincalToKV() {
+  if (_lincalSaveTimer) clearTimeout(_lincalSaveTimer);
+  _lincalSaveTimer = setTimeout(async () => {
+    try {
+      await fetch('/api/lincal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ posts: lincalPosts }),
+      });
+    } catch(e) {
+      console.error('Could not save lincal:', e);
+    }
+  }, 800);
+}
+
+// ── Filtering ──
+function lincalFilteredPosts() {
+  return lincalPosts.filter(p => {
+    if (lincalStatusFilter !== 'all' && p.status !== lincalStatusFilter) return false;
+    if (lincalAuthorFilter !== 'all' && p.author !== lincalAuthorFilter) return false;
+    return true;
+  });
+}
+
+function lincalSetStatusFilter(f) {
+  lincalStatusFilter = f;
+  ['all','draft','ready','scheduled','published'].forEach(v => {
+    const el = document.getElementById('lcsf-' + v);
+    if (el) el.classList.toggle('active', v === f);
+  });
+  lincalRender();
+}
+
+function lincalSetAuthorFilter(a) {
+  lincalAuthorFilter = a;
+  const keys = ['all','Remy','Marco','Antoine','Anvita','Capquest'];
+  keys.forEach(v => {
+    const el = document.getElementById('lcaf-' + v);
+    if (el) el.classList.toggle('active', v === a);
+  });
+  lincalRender();
+}
+
+// ── Toggle view ──
+function lincalToggleView() {
+  lincalView = lincalView === 'month' ? 'week' : 'month';
+  const btn = document.getElementById('lincal-view-toggle');
+  if (btn) btn.textContent = lincalView === 'month' ? 'Week view' : 'Month view';
+  lincalRender();
+}
+
+function lincalPrev() {
+  if (lincalView === 'month') lincalViewDate.setMonth(lincalViewDate.getMonth() - 1);
+  else lincalViewDate.setDate(lincalViewDate.getDate() - 7);
+  lincalRender();
+}
+
+function lincalNext() {
+  if (lincalView === 'month') lincalViewDate.setMonth(lincalViewDate.getMonth() + 1);
+  else lincalViewDate.setDate(lincalViewDate.getDate() + 7);
+  lincalRender();
+}
+
+function lincalGoToday() {
+  lincalViewDate = new Date();
+  lincalRender();
+}
+
+// ── Main render ──
+function lincalRender() {
+  if (!_lincalLoaded) return;
+  lincalRenderAuthorCounters();
+  if (lincalView === 'month') lincalRenderMonth();
+  else lincalRenderWeek();
+  if (lincalSelectedDate) lincalShowDayDetail(lincalSelectedDate);
+}
+
+function lincalRenderAuthorCounters() {
+  const el = document.getElementById('lincal-author-counters');
+  if (!el) return;
+  const authors = ['Remy','Marco','Antoine','Anvita','Capquest'];
+  const today = new Date();
+  el.innerHTML = authors.map(a => {
+    const total = lincalPosts.filter(p => p.author === a).length;
+    const upcoming = lincalPosts.filter(p => p.author === a && new Date(p.date) >= today && p.status !== 'published').length;
+    return `<div class="lincal-author-counter">
+      <span class="dot" style="background:${lincalAuthorHex(a)}"></span>
+      <span style="color:var(--text2)">${a}</span>
+      <span style="color:var(--text)">${total}</span>
+      <span style="color:var(--text3)">total</span>
+      ${upcoming ? `<span style="color:var(--accent2)">${upcoming} upcoming</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// Build a date-keyed map from filtered posts
+function lincalBuildPostMap(posts) {
+  const map = {};
+  posts.forEach(p => {
+    if (!map[p.date]) map[p.date] = [];
+    map[p.date].push(p);
+  });
+  return map;
+}
+
+function lincalRenderMonth() {
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const headerEl = document.getElementById('lincal-header-label');
+  const dowEl    = document.getElementById('lincal-dow-row');
+  const gridEl   = document.getElementById('lincal-grid');
+  if (!headerEl || !dowEl || !gridEl) return;
+
+  const year  = lincalViewDate.getFullYear();
+  const month = lincalViewDate.getMonth();
+  headerEl.textContent = MONTHS[month] + ' ' + year;
+
+  dowEl.innerHTML = DOW.map(d =>
+    `<div style="text-align:center;padding:8px 4px;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px">${d}</div>`
+  ).join('');
+
+  const firstDay    = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrev  = new Date(year, month, 0).getDate();
+  const today       = new Date();
+  const postMap     = lincalBuildPostMap(lincalFilteredPosts());
+
+  let html = '';
+
+  // Prev month trailing days
+  for (let i = 0; i < firstDay; i++) {
+    const d = daysInPrev - firstDay + 1 + i;
+    html += `<div class="lincal-grid-cell lincal-other-month"><div class="lincal-cell-num">${d}</div></div>`;
+  }
+
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday    = new Date(year, month, d).toDateString() === today.toDateString();
+    const isSelected = lincalSelectedDate === dateStr;
+    const posts      = postMap[dateStr] || [];
+
+    const pillsHtml = posts.slice(0,3).map(p =>
+      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}"
+        onclick="event.stopPropagation();openLincalModal('${p.id}')"
+        title="${p.subject}">${p.author.substring(0,1)} · ${p.subject.substring(0,22)}…</div>`
+    ).join('');
+    const more = posts.length > 3 ? `<div style="font-size:9px;color:var(--text3);margin-top:2px">+${posts.length-3} more</div>` : '';
+
+    html += `<div class="lincal-grid-cell ${isToday?'lincal-today':''} ${isSelected?'lincal-selected':''}"
+      onclick="lincalSelectDay('${dateStr}')">
+      <div class="lincal-cell-num ${isToday?'is-today':''}">${d}</div>
+      ${pillsHtml}${more}
+    </div>`;
+  }
+
+  // Next month leading
+  const total = firstDay + daysInMonth;
+  const rem   = total % 7;
+  if (rem > 0) {
+    for (let d = 1; d <= 7 - rem; d++) {
+      html += `<div class="lincal-grid-cell lincal-other-month"><div class="lincal-cell-num">${d}</div></div>`;
+    }
+  }
+
+  gridEl.innerHTML = html;
+}
+
+function lincalRenderWeek() {
+  const DOW_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const DOW_FULL  = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const headerEl = document.getElementById('lincal-header-label');
+  const dowEl    = document.getElementById('lincal-dow-row');
+  const gridEl   = document.getElementById('lincal-grid');
+  if (!headerEl || !dowEl || !gridEl) return;
+
+  const startOfWeek = new Date(lincalViewDate);
+  startOfWeek.setDate(lincalViewDate.getDate() - lincalViewDate.getDay());
+  const today   = new Date();
+  const postMap = lincalBuildPostMap(lincalFilteredPosts());
+
+  const weekDays = Array.from({length:7}, (_, i) => {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    return d;
+  });
+
+  const fmt = d => d.toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  headerEl.textContent = `Week of ${fmt(weekDays[0])} – ${fmt(weekDays[6])} ${weekDays[0].getFullYear()}`;
+
+  dowEl.innerHTML = weekDays.map(d => {
+    const isToday = d.toDateString() === today.toDateString();
+    return `<div style="text-align:center;padding:10px 4px;font-size:11px;font-weight:${isToday?700:600};color:${isToday?'var(--accent)':'var(--text3)'};text-transform:uppercase;letter-spacing:0.5px">
+      ${DOW_SHORT[d.getDay()]}<br>
+      <span style="font-size:16px;color:${isToday?'var(--accent)':'var(--text)'}">${d.getDate()}</span>
+    </div>`;
+  }).join('');
+
+  gridEl.style.gridTemplateColumns = 'repeat(7, 1fr)';
+  gridEl.innerHTML = weekDays.map(d => {
+    const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const isToday = d.toDateString() === today.toDateString();
+    const isSelected = lincalSelectedDate === dateStr;
+    const posts = postMap[dateStr] || [];
+
+    const pillsHtml = posts.map(p =>
+      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}"
+        onclick="event.stopPropagation();openLincalModal('${p.id}')"
+        title="${p.subject}">${p.author} · ${p.subject.substring(0,30)}…</div>`
+    ).join('');
+
+    return `<div class="lincal-grid-cell ${isToday?'lincal-today':''} ${isSelected?'lincal-selected':''}"
+      style="min-height:120px"
+      onclick="lincalSelectDay('${dateStr}')">
+      ${pillsHtml || `<div style="color:var(--text3);font-size:11px;text-align:center;margin-top:12px">—</div>`}
+    </div>`;
+  }).join('');
+}
+
+// ── Day detail sidebar ──
+function lincalSelectDay(dateStr) {
+  lincalSelectedDate = dateStr;
+  lincalRender();
+  lincalShowDayDetail(dateStr);
+}
+
+function lincalShowDayDetail(dateStr) {
+  const label = document.getElementById('lincal-selected-label');
+  const detail = document.getElementById('lincal-day-detail');
+  if (!label || !detail) return;
+
+  const d = new Date(dateStr + 'T12:00:00');
+  label.textContent = d.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long' });
+
+  const posts = lincalPosts.filter(p => p.date === dateStr);
+
+  if (!posts.length) {
+    detail.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:4px 0">No posts scheduled.</div>`;
+    return;
+  }
+
+  detail.innerHTML = posts.map(p => {
+    const authorColor = lincalAuthorHex(p.author);
+    return `<div class="lincal-post-detail">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:11px;font-weight:600;color:${authorColor}">${p.author}</span>
+        <span class="lincal-status lincal-${p.status}">${p.status}</span>
+      </div>
+      <div class="lincal-post-title">${p.subject}</div>
+      <div class="lincal-post-topic">${p.topic} · ${p.format}</div>
+      ${p.desc ? `<div style="font-size:11px;color:var(--text3);margin-top:4px;line-height:1.5">${p.desc}</div>` : ''}
+      <div class="lincal-post-actions">
+        <button class="btn" style="font-size:11px;padding:4px 10px" onclick="openLincalModal('${p.id}')">✎ Edit</button>
+        <button class="btn btn-success" style="font-size:11px;padding:4px 10px" onclick="liCopyToDraft('${p.id}')">→ To draft</button>
+        ${p.status !== 'published' ? `<button class="btn" style="font-size:11px;padding:4px 10px;background:rgba(52,211,153,0.1);color:var(--green);border-color:rgba(52,211,153,0.3)" onclick="lincalMarkPublished('${p.id}')">✓ Published</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Mark published from calendar ──
+function lincalMarkPublished(postId) {
+  const p = lincalPosts.find(x => x.id === postId);
+  if (!p) return;
+  if (!confirm(`Mark "${p.subject.substring(0,40)}…" as published?`)) return;
+  p.status = 'published';
+  saveLincalToKV();
+  lincalRender();
+  renderDashMissedPosts();
+  showToast('✓ Post marked as published');
+}
+
+// ── Modal ──
+function openLincalModal(editId, prefilledDate) {
+  document.getElementById('lincal-modal-overlay').classList.add('open');
+  _lincalModalEditId = editId || null;
+
+  const titleEl   = document.getElementById('lincal-modal-title');
+  const saveBtn   = document.getElementById('lm-save-btn');
+  const deleteBtn = document.getElementById('lm-delete-btn');
+
+  // Reset
+  document.getElementById('lm-name').value = '';
+  document.getElementById('lm-desc').value = '';
+  document.getElementById('lm-author').value = 'Remy';
+  document.getElementById('lm-author-custom-wrap').style.display = 'none';
+  document.getElementById('lm-topic').value = 'Cap Table / Equity Education';
+  document.getElementById('lm-format').value = 'Text / text + image';
+  document.querySelectorAll('input[name="lm-status"]').forEach(r => r.checked = r.value === 'draft');
+  document.getElementById('lm-date').value = prefilledDate || new Date().toISOString().split('T')[0];
+
+  // Populate author from dashboard users
+  const authorSel = document.getElementById('lm-author');
+  // Keep fixed authors + add dashboard users not already in list
+  const fixedAuthors = ['Remy','Marco','Antoine','Anvita','Capquest'];
+  const customOptions = (dashboardUsers || [])
+    .filter(u => !fixedAuthors.map(a=>a.toLowerCase()).includes(u.name.split(' ')[0].toLowerCase()))
+    .map(u => `<option value="${u.name.split(' ')[0]}">${u.name.split(' ')[0]}</option>`);
+  const otherOpt = `<option value="__other__">Other (type)…</option>`;
+  authorSel.innerHTML = fixedAuthors.map(a => `<option value="${a}">${a}</option>`).join('') + customOptions.join('') + otherOpt;
+
+  authorSel.onchange = () => {
+    const wrap = document.getElementById('lm-author-custom-wrap');
+    wrap.style.display = authorSel.value === '__other__' ? 'block' : 'none';
+  };
+
+  if (!editId) {
+    titleEl.textContent = 'New Post';
+    saveBtn.textContent = 'Create post';
+    deleteBtn.style.display = 'none';
+  } else {
+    titleEl.textContent = 'Edit Post';
+    saveBtn.textContent = 'Save changes';
+    deleteBtn.style.display = 'inline-flex';
+    const p = lincalPosts.find(x => x.id === editId);
+    if (p) {
+      document.getElementById('lm-name').value    = p.subject;
+      document.getElementById('lm-desc').value    = p.desc || '';
+      document.getElementById('lm-date').value    = p.date;
+      document.getElementById('lm-topic').value   = p.topic;
+      document.getElementById('lm-format').value  = p.format;
+      // Set author
+      if (fixedAuthors.includes(p.author)) {
+        authorSel.value = p.author;
+      } else {
+        authorSel.value = '__other__';
+        document.getElementById('lm-author-custom-wrap').style.display = 'block';
+        document.getElementById('lm-author-custom').value = p.author;
+      }
+      const statusRadio = document.querySelector(`input[name="lm-status"][value="${p.status}"]`);
+      if (statusRadio) statusRadio.checked = true;
+    }
+  }
+
+  document.getElementById('lm-name').focus();
+}
+
+function closeLincalModal() {
+  document.getElementById('lincal-modal-overlay').classList.remove('open');
+}
+
+function saveLincalPost() {
+  const name = document.getElementById('lm-name').value.trim();
+  if (!name) { document.getElementById('lm-name').style.borderColor = 'var(--red)'; return; }
+  document.getElementById('lm-name').style.borderColor = '';
+
+  const authorSel = document.getElementById('lm-author');
+  const author = authorSel.value === '__other__'
+    ? (document.getElementById('lm-author-custom').value.trim() || 'Unknown')
+    : authorSel.value;
+
+  const status = document.querySelector('input[name="lm-status"]:checked')?.value || 'draft';
+
+  const post = {
+    id:        _lincalModalEditId || ('lp_' + Date.now()),
+    subject:   name,
+    desc:      document.getElementById('lm-desc').value.trim(),
+    author,
+    date:      document.getElementById('lm-date').value,
+    topic:     document.getElementById('lm-topic').value,
+    format:    document.getElementById('lm-format').value,
+    status,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (_lincalModalEditId) {
+    const idx = lincalPosts.findIndex(x => x.id === _lincalModalEditId);
+    if (idx >= 0) lincalPosts[idx] = { ...lincalPosts[idx], ...post };
+  } else {
+    lincalPosts.push(post);
+  }
+
+  saveLincalToKV();
+  closeLincalModal();
+  lincalRender();
+  liRefreshCalPicker();
+  renderDashWeekStrip();
+  renderDashMissedPosts();
+  showToast(_lincalModalEditId ? '✓ Post updated' : '✓ Post added to calendar');
+}
+
+function lincalDeletePost() {
+  if (!_lincalModalEditId) return;
+  const p = lincalPosts.find(x => x.id === _lincalModalEditId);
+  if (!confirm(`Delete "${(p?.subject||'').substring(0,40)}…"?`)) return;
+  lincalPosts = lincalPosts.filter(x => x.id !== _lincalModalEditId);
+  saveLincalToKV();
+  closeLincalModal();
+  lincalRender();
+  liRefreshCalPicker();
+  renderDashWeekStrip();
+  showToast('Post deleted');
+}
+
+document.getElementById('lincal-modal-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeLincalModal();
+});
+
+
+// ═══════════════════════════════════════════════════
+// LINKEDIN PAGE — per-user drafts + publisher
+// ═══════════════════════════════════════════════════
+
+let liDrafts = [];       // per-user, stored in KV as /api/li-drafts?user=email
+let liPublished = [];    // per-user
+let _liLoaded = false;
+let _liCurrentDraftId = null;
+let _liAutoSaveTimer = null;
+let _liPublishTargetDraftId = null;
+
+// ── Load per-user data ──
+async function loadLinkedInData() {
+  if (!currentUser?.email) return;
+  try {
+    const res = await fetch('/api/li-drafts');
+    if (res.ok) {
+      const data = await res.json();
+      liDrafts    = data.drafts    || [];
+      liPublished = data.published || [];
+    }
+  } catch(e) {
+    console.warn('Could not load LinkedIn data:', e);
+  }
+  _liLoaded = true;
+  liRenderDrafts();
+  liRenderPublished();
+  liRefreshCalPicker();
+}
+
+async function saveLinkedInData() {
+  try {
+    await fetch('/api/li-drafts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ drafts: liDrafts, published: liPublished }),
+    });
+  } catch(e) {
+    console.error('Could not save LinkedIn data:', e);
+  }
+}
+
+// ── Char count ──
+function liUpdateCharCount() {
+  const ta  = document.getElementById('li-composer-textarea');
+  const cnt = document.getElementById('li-char-count');
+  const bar = document.getElementById('li-char-bar-fill');
+  if (!ta) return;
+  const len = ta.value.length;
+  if (cnt) cnt.textContent = len;
+  if (bar) {
+    const pct = Math.min((len / 3000) * 100, 100);
+    bar.style.width = pct + '%';
+    bar.style.background = len > 2800 ? 'var(--red)' : len > 2000 ? 'var(--accent4)' : 'var(--accent3)';
+  }
+}
+
+// ── Pull from calendar ──
+function liRefreshCalPicker() {
+  const sel = document.getElementById('li-cal-picker');
+  if (!sel) return;
+  const today = new Date().toISOString().split('T')[0];
+  const upcoming = lincalPosts
+    .filter(p => p.date >= today && p.status !== 'published')
+    .sort((a,b) => a.date.localeCompare(b.date));
+  sel.innerHTML = '<option value="">— Select a scheduled post as prompt —</option>' +
+    upcoming.map(p =>
+      `<option value="${p.id}">[${p.date}] ${p.author} — ${p.subject.substring(0,50)}</option>`
+    ).join('');
+
+  // Also refresh publish modal picker
+  const pubSel = document.getElementById('li-publish-cal-link');
+  if (pubSel) {
+    pubSel.innerHTML = '<option value="">— None —</option>' + upcoming.map(p =>
+      `<option value="${p.id}">[${p.date}] ${p.subject.substring(0,50)}</option>`
+    ).join('');
+  }
+}
+
+function liPullFromCalendar() {
+  const sel = document.getElementById('li-cal-picker');
+  const postId = sel?.value;
+  if (!postId) {
+    document.getElementById('li-prompt-preview').style.display = 'none';
+    return;
+  }
+  const p = lincalPosts.find(x => x.id === postId);
+  if (!p) return;
+
+  const preview = document.getElementById('li-prompt-preview');
+  preview.style.display = 'block';
+  preview.innerHTML = `<strong style="color:var(--text)">${p.subject}</strong><br>
+    <span style="color:var(--text3)">${p.topic} · ${p.format}</span>
+    ${p.desc ? `<br><br>${p.desc}` : ''}`;
+
+  // Pre-fill format selector
+  const fmtSel = document.getElementById('li-format-select');
+  if (fmtSel) {
+    if (p.format.includes('Carousel')) fmtSel.value = 'carousel';
+    else if (p.format.includes('image')) fmtSel.value = 'text+image';
+    else fmtSel.value = 'text';
+  }
+
+  // Enable generate button hint
+  const hint = document.getElementById('li-format-hint');
+  if (hint) {
+    hint.style.display = 'block';
+    hint.textContent = `Tip: The post subject and description above will be sent to Claude as the generation prompt when AI is enabled.`;
+  }
+}
+
+// ── AI Generate (disabled stub — easy to enable) ──
+async function liGeneratePost() {
+  const sel = document.getElementById('li-cal-picker');
+  const postId = sel?.value;
+  const p = postId ? lincalPosts.find(x => x.id === postId) : null;
+
+  const resultEl = document.getElementById('li-generate-result');
+  resultEl.style.display = 'block';
+  resultEl.innerHTML = `<div style="color:var(--text3);font-size:12px">
+    ⏳ AI generation not yet active. To enable:<br>
+    1. Add <code style="color:var(--accent2)">ANTHROPIC_API_KEY</code> to your environment variables<br>
+    2. Remove the <code style="color:var(--accent2)">disabled</code> attribute from the Generate button<br>
+    3. The prompt will be: <em>"${p ? p.subject : 'Write a LinkedIn post'}"</em>
+  </div>`;
+
+  /*
+  // ── ENABLE THIS BLOCK when Anthropic API is connected ──
+  const prompt = p
+    ? `Write a LinkedIn post for ${p.author} about: "${p.subject}". Topic: ${p.topic}. Format: ${p.format}. Tone: authentic, insightful, founder-perspective. 1200-1500 characters. No fluff.`
+    : document.getElementById('li-composer-textarea').value;
+
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await response.json();
+  const text = data.content?.find(b => b.type === 'text')?.text || '';
+  document.getElementById('li-composer-textarea').value = text;
+  liUpdateCharCount();
+  */
+}
+
+// ── Draft management ──
+function liNewDraft() {
+  _liCurrentDraftId = null;
+  document.getElementById('li-composer-textarea').value = '';
+  document.getElementById('li-cal-picker').value = '';
+  document.getElementById('li-prompt-preview').style.display = 'none';
+  document.getElementById('li-format-hint').style.display = 'none';
+  document.getElementById('li-generate-result').style.display = 'none';
+  document.getElementById('li-draft-indicator').textContent = 'Unsaved draft';
+  liUpdateCharCount();
+  document.getElementById('li-composer-textarea').focus();
+  // Deactivate all draft cards
+  document.querySelectorAll('.li-draft-card').forEach(c => c.classList.remove('active-draft'));
+}
+
+function liAutoSaveDraft() {
+  if (_liAutoSaveTimer) clearTimeout(_liAutoSaveTimer);
+  _liAutoSaveTimer = setTimeout(() => liSaveDraft(true), 30000); // 30s auto-save
+}
+
+function liSaveDraft(isAuto = false) {
+  const content = document.getElementById('li-composer-textarea').value.trim();
+  if (!content) return;
+
+  const format = document.getElementById('li-format-select')?.value || 'text';
+  const calPostId = document.getElementById('li-cal-picker')?.value || null;
+  const calPost   = calPostId ? lincalPosts.find(x => x.id === calPostId) : null;
+
+  if (_liCurrentDraftId) {
+    const idx = liDrafts.findIndex(d => d.id === _liCurrentDraftId);
+    if (idx >= 0) {
+      liDrafts[idx] = { ...liDrafts[idx], content, format, calPostId, updatedAt: new Date().toISOString() };
+    }
+  } else {
+    const draft = {
+      id: 'lid_' + Date.now(),
+      content,
+      format,
+      calPostId,
+      title: calPost?.subject || content.substring(0,60) + '…',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    liDrafts.unshift(draft);
+    _liCurrentDraftId = draft.id;
+  }
+
+  saveLinkedInData();
+  liRenderDrafts();
+
+  const indicator = document.getElementById('li-draft-indicator');
+  if (indicator) indicator.textContent = isAuto ? `Auto-saved at ${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}` : 'Saved ✓';
+  if (!isAuto) showToast('Draft saved ✓');
+}
+
+function liOpenDraft(draftId) {
+  const draft = liDrafts.find(d => d.id === draftId);
+  if (!draft) return;
+  _liCurrentDraftId = draftId;
+
+  document.getElementById('li-composer-textarea').value = draft.content;
+  if (draft.format) document.getElementById('li-format-select').value = draft.format;
+
+  if (draft.calPostId) {
+    document.getElementById('li-cal-picker').value = draft.calPostId;
+    liPullFromCalendar();
+  }
+
+  const indicator = document.getElementById('li-draft-indicator');
+  if (indicator) indicator.textContent = `Editing: "${draft.title.substring(0,30)}"`;
+
+  liUpdateCharCount();
+  document.querySelectorAll('.li-draft-card').forEach(c => c.classList.remove('active-draft'));
+  const card = document.getElementById('li-draft-card-' + draftId);
+  if (card) card.classList.add('active-draft');
+  document.getElementById('li-composer-textarea').focus();
+}
+
+function liDeleteDraft(draftId) {
+  if (!confirm('Delete this draft?')) return;
+  liDrafts = liDrafts.filter(d => d.id !== draftId);
+  if (_liCurrentDraftId === draftId) liNewDraft();
+  saveLinkedInData();
+  liRenderDrafts();
+  showToast('Draft deleted');
+}
+
+function liRenderDrafts() {
+  const el = document.getElementById('li-drafts-list');
+  const cnt = document.getElementById('li-draft-count');
+  if (!el) return;
+  if (cnt) cnt.textContent = liDrafts.length + ' draft' + (liDrafts.length !== 1 ? 's' : '');
+  if (!liDrafts.length) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">No drafts yet.</div>';
+    return;
+  }
+  el.innerHTML = liDrafts.map(d => {
+    const calPost = d.calPostId ? lincalPosts.find(x => x.id === d.calPostId) : null;
+    const isActive = d.id === _liCurrentDraftId;
+    return `<div class="li-draft-card ${isActive?'active-draft':''}" id="li-draft-card-${d.id}" onclick="liOpenDraft('${d.id}')">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${d.title}</div>
+          ${calPost ? `<div style="font-size:11px;color:var(--accent2);margin-bottom:4px">← ${calPost.author} · ${calPost.date}</div>` : ''}
+          <div style="font-size:12px;color:var(--text3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${d.content.substring(0,100)}…</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:6px">Edited ${timeAgo(d.updatedAt)}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button class="todo-action-btn" style="font-size:11px" onclick="event.stopPropagation();openLiPublishModal('${d.id}')">Publish</button>
+          <button class="todo-action-btn danger" style="font-size:11px" onclick="event.stopPropagation();liDeleteDraft('${d.id}')">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Publish modal ──
+function openLiPublishModal(draftId) {
+  _liPublishTargetDraftId = draftId;
+  document.getElementById('li-publish-date').value = new Date().toISOString().split('T')[0];
+  liRefreshCalPicker();
+  document.getElementById('li-publish-modal-overlay').classList.add('open');
+}
+
+function closeLiPublishModal() {
+  document.getElementById('li-publish-modal-overlay').classList.remove('open');
+}
+
+function confirmLiPublish() {
+  const draft = liDrafts.find(d => d.id === _liPublishTargetDraftId);
+  if (!draft) return;
+
+  const pubDate   = document.getElementById('li-publish-date').value;
+  const calLinkId = document.getElementById('li-publish-cal-link').value;
+
+  // Add to published
+  liPublished.unshift({
+    id:          'lip_' + Date.now(),
+    draftId:     draft.id,
+    title:       draft.title,
+    content:     draft.content,
+    format:      draft.format,
+    calPostId:   calLinkId || draft.calPostId || null,
+    publishedAt: pubDate,
+  });
+
+  // Update calendar post status if linked
+  if (calLinkId) {
+    const cp = lincalPosts.find(x => x.id === calLinkId);
+    if (cp) {
+      cp.status = 'published';
+      saveLincalToKV();
+      lincalRender();
+    }
+  }
+
+  // Remove from drafts
+  liDrafts = liDrafts.filter(d => d.id !== _liPublishTargetDraftId);
+  if (_liCurrentDraftId === _liPublishTargetDraftId) liNewDraft();
+
+  saveLinkedInData();
+  closeLiPublishModal();
+  liRenderDrafts();
+  liRenderPublished();
+  renderDashMissedPosts();
+  showToast('✓ Post marked as published!');
+}
+
+function liRenderPublished() {
+  const el  = document.getElementById('li-published-list');
+  const cnt = document.getElementById('li-published-count');
+  if (!el) return;
+  if (cnt) cnt.textContent = liPublished.length + ' post' + (liPublished.length !== 1 ? 's' : '');
+  if (!liPublished.length) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0">No published posts yet.</div>';
+    return;
+  }
+  el.innerHTML = liPublished.map(p => {
+    const calPost = p.calPostId ? lincalPosts.find(x => x.id === p.calPostId) : null;
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">${p.title}</div>
+          ${calPost ? `<div style="font-size:11px;color:var(--accent2);margin-bottom:4px">← ${calPost.author} · ${calPost.date}</div>` : ''}
+          <div style="font-size:11px;color:var(--text3)">Published ${p.publishedAt}</div>
+        </div>
+        <span class="lincal-status lincal-published">Published ✓</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Copy calendar post to LinkedIn draft ──
+function liCopyToDraft(postId) {
+  const p = lincalPosts.find(x => x.id === postId);
+  if (!p) return;
+  showPanel('linkedin', document.querySelector('[onclick*="\'linkedin\'"]'));
+  setTimeout(() => {
+    _liCurrentDraftId = null;
+    document.getElementById('li-composer-textarea').value = `[Draft for: ${p.subject}]\n\n${p.desc || ''}`;
+    document.getElementById('li-cal-picker').value = postId;
+    liPullFromCalendar();
+    liUpdateCharCount();
+    const indicator = document.getElementById('li-draft-indicator');
+    if (indicator) indicator.textContent = `From calendar: "${p.subject.substring(0,30)}"`;
+    showToast('Post copied to composer ✓');
+  }, 100);
+}
+
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD — this week strip + missed posts
+// ═══════════════════════════════════════════════════
+function renderDashWeekStrip() {
+  const strip = document.getElementById('dash-week-strip');
+  if (!strip || !_lincalLoaded) return;
+
+  const today = new Date();
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate() - today.getDay() + 1); // Monday
+  const DOW = ['Mon','Tue','Wed','Thu','Fri'];
+
+  const days = Array.from({length:5}, (_, i) => {
+    const d = new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate() + i);
+    return d;
+  });
+
+  strip.innerHTML = days.map((d, i) => {
+    const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const isToday = d.toDateString() === today.toDateString();
+    const posts = lincalPosts.filter(p => p.date === dateStr);
+
+    const pillsHtml = posts.map(p =>
+      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}" style="font-size:9px;padding:2px 5px"
+        title="${p.subject}">${p.author.substring(0,1)}</div>`
+    ).join('');
+
+    return `<div class="dash-week-day ${isToday?'is-today':''}"
+      onclick="showPanel('lincal', document.querySelector('[onclick*=\\'lincal\\']'))"
+      title="Click to open post calendar">
+      <div class="dash-week-day-label" style="${isToday?'color:var(--accent)':''}">${DOW[i]} ${d.getDate()}</div>
+      ${posts.length ? pillsHtml : `<div style="font-size:10px;color:var(--text3);margin-top:4px">—</div>`}
+      ${posts.length ? `<div style="font-size:9px;color:var(--text3);margin-top:4px">${posts.length} post${posts.length>1?'s':''}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderDashMissedPosts() {
+  const card = document.getElementById('dash-missed-posts-card');
+  const list = document.getElementById('dash-missed-posts-list');
+  if (!card || !list || !_lincalLoaded) return;
+
+  const me = currentUser?.name?.split(' ')[0] || '';
+  const today = new Date().toISOString().split('T')[0];
+
+  const missed = lincalPosts.filter(p =>
+    p.date < today &&
+    p.status !== 'published' &&
+    (p.author.toLowerCase() === me.toLowerCase() ||
+     (currentUser?.email && p.author.toLowerCase() === currentUser.email.split('@')[0].toLowerCase()))
+  ).sort((a,b) => b.date.localeCompare(a.date)).slice(0,5);
+
+  if (!missed.length) {
+    card.style.display = 'none';
+    return;
+  }
+
+  card.style.display = 'block';
+  list.innerHTML = missed.map(p => `
+    <div class="lincal-missed-card">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:3px">${p.subject.substring(0,60)}…</div>
+        <div style="font-size:11px;color:var(--red)">Was due ${p.date} · ${p.topic}</div>
+      </div>
+      <button class="btn" style="font-size:11px;padding:4px 10px;white-space:nowrap;flex-shrink:0"
+        onclick="lincalMarkPublished('${p.id}')">Mark published</button>
+    </div>`).join('');
+}
+
+document.getElementById('li-publish-modal-overlay')?.addEventListener('click', function(e) {
+  if (e.target === this) closeLiPublishModal();
 });
 </script>
 </body>
