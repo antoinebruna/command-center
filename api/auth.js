@@ -1,15 +1,14 @@
 // api/auth.js — Google OAuth handler (multi-user edition)
-// Supports per-user Google tokens, admin-controlled access list
 import * as cookie from 'cookie';
 import { SignJWT, jwtVerify } from 'jose';
 import { isAllowed, getUser, updateLastSeen, grantAccess, _setCache } from './users.js';
-import { kv } from '@vercel/kv';
+import { createClient } from 'redis';
 
 const {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
   JWT_SECRET,
-  ALLOWED_EMAIL,   // legacy single-user override — still respected as an extra allowed email
+  ALLOWED_EMAIL,
 } = process.env;
 
 const ADMIN_EMAIL = 'antoine@capquest.io';
@@ -67,12 +66,16 @@ async function refreshAccessToken(refreshToken) {
   return data.access_token;
 }
 
-// Load KV user store into the users.js cache before access checks
+// Warm the users cache from Redis before access checks
 async function warmUsersCache() {
   try {
-    const store = await kv.get(KV_KEY);
-    if (store && typeof store === 'object') {
-      _setCache(store);
+    const client = createClient({ url: process.env.REDIS_URL || process.env.KV_URL });
+    client.on('error', () => {});
+    await client.connect();
+    const raw = await client.get(KV_KEY);
+    await client.disconnect();
+    if (raw) {
+      _setCache(JSON.parse(raw));
     }
   } catch (e) {
     console.error('auth.js: could not warm users cache:', e);
@@ -83,7 +86,6 @@ export default async function handler(req, res) {
   const url = new URL(req.url, `https://${req.headers.host}`);
   const action = url.searchParams.get('action');
 
-  // ── Login: kick off Google OAuth ──────────────────────────────────────────
   if (action === 'login') {
     const params = new URLSearchParams({
       client_id: GOOGLE_CLIENT_ID,
@@ -96,7 +98,6 @@ export default async function handler(req, res) {
     return res.redirect(302, `https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   }
 
-  // ── OAuth callback ────────────────────────────────────────────────────────
   if (action === 'callback') {
     const code = url.searchParams.get('code');
     if (!code) return res.redirect(302, '/?error=no_code');
@@ -121,13 +122,10 @@ export default async function handler(req, res) {
       const user = await userRes.json();
       const email = user.email.toLowerCase();
 
-      // Warm the users cache from KV before doing access checks
+      // Warm cache from Redis before access check
       await warmUsersCache();
 
       // ── Access control ──
-      // Admin is always allowed.
-      // ALLOWED_EMAIL (legacy env var) is treated as an additional always-allowed email.
-      // All other users must be on the KV-backed access list.
       const adminEmail = ADMIN_EMAIL.toLowerCase();
       const isLegacyAllowed = ALLOWED_EMAIL && email === ALLOWED_EMAIL.toLowerCase();
 
@@ -135,7 +133,6 @@ export default async function handler(req, res) {
         return res.redirect(302, '/?error=unauthorized&email=' + encodeURIComponent(email));
       }
 
-      // Auto-register admin on first login
       if (email === adminEmail) {
         grantAccess({ email, name: user.name, role: 'admin', grantedBy: 'system' });
       }
@@ -160,7 +157,6 @@ export default async function handler(req, res) {
     }
   }
 
-  // ── Logout ────────────────────────────────────────────────────────────────
   if (action === 'logout') {
     res.setHeader('Set-Cookie', cookie.serialize(COOKIE_NAME, '', {
       httpOnly: true, secure: true, sameSite: 'lax', maxAge: 0, path: '/',
@@ -168,19 +164,13 @@ export default async function handler(req, res) {
     return res.redirect(302, '/');
   }
 
-  // ── /api/auth?action=me ───────────────────────────────────────────────────
   if (action === 'me') {
     const session = await verifySession(req);
     if (!session) return res.status(401).json({ error: 'not authenticated' });
-
-    // Warm cache before access check
     await warmUsersCache();
-
-    // Check if access was revoked after login
     if (session.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase() && !isAllowed(session.email)) {
       return res.status(403).json({ error: 'access_revoked' });
     }
-
     updateLastSeen(session.email);
     return res.status(200).json({
       email: session.email,
@@ -191,7 +181,6 @@ export default async function handler(req, res) {
     });
   }
 
-  // ── /api/auth?action=token — refresh & return Google access token ─────────
   if (action === 'token') {
     const session = await verifySession(req);
     if (!session) return res.status(401).json({ error: 'not authenticated' });
