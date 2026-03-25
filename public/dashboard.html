@@ -6218,10 +6218,18 @@ async function loadLincalFromKV() {
     console.warn('Could not load lincal from KV, using seed:', e);
     lincalPosts = LINCAL_SEED_POSTS.map((p, i) => ({
       ...p,
-      id: 'lp_' + i,
+      id: 'lp_' + i + '_' + Date.now(),
       desc: '',
       createdAt: new Date().toISOString(),
     }));
+    // Try to save the seed even after an error
+    try {
+      await fetch('/api/lincal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ posts: lincalPosts }),
+      });
+    } catch(e2) { /* silent */ }
   }
   _lincalLoaded = true;
   lincalRender();
