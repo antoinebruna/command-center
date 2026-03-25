@@ -1252,18 +1252,19 @@
 
   /* ── LINKEDIN CALENDAR ── */
   .lincal-author-pill {
-    font-size: 10px;
-    padding: 2px 7px;
+    font-size: 11px;
+    padding: 4px 7px;
     border-radius: 4px;
     font-weight: 500;
-    white-space: nowrap;
+    white-space: normal;
     overflow: hidden;
-    text-overflow: ellipsis;
+    word-break: break-word;
+    line-height: 1.4;
     cursor: pointer;
     transition: opacity 0.1s;
     max-width: 100%;
     display: block;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
   .lincal-author-pill:hover { opacity: 0.8; }
 
@@ -1291,7 +1292,7 @@
 
   /* Calendar grid cells */
   .lincal-grid-cell {
-    min-height: 90px;
+    min-height: 110px;
     padding: 5px;
     border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
@@ -6953,6 +6954,14 @@ function confirmLiPublish() {
   showToast('✓ Post marked as published!');
 }
 
+function liDeletePublished(pubId) {
+  if (!confirm('Remove this published post from your list?')) return;
+  liPublished = liPublished.filter(p => p.id !== pubId);
+  saveLinkedInData();
+  liRenderPublished();
+  showToast('Published post removed');
+}
+
 function liRenderPublished() {
   const el  = document.getElementById('li-published-list');
   const cnt = document.getElementById('li-published-count');
@@ -6971,7 +6980,10 @@ function liRenderPublished() {
           ${calPost ? `<div style="font-size:11px;color:var(--accent2);margin-bottom:4px">← ${calPost.author} · ${calPost.date}</div>` : ''}
           <div style="font-size:11px;color:var(--text3)">Published ${p.publishedAt}</div>
         </div>
-        <span class="lincal-status lincal-published">Published ✓</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <span class="lincal-status lincal-published">Published ✓</span>
+          <button class="todo-action-btn danger" style="font-size:11px" onclick="liDeletePublished('${p.id}')">✕</button>
+        </div>
       </div>
     </div>`;
   }).join('');
