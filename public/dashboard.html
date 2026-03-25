@@ -1275,6 +1275,15 @@
   .lincal-anvita  { background: rgba(52,211,153,0.2);  color: #34d399; border-left: 2px solid #34d399; }
   .lincal-capquest{ background: rgba(108,99,255,0.2);  color: #6c63ff; border-left: 2px solid #6c63ff; }
 
+  /* Published post pills — faded + strikethrough */
+  .lincal-author-pill.lincal-pill-published {
+    opacity: 0.45;
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+    filter: grayscale(40%);
+    border-left-style: dashed;
+  }
+
   /* Status badges */
   .lincal-status {
     font-size: 9px;
@@ -6239,6 +6248,47 @@ async function loadLincalFromKV() {
   renderDashMissedPosts();
 }
 
+// ── Drag-and-drop post pills between calendar days ──
+let _lincalDragPostId = null;
+
+function lincalOnDragStart(e, postId) {
+  _lincalDragPostId = postId;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', postId);
+  // Style the dragged element
+  setTimeout(() => { if (e.target) e.target.style.opacity = '0.4'; }, 0);
+}
+
+function lincalOnDragEnd(e) {
+  if (e.target) e.target.style.opacity = '';
+  _lincalDragPostId = null;
+}
+
+function lincalOnDragOver(e, dateStr) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  // Highlight the target cell
+  const cell = e.currentTarget;
+  cell.style.background = 'rgba(108,99,255,0.15)';
+}
+
+function lincalOnDragLeave(e) {
+  e.currentTarget.style.background = '';
+}
+
+function lincalOnDrop(e, dateStr) {
+  e.preventDefault();
+  e.currentTarget.style.background = '';
+  const postId = e.dataTransfer.getData('text/plain') || _lincalDragPostId;
+  if (!postId) return;
+  const post = lincalPosts.find(p => p.id === postId);
+  if (!post || post.date === dateStr) return;
+  post.date = dateStr;
+  saveLincalToKV();
+  lincalRender();
+  showToast(`✓ Post moved to ${dateStr}`);
+}
+
 function saveLincalToKV() {
   if (_lincalSaveTimer) clearTimeout(_lincalSaveTimer);
   _lincalSaveTimer = setTimeout(async () => {
@@ -6382,14 +6432,21 @@ function lincalRenderMonth() {
     const posts      = postMap[dateStr] || [];
 
     const pillsHtml = posts.slice(0,3).map(p =>
-      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}"
+      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}${p.status==='published'?' lincal-pill-published':''}"
+        draggable="true"
+        ondragstart="lincalOnDragStart(event,'${p.id}')"
+        ondragend="lincalOnDragEnd(event)"
         onclick="event.stopPropagation();openLincalModal('${p.id}')"
-        title="${p.subject}">${p.author.substring(0,1)} · ${p.subject.substring(0,22)}…</div>`
+        title="${p.subject}${p.status==='published'?' ✓ Published':''}"
+        style="cursor:grab">${p.author.substring(0,1)} · ${p.subject.substring(0,22)}…</div>`
     ).join('');
     const more = posts.length > 3 ? `<div style="font-size:9px;color:var(--text3);margin-top:2px">+${posts.length-3} more</div>` : '';
 
     html += `<div class="lincal-grid-cell ${isToday?'lincal-today':''} ${isSelected?'lincal-selected':''}"
-      onclick="lincalSelectDay('${dateStr}')">
+      onclick="lincalSelectDay('${dateStr}')"
+      ondragover="lincalOnDragOver(event,'${dateStr}')"
+      ondragleave="lincalOnDragLeave(event)"
+      ondrop="lincalOnDrop(event,'${dateStr}')">
       <div class="lincal-cell-num ${isToday?'is-today':''}">${d}</div>
       ${pillsHtml}${more}
     </div>`;
@@ -6445,14 +6502,21 @@ function lincalRenderWeek() {
     const posts = postMap[dateStr] || [];
 
     const pillsHtml = posts.map(p =>
-      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}"
+      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}${p.status==='published'?' lincal-pill-published':''}"
+        draggable="true"
+        ondragstart="lincalOnDragStart(event,'${p.id}')"
+        ondragend="lincalOnDragEnd(event)"
         onclick="event.stopPropagation();openLincalModal('${p.id}')"
-        title="${p.subject}">${p.author} · ${p.subject.substring(0,30)}…</div>`
+        title="${p.subject}${p.status==='published'?' ✓ Published':''}"
+        style="cursor:grab">${p.author} · ${p.subject.substring(0,30)}…</div>`
     ).join('');
 
     return `<div class="lincal-grid-cell ${isToday?'lincal-today':''} ${isSelected?'lincal-selected':''}"
       style="min-height:120px"
-      onclick="lincalSelectDay('${dateStr}')">
+      onclick="lincalSelectDay('${dateStr}')"
+      ondragover="lincalOnDragOver(event,'${dateStr}')"
+      ondragleave="lincalOnDragLeave(event)"
+      ondrop="lincalOnDrop(event,'${dateStr}')">
       ${pillsHtml || `<div style="color:var(--text3);font-size:11px;text-align:center;margin-top:12px">—</div>`}
     </div>`;
   }).join('');
@@ -7017,30 +7081,45 @@ function renderDashWeekStrip() {
   const today = new Date();
   const startOfWeek = new Date(today);
   startOfWeek.setDate(today.getDate() - today.getDay() + 1); // Monday
-  const DOW = ['Mon','Tue','Wed','Thu','Fri'];
 
-  const days = Array.from({length:5}, (_, i) => {
-    const d = new Date(startOfWeek);
-    d.setDate(startOfWeek.getDate() + i);
-    return d;
-  });
+  // Collect this user's scheduled (non-published) posts for Mon–Sun
+  const me = currentUser?.name?.split(' ')[0] || '';
+  const meEmail = currentUser?.email?.split('@')[0]?.toLowerCase() || '';
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 6);
 
-  strip.innerHTML = days.map((d, i) => {
-    const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const myWeekPosts = lincalPosts.filter(p => {
+    if (p.status === 'published') return false;
+    const isMe = p.author.toLowerCase() === me.toLowerCase() ||
+                 p.author.toLowerCase() === meEmail;
+    if (!isMe) return false;
+    const d = new Date(p.date + 'T12:00:00');
+    return d >= startOfWeek && d <= endOfWeek;
+  }).sort((a, b) => a.date.localeCompare(b.date));
+
+  if (!myWeekPosts.length) {
+    strip.innerHTML = `<div style="color:var(--text3);font-size:12px;grid-column:1/-1;padding:8px 0">
+      No posts scheduled for you this week.
+    </div>`;
+    return;
+  }
+
+  // Render as a date-grouped list
+  strip.style.gridTemplateColumns = '1fr';
+  strip.innerHTML = myWeekPosts.map(p => {
+    const d = new Date(p.date + 'T12:00:00');
     const isToday = d.toDateString() === today.toDateString();
-    const posts = lincalPosts.filter(p => p.date === dateStr);
-
-    const pillsHtml = posts.map(p =>
-      `<div class="lincal-author-pill ${lincalAuthorCSS(p.author)}" style="font-size:9px;padding:2px 5px"
-        title="${p.subject}">${p.author.substring(0,1)}</div>`
-    ).join('');
-
-    return `<div class="dash-week-day ${isToday?'is-today':''}"
+    const dayLabel = isToday ? 'Today' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+    const statusDot = p.status === 'scheduled'
+      ? `<span style="font-size:9px;padding:1px 6px;border-radius:8px;background:rgba(108,99,255,0.15);color:#a78bfa;font-weight:600;text-transform:uppercase">Scheduled</span>`
+      : `<span style="font-size:9px;padding:1px 6px;border-radius:8px;background:rgba(251,191,36,0.12);color:#fbbf24;font-weight:600;text-transform:uppercase">${p.status}</span>`;
+    return `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer"
       onclick="showPanel('lincal', document.querySelector('[onclick*=\\'lincal\\']'))"
-      title="Click to open post calendar">
-      <div class="dash-week-day-label" style="${isToday?'color:var(--accent)':''}">${DOW[i]} ${d.getDate()}</div>
-      ${posts.length ? pillsHtml : `<div style="font-size:10px;color:var(--text3);margin-top:4px">—</div>`}
-      ${posts.length ? `<div style="font-size:9px;color:var(--text3);margin-top:4px">${posts.length} post${posts.length>1?'s':''}</div>` : ''}
+      title="Open post calendar">
+      <div style="font-size:11px;font-weight:600;color:${isToday?'var(--accent)':'var(--text3)'};min-width:72px;flex-shrink:0">${dayLabel}</div>
+      <div class="lincal-author-pill ${lincalAuthorCSS(p.author)}" style="flex:1;margin:0;font-size:10px;padding:3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+        title="${p.subject}">${p.subject.substring(0, 42)}…</div>
+      ${statusDot}
     </div>`;
   }).join('');
 }
