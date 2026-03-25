@@ -6199,14 +6199,19 @@ async function loadLincalFromKV() {
       if (data.posts && data.posts.length > 0) {
         lincalPosts = data.posts;
       } else {
-        // Seed with spreadsheet data on first load
+        // KV is empty — seed with the content calendar and write immediately
         lincalPosts = LINCAL_SEED_POSTS.map((p, i) => ({
           ...p,
           id: 'lp_' + i + '_' + Date.now(),
-          desc: '',
+          desc: p.desc || '',
           createdAt: new Date().toISOString(),
         }));
-        await saveLincalToKV();
+        // Write directly — no debounce, we need this to persist now
+        await fetch('/api/lincal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ posts: lincalPosts }),
+        });
       }
     }
   } catch(e) {
