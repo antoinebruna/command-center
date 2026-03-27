@@ -3195,7 +3195,7 @@
         <div style="width:10px;height:10px;border-radius:50%;background:var(--red)"></div>
         <div style="width:10px;height:10px;border-radius:50%;background:var(--accent4)"></div>
         <div style="width:10px;height:10px;border-radius:50%;background:var(--green)"></div>
-        <div style="flex:1;background:var(--bg4);border-radius:4px;padding:4px 10px;font-size:11px;color:var(--text3);margin:0 12px" id="ir-preview-url-bar">investor-report-view.html</div>
+        <div style="flex:1;background:var(--bg4);border-radius:4px;padding:4px 10px;font-size:11px;color:var(--text3);margin:0 12px" id="ir-preview-url-bar">investor-reporting.html</div>
       </div>
       <iframe id="ir-preview-iframe" src="about:blank" style="width:100%;height:calc(100% - 36px);border:none;background:white"></iframe>
     </div>
@@ -7588,7 +7588,7 @@ async function loadInvestorReporting() {
     return;
   }
   try {
-    const res = await fetch('/api/investor-reports');
+    const res = await fetch('/api/router');
     if (res.ok) {
       const d = await res.json();
       if (d.draft) irReport = { ...irReport, ...d.draft };
@@ -7603,7 +7603,7 @@ function irSaveToKV() {
   if (_irSaveTimer) clearTimeout(_irSaveTimer);
   _irSaveTimer = setTimeout(async () => {
     try {
-      await fetch('/api/investor-reports', {
+      await fetch('/api/router', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ draft: irReport, archive: irArchive }),
@@ -8014,7 +8014,7 @@ function irGenerateShareURL() {
   const payload = irBuildReportPayload();
   const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
   // Use investor-report-view.html relative to current page
-  const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-report-view.html';
+  const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-reporting.html';
   return base + '#' + encoded;
 }
  
