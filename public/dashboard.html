@@ -7721,37 +7721,107 @@ function irRenderEditor(sec) {
 function irEditorMetrics() {
   const kpis = irReport.kpis;
   const kpiRows = kpis.map((k, i) => `
-    <div class="ir-kpi-row">
-      <input value="${k.label}" placeholder="Label" oninput="irReport.kpis[${i}].label=this.value;irSaveToKV()">
-      <input value="${k.value}" placeholder="Value" oninput="irReport.kpis[${i}].value=this.value;irSaveToKV()">
-      <input value="${k.delta}" placeholder="Delta text" oninput="irReport.kpis[${i}].delta=this.value;irSaveToKV()">
+    <div style="display:grid;grid-template-columns:2fr 1.5fr 1.5fr 60px 100px auto;gap:6px;margin-bottom:6px;align-items:center">
+      <input value="${k.label}" placeholder="Label" oninput="irReport.kpis[${i}].label=this.value;irSaveToKV()"
+        style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;width:100%">
+      <input value="${k.value}" placeholder="Value" oninput="irReport.kpis[${i}].value=this.value;irSaveToKV()"
+        style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;width:100%">
+      <input value="${k.delta}" placeholder="Delta text" oninput="irReport.kpis[${i}].delta=this.value;irSaveToKV()"
+        style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;width:100%">
       <input type="color" value="${k.color}" class="ir-kpi-color" oninput="irReport.kpis[${i}].color=this.value;irSaveToKV()">
+      <div style="display:flex;gap:3px;align-items:center">
+        ${['up','neutral','down'].map(dir => `
+          <button onclick="irReport.kpis[${i}].dir='${dir}';irRenderEditors();irSaveToKV()"
+            style="font-size:11px;padding:3px 6px;border-radius:5px;border:1px solid ${k.dir===dir?'var(--accent)':'var(--border)'};
+            background:${k.dir===dir?'var(--accent)':'var(--bg3)'};color:${k.dir===dir?'white':'var(--text3)'};
+            cursor:pointer;transition:all 0.15s;line-height:1"
+            title="${dir}">
+            ${dir==='up'?'↑':dir==='down'?'↓':'—'}
+          </button>`).join('')}
+      </div>
       <button class="todo-action-btn danger" onclick="irReport.kpis.splice(${i},1);irRenderEditors()">✕</button>
     </div>`).join('');
- 
+
   return `
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px">KPI cards displayed at the top of the report. Edit values or upload Excel to auto-populate.</div>
-    <div style="display:grid;grid-template-columns:2fr 1.5fr 1.5fr 60px auto;gap:6px;margin-bottom:6px">
+
+    <div style="display:grid;grid-template-columns:2fr 1.5fr 1.5fr 60px 100px auto;gap:6px;margin-bottom:6px">
       <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Label</span>
       <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Value</span>
       <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Delta</span>
       <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Color</span>
+      <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Dir</span>
       <span></span>
     </div>
+
     ${kpiRows}
     <button class="btn" style="font-size:12px;margin-top:4px" onclick="irReport.kpis.push({label:'New KPI',value:'—',delta:'',dir:'neutral',color:'#6c63ff'});irRenderEditors()">+ Add KPI</button>
+
     <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px">Customer Geography</div>
       ${irReport.geography.map((g,i) => `
         <div style="display:grid;grid-template-columns:100px 60px auto;gap:8px;align-items:center;margin-bottom:6px">
-          <input value="${g.country}" placeholder="Country" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%" oninput="irReport.geography[${i}].country=this.value;irSaveToKV()">
-          <input value="${g.count}" type="number" min="0" placeholder="Count" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%" oninput="irReport.geography[${i}].count=parseInt(this.value)||0;irSaveToKV()">
+          <input value="${g.country}" placeholder="Country"
+            style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%"
+            oninput="irReport.geography[${i}].country=this.value;irSaveToKV()">
+          <input value="${g.count}" type="number" min="0" placeholder="Count"
+            style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%"
+            oninput="irReport.geography[${i}].count=parseInt(this.value)||0;irSaveToKV()">
           <button class="todo-action-btn danger" onclick="irReport.geography.splice(${i},1);irRenderEditors()">✕</button>
         </div>`).join('')}
       <button class="btn" style="font-size:12px;margin-top:4px" onclick="irReport.geography.push({country:'New',count:1,total:42});irRenderEditors()">+ Add country</button>
+    </div>
+
+    <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px">MRR Growth Series</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5">
+        Add one row per month. The chart axes scale automatically to your data.
+      </div>
+      <div style="display:grid;grid-template-columns:120px 140px auto;gap:6px;margin-bottom:6px">
+        <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Month label</span>
+        <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">MRR value ($)</span>
+        <span></span>
+      </div>
+      <div id="ir-mrr-rows">
+        ${(irReport.mrrSeries || []).map((val, i) => `
+          <div style="display:grid;grid-template-columns:120px 140px auto;gap:6px;margin-bottom:6px;align-items:center">
+            <input value="${irReport.mrrLabels?.[i] || ''}" placeholder="e.g. Jan"
+              style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;width:100%"
+              oninput="irReport.mrrLabels[${i}]=this.value;irUpdateMrrChart()">
+            <input value="${val}" type="number" min="0" placeholder="0"
+              style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;width:100%"
+              oninput="irReport.mrrSeries[${i}]=parseFloat(this.value)||0;irUpdateMrrChart()">
+            <button class="todo-action-btn danger" onclick="irReport.mrrSeries.splice(${i},1);irReport.mrrLabels.splice(${i},1);irSaveToKV();irRenderEditors()">✕</button>
+          </div>`).join('')}
+      </div>
+      <button class="btn" style="font-size:12px;margin-top:6px" onclick="irReport.mrrSeries.push(0);irReport.mrrLabels.push('');irSaveToKV();irRenderEditors()">+ Add month</button>
     </div>`;
 }
- 
+  
+function irUpdateMrrChart() {
+  irSaveToKV();
+
+  // Find the chart instance on the preview iframe if it's open,
+  // otherwise find it on the current page (builder has no chart — preview does)
+  const iframe = document.getElementById('ir-preview-iframe');
+  const win = (iframe && iframe.contentWindow?.Chart) ? iframe.contentWindow : null;
+
+  // Rebuild via the preview iframe's chart registry if available
+  if (win) {
+    const charts = Object.values(win.Chart.instances || {});
+    const mrrChart = charts.find(c => c.canvas?.id === 'chart-mrr');
+    if (mrrChart) {
+      mrrChart.data.labels = [...irReport.mrrLabels];
+      mrrChart.data.datasets[0].data = [...irReport.mrrSeries];
+      mrrChart.options.scales.y.max = undefined; // let Chart.js auto-scale
+      mrrChart.update();
+      return;
+    }
+  }
+
+  // If preview isn't open yet, just persist — chart will use fresh data on next preview load
+}
+  
 function irEditorFinancials() {
   return `
     <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px">
