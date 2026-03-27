@@ -147,11 +147,10 @@ async function handleCalendar(req, res, session) {
     const durationStr = durationMins >= 60
       ? `${Math.floor(durationMins/60)}h${durationMins%60 ? ' '+durationMins%60+'m' : ''}`
       : `${durationMins} min`;
-    const eventTz = event.start?.timeZone || event.originalStartTime?.timeZone || 'Europe/Paris';
-    const timeStr = isAllDay ? 'All day' : startDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: eventTz });
-    const endTimeStr = isAllDay ? '' : endDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: eventTz });
-    const dateKey = (() => { const d = new Date(startDt.toLocaleString('en-CA', { timeZone: eventTz })); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
-    const dayLabel = startDt.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', timeZone: eventTz });
+    const timeStr = isAllDay ? 'All day' : startDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const endTimeStr = isAllDay ? '' : endDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const dateKey = `${startDt.getFullYear()}-${String(startDt.getMonth()+1).padStart(2,'0')}-${String(startDt.getDate()).padStart(2,'0')}`;
+    const dayLabel = startDt.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
     const attendees = (event.attendees || []).filter(a => !a.self);
     const attendeeStr = attendees.length === 0 ? 'Just you' : attendees.length === 1 ? attendees[0].displayName || attendees[0].email : `${attendees.length + 1} people`;
     const meetLink = event.conferenceData?.entryPoints?.find(e => e.entryPointType === 'video')?.uri || '';
