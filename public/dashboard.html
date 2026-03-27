@@ -7838,19 +7838,74 @@ function irUpdateMrrChart() {
 }
   
 function irEditorFinancials() {
+  const fin = irReport.financials;
+  const fyIndices = new Set(fin.fyColIndices || []);
+  const view = irReport._finView || 'fy'; // 'fy' | 'all'
+
+  // Decide which column indices to show
+  const visibleCols = fin.months
+    ? fin.months.map((lbl, i) => ({ i, lbl, isFY: fyIndices.has(i) }))
+        .filter(c => view === 'all' || c.isFY)
+    : [];
+
+  const hasData = fin.rows && fin.rows.length > 0;
+
+  let tableHtml = '';
+  if (hasData && fin.months) {
+    tableHtml = `
+      <div style="overflow-x:auto;margin-top:12px">
+      <table style="width:100%;border-collapse:collapse;font-size:11px">
+        <thead>
+          <tr style="background:var(--bg3)">
+            <th style="text-align:left;padding:6px 10px;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);position:sticky;left:0;background:var(--bg3);min-width:160px">Line Item</th>
+            ${visibleCols.map(c =>
+              `<th style="text-align:right;padding:6px 8px;color:${c.isFY ? 'var(--accent2)' : 'var(--text3)'};font-size:10px;font-weight:${c.isFY ? 700 : 600};text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);white-space:nowrap;${c.isFY ? 'background:rgba(108,99,255,0.06);' : ''}">${c.lbl}</th>`
+            ).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${fin.rows.map(row => {
+            const isNeg = v => v && v.startsWith('(');
+            const tdBase = `padding:6px 8px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;`;
+            return `<tr>
+              <td style="padding:6px 10px;border-bottom:1px solid var(--border);color:var(--text);font-weight:${row.bold ? 600 : 400};position:sticky;left:0;background:${row.bold ? 'rgba(219,234,254,0.05)' : 'var(--bg2)'}">${row.label}</td>
+              ${visibleCols.map(c => {
+                const v = row.values[c.i] || '-';
+                const color = isNeg(v) ? 'var(--red)' : v !== '-' ? 'var(--accent3)' : 'var(--text3)';
+                return `<td style="${tdBase}color:${color};font-weight:${row.bold ? 600 : 400};${c.isFY ? 'background:rgba(108,99,255,0.04);' : ''}">${v}</td>`;
+              }).join('')}
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      </div>`;
+  }
+
   return `
-    <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px">
-      Financial data is pulled from your uploaded Excel file. The P&L table is pre-populated from the 2025 investor report.<br>
-      Upload a new Excel file to update the numbers.
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+      <div style="font-size:12px;color:var(--text2)">Upload your Excel P&amp;L to populate this section. FY columns are auto-detected.</div>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button class="filter-btn ${view === 'fy' ? 'active' : ''}" onclick="irSetFinView('fy')">FY only</button>
+        <button class="filter-btn ${view === 'all' ? 'active' : ''}" onclick="irSetFinView('all')">Month by month</button>
+      </div>
     </div>
-    <div style="background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.2);border-radius:var(--r2);padding:10px 14px;font-size:12px;color:var(--accent3)">
-      ✓ 2025 FY financials loaded (12 months + FY column)
-    </div>
-    <div style="margin-top:12px">
-      <button class="btn" style="font-size:12px" onclick="document.getElementById('ir-excel-input').click()">↑ Upload new Excel to replace data</button>
-    </div>`;
+    ${hasData
+      ? `<div style="background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.2);border-radius:var(--r2);padding:8px 14px;font-size:12px;color:var(--accent3);margin-bottom:8px">
+          ✓ Data loaded · ${fin.months.length} columns · ${(fin.fyColIndices||[]).length} FY column(s)
+        </div>`
+      : `<div style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:var(--r2);padding:8px 14px;font-size:12px;color:var(--accent4);margin-bottom:8px">
+          No financial data yet — upload an Excel file to populate.
+        </div>`
+    }
+    <button class="btn" style="font-size:12px;margin-bottom:8px" onclick="document.getElementById('ir-excel-input').click()">↑ Upload Excel to update financials</button>
+    ${tableHtml}`;
 }
- 
+
+function irSetFinView(v) {
+  irReport._finView = v;
+  irRenderEditors();
+}
+
 function irEditorGTM() {
   const g = irReport.gtm;
   return `
@@ -7999,74 +8054,139 @@ function irHandleExcel(input) {
   const resultEl = document.getElementById('ir-excel-parse-result');
   const statusEl = document.getElementById('ir-excel-status');
   showToast(`Parsing ${file.name}…`);
- 
+
   file.arrayBuffer().then(ab => {
-    const wb = XLSX.read(ab, { type: 'array' });
-    const sheets = {};
-    wb.SheetNames.forEach(n => {
-      sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: '' });
-    });
- 
-    let updated = 0;
- 
-    // Try to find KPI values across all sheets
-    const allRows = [];
-    wb.SheetNames.forEach(n => sheets[n].forEach(r => allRows.push(r)));
-    const kvMap = {};
-    allRows.forEach(row => {
-      const vals = Object.values(row);
-      for (let i = 0; i < vals.length - 1; i++) {
-        if (typeof vals[i] === 'string' && vals[i].length > 1) {
-          kvMap[vals[i].toLowerCase().trim()] = vals[i + 1];
+    const wb = XLSX.read(ab, { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: false });
+
+    if (!raw || raw.length < 2) {
+      showToast('Could not read data from Excel', true);
+      return;
+    }
+
+    // ── Parse header row (row 0) to build column labels ──
+    const headerRow = raw[0];
+    const colLabels = headerRow.map((v, i) => {
+      if (i === 0) return null; // label column
+      if (typeof v === 'string' && v.toUpperCase().startsWith('FY')) return v; // FY column
+      if (v && (typeof v === 'object' || typeof v === 'string')) {
+        // XLSX with cellDates:true returns formatted strings when raw:false
+        // Try to parse as a date
+        const d = new Date(v);
+        if (!isNaN(d.getTime())) {
+          const mon = d.toLocaleString('en-US', { month: 'short' });
+          const yr  = d.getFullYear().toString().slice(2);
+          return mon + " '" + yr;
         }
+        return String(v);
+      }
+      return String(v || '');
+    });
+
+    // ── Row label mapping: Excel label → irReport key ──
+    const ROW_MAP = {
+      'sales revenue':                   'Sales Revenue',
+      'direct expenses':                 'Direct Expenses',
+      'gross profit':                    'Gross Profit',
+      'personnel expenses':              'Personnel',
+      'commercial costs':                'Commercial',
+      'g&a expenses':                    'G&A',
+      'rent expenses':                   'Rent',
+      'cost of indirect labour':         'Indirect Labour',
+      'ebitda':                          'EBITDA',
+      'financial income/(expenses)':     'Financial Income',
+      'net profit/(loss) of the period': 'Net Profit',
+    };
+
+    // ── Format a numeric value as accounting string ──
+    function fmtVal(v) {
+      if (v === null || v === undefined || v === '') return '-';
+      const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+      if (isNaN(n)) return '-';
+      if (n === 0) return '-';
+      const abs = Math.abs(n);
+      const formatted = abs % 1 === 0
+        ? abs.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+        : abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n < 0 ? '(' + formatted + ')' : formatted;
+    }
+
+    // ── Identify which column indices are FY columns ──
+    const fyColIndices = new Set();
+    headerRow.forEach((v, i) => {
+      if (i > 0 && typeof v === 'string' && v.toUpperCase().startsWith('FY')) {
+        fyColIndices.add(i);
       }
     });
- 
-    const match = keys => {
-      for (const k of keys) {
-        for (const label of Object.keys(kvMap)) {
-          if (label.includes(k)) return kvMap[label];
+
+    // ── Build months array (col labels from index 1 onward) ──
+    const months = colLabels.slice(1); // skip label column
+
+    // ── Build rows ──
+    const rows = [];
+    const BOLD_ROWS = new Set(['Sales Revenue','Gross Profit','EBITDA','Net Profit']);
+    const SKIP_LABELS = new Set(['gross profit %','ebitda %','profit/(loss) %','expenses','']);
+
+    raw.forEach(row => {
+      if (!row || !row[0]) return;
+      const rawLabel = String(row[0]).trim().toLowerCase().replace(/\s+/g, ' ');
+      if (SKIP_LABELS.has(rawLabel)) return;
+      const mappedLabel = ROW_MAP[rawLabel];
+      if (!mappedLabel) return;
+
+      const values = months.map((_, mi) => {
+        const colIdx = mi + 1; // +1 because col 0 is the label
+        return fmtVal(row[colIdx]);
+      });
+
+      rows.push({
+        label:  mappedLabel,
+        values: values,
+        bold:   BOLD_ROWS.has(mappedLabel),
+      });
+    });
+
+    if (!rows.length) {
+      showToast('Parsed file but could not match any row labels — check the Excel format', true);
+      return;
+    }
+
+    // ── Update irReport.financials ──
+    irReport.financials = { months, rows, fyColIndices: [...fyColIndices].map(i => i - 1) };
+
+    // ── Extract MRR series from Sales Revenue row, month-only columns ──
+    const salesRow = rows.find(r => r.label === 'Sales Revenue');
+    if (salesRow) {
+      const mrrLabels = [];
+      const mrrSeries = [];
+      months.forEach((lbl, i) => {
+        const isFY = colLabels[i + 1] && String(colLabels[i + 1]).toUpperCase().startsWith('FY');
+        if (!isFY && lbl && lbl !== '-') {
+          mrrLabels.push(lbl.split(' ')[0]); // just "Jan", "Feb" etc
+          const raw = salesRow.values[i];
+          let n = 0;
+          if (raw && raw !== '-') {
+            const stripped = raw.replace(/[(),]/g, '');
+            n = parseFloat(stripped) || 0;
+            if (raw.startsWith('(')) n = -n;
+          }
+          mrrSeries.push(n);
         }
-      }
-      return null;
-    };
- 
-    const fmt = (v, prefix = '$') => {
-      if (!v) return null;
-      if (typeof v === 'number') {
-        if (v >= 1000000) return prefix + (v / 1000000).toFixed(1) + 'M';
-        if (v >= 1000) return prefix + Math.round(v / 1000) + 'k';
-        return prefix + v;
-      }
-      return String(v);
-    };
- 
-    const kpiMap = {
-      'Customers Signed': ['customer','client signed','customers signed'],
-      'MRR':              ['mrr','monthly recurring'],
-      'ARR':              ['arr','annual recurring'],
-      'Avg CAC':          ['cac','customer acquisition'],
-      'Avg Deal Size':    ['deal size','avg deal'],
-      'Churn Rate':       ['churn'],
-    };
- 
-    irReport.kpis.forEach(kpi => {
-      const keys = kpiMap[kpi.label];
-      if (keys) {
-        const val = match(keys);
-        if (val) { kpi.value = fmt(val) || kpi.value; updated++; }
-      }
-    });
- 
-    if (statusEl) statusEl.textContent = `${file.name} — ${wb.SheetNames.length} sheet(s)`;
+      });
+      irReport.mrrLabels = mrrLabels;
+      irReport.mrrSeries = mrrSeries;
+    }
+
+    if (statusEl) statusEl.textContent = `${file.name} loaded · ${months.length} columns`;
     if (resultEl) {
       resultEl.style.display = 'block';
-      resultEl.textContent = `✓ Parsed ${file.name} · ${updated} KPIs auto-updated from ${wb.SheetNames.length} sheet(s)`;
+      resultEl.textContent = `✓ Financials updated from ${file.name} · ${rows.length} rows · ${months.length} columns (incl. ${fyColIndices.size} FY column${fyColIndices.size !== 1 ? 's' : ''})`;
     }
- 
-    irRenderEditors();
+
+    irRenderAll();
     irSaveToKV();
-    showToast(`✓ ${updated} values updated from Excel`);
+    showToast(`✓ Financials table updated from ${file.name}`);
   }).catch(e => {
     showToast('Failed to parse Excel: ' + e.message, true);
   });
@@ -8094,7 +8214,7 @@ function irBuildReportPayload() {
     forward: irReport.forward,
   };
 }
- 
+  
 function irGenerateShareURL() {
   const payload = irBuildReportPayload();
   const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
