@@ -1,7 +1,8 @@
-// api/auth.js — Google OAuth handler (multi-user edition)
+// api/auth.js — Google OAuth handler
+// Self-contained: user-store functions are inlined here since users.js no longer exists.
+
 import * as cookie from 'cookie';
 import { SignJWT, jwtVerify } from 'jose';
-import { isAllowed, getUser, updateLastSeen, grantAccess, _setCache } from './users.js';
 import { createClient } from 'redis';
 
 const {
@@ -11,13 +12,13 @@ const {
   ALLOWED_EMAIL,
 } = process.env;
 
-const ADMIN_EMAIL = 'antoine@capquest.io';
-const BASE_URL = process.env.BASE_URL || 'https://command-center-topaz-xi.vercel.app';
-const REDIRECT_URI = `${BASE_URL}/api/auth?action=callback`;
+const ADMIN_EMAIL    = 'antoine@capquest.io';
+const BASE_URL       = process.env.BASE_URL || 'https://command-center-topaz-xi.vercel.app';
+const REDIRECT_URI   = `${BASE_URL}/api/auth?action=callback`;
 const JWT_SECRET_KEY = new TextEncoder().encode(JWT_SECRET || 'change-me');
-const COOKIE_NAME = 'dashboard_session';
+const COOKIE_NAME    = 'dashboard_session';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const KV_KEY = 'users_store';
+const KV_KEY         = 'users_store';
 
 const SCOPES = [
   'openid', 'email', 'profile',
@@ -25,6 +26,7 @@ const SCOPES = [
   'https://www.googleapis.com/auth/calendar.readonly',
 ].join(' ');
 
+// ── JWT helpers ───────────────────────────────────────────────────────────────
 export async function makeJWT(payload) {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
@@ -66,34 +68,115 @@ async function refreshAccessToken(refreshToken) {
   return data.access_token;
 }
 
-// Warm the users cache from Redis before access checks
+// ── User store (inlined from deleted users.js) ────────────────────────────────
+let _cache = null;
+
+function _adminEntry() {
+  return {
+    email: ADMIN_EMAIL.toLowerCase(),
+    name: 'Antoine',
+    role: 'admin',
+    status: 'active',
+    grantedAt: new Date().toISOString(),
+    grantedBy: 'system',
+    lastSeen: null,
+  };
+}
+
+async function _getRedis() {
+  const client = createClient({ url: process.env.REDIS_URL || process.env.KV_URL });
+  client.on('error', () => {});
+  await client.connect();
+  return client;
+}
+
+async function _getStore() {
+  try {
+    const redis = await _getRedis();
+    const raw = await redis.get(KV_KEY);
+    await redis.disconnect();
+    if (raw) {
+      const store = JSON.parse(raw);
+      if (!store[ADMIN_EMAIL.toLowerCase()]) store[ADMIN_EMAIL.toLowerCase()] = _adminEntry();
+      return store;
+    }
+  } catch (e) {
+    console.error('auth.js: getStore error:', e);
+  }
+  return { [ADMIN_EMAIL.toLowerCase()]: _adminEntry() };
+}
+
+async function _saveStore(store) {
+  try {
+    const redis = await _getRedis();
+    await redis.set(KV_KEY, JSON.stringify(store));
+    await redis.disconnect();
+  } catch (e) {
+    console.error('auth.js: saveStore error:', e);
+  }
+}
+
+export function _setCache(store) { _cache = store; }
+
+export function isAllowed(email) {
+  if (!_cache) return email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  const rec = _cache[email?.toLowerCase()];
+  return rec && rec.status === 'active';
+}
+
+export function getUser(email) {
+  return _cache?.[email?.toLowerCase()] || null;
+}
+
+export function grantAccess({ email, name, role = 'member', grantedBy }) {
+  if (!_cache) _cache = {};
+  const key = email.toLowerCase();
+  _cache[key] = {
+    email: key,
+    name: name || key.split('@')[0],
+    role: key === ADMIN_EMAIL.toLowerCase() ? 'admin' : role,
+    status: 'active',
+    grantedAt: new Date().toISOString(),
+    grantedBy,
+    lastSeen: null,
+  };
+  _saveStore(_cache).catch(e => console.error('grantAccess write failed:', e));
+  return _cache[key];
+}
+
+export function updateLastSeen(email) {
+  if (!_cache) return;
+  const key = email?.toLowerCase();
+  if (_cache[key]) {
+    _cache[key].lastSeen = new Date().toISOString();
+    _saveStore(_cache).catch(() => {});
+  }
+}
+
 async function warmUsersCache() {
   try {
-    const client = createClient({ url: process.env.REDIS_URL || process.env.KV_URL });
-    client.on('error', () => {});
-    await client.connect();
-    const raw = await client.get(KV_KEY);
-    await client.disconnect();
-    if (raw) {
-      _setCache(JSON.parse(raw));
-    }
+    const redis = await _getRedis();
+    const raw = await redis.get(KV_KEY);
+    await redis.disconnect();
+    if (raw) _setCache(JSON.parse(raw));
   } catch (e) {
     console.error('auth.js: could not warm users cache:', e);
   }
 }
 
+// ── Main handler ──────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
-  const url = new URL(req.url, `https://${req.headers.host}`);
+  const url    = new URL(req.url, `https://${req.headers.host}`);
   const action = url.searchParams.get('action');
 
   if (action === 'login') {
     const params = new URLSearchParams({
-      client_id: GOOGLE_CLIENT_ID,
-      redirect_uri: REDIRECT_URI,
+      client_id:     GOOGLE_CLIENT_ID,
+      redirect_uri:  REDIRECT_URI,
       response_type: 'code',
-      scope: SCOPES,
-      access_type: 'offline',
-      prompt: 'consent',
+      scope:         SCOPES,
+      access_type:   'offline',
+      prompt:        'consent',
     });
     return res.redirect(302, `https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   }
@@ -107,10 +190,10 @@ export default async function handler(req, res) {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           code,
-          client_id: GOOGLE_CLIENT_ID,
+          client_id:     GOOGLE_CLIENT_ID,
           client_secret: GOOGLE_CLIENT_SECRET,
-          redirect_uri: REDIRECT_URI,
-          grant_type: 'authorization_code',
+          redirect_uri:  REDIRECT_URI,
+          grant_type:    'authorization_code',
         }),
       });
       const tokens = await tokenRes.json();
@@ -119,14 +202,12 @@ export default async function handler(req, res) {
       const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${tokens.access_token}` },
       });
-      const user = await userRes.json();
+      const user  = await userRes.json();
       const email = user.email.toLowerCase();
 
-      // Warm cache from Redis before access check
       await warmUsersCache();
 
-      // ── Access control ──
-      const adminEmail = ADMIN_EMAIL.toLowerCase();
+      const adminEmail      = ADMIN_EMAIL.toLowerCase();
       const isLegacyAllowed = ALLOWED_EMAIL && email === ALLOWED_EMAIL.toLowerCase();
 
       if (email !== adminEmail && !isLegacyAllowed && !isAllowed(email)) {
@@ -141,12 +222,12 @@ export default async function handler(req, res) {
 
       const sessionToken = await makeJWT({
         email,
-        name: user.name,
-        picture: user.picture,
-        access_token: tokens.access_token,
+        name:          user.name,
+        picture:       user.picture,
+        access_token:  tokens.access_token,
         refresh_token: tokens.refresh_token,
-        token_expiry: Date.now() + (tokens.expires_in * 1000),
-        role: email === adminEmail ? 'admin' : (getUser(email)?.role || 'member'),
+        token_expiry:  Date.now() + (tokens.expires_in * 1000),
+        role:          email === adminEmail ? 'admin' : (getUser(email)?.role || 'member'),
       });
 
       res.setHeader('Set-Cookie', setCookieHeader(sessionToken));
@@ -173,10 +254,10 @@ export default async function handler(req, res) {
     }
     updateLastSeen(session.email);
     return res.status(200).json({
-      email: session.email,
-      name: session.name,
-      picture: session.picture,
-      role: session.role || 'member',
+      email:           session.email,
+      name:            session.name,
+      picture:         session.picture,
+      role:            session.role || 'member',
       hasGoogleTokens: !!session.access_token,
     });
   }
