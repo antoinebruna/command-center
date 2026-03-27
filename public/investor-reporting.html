@@ -428,8 +428,19 @@
     grid-template-columns: 1fr 1fr;
     gap: 16px;
     margin-bottom: 24px;
+    align-items: start;
   }
 
+  .geo-grid .chart-card {
+    position: sticky;
+    top: 80px;
+  }
+
+  .geo-grid .chart-wrap {
+    height: auto;
+    min-height: 200px;
+  }
+  
   .geo-card {
     background: var(--white);
     border: 1px solid var(--gray-light);
@@ -1184,7 +1195,7 @@ function initCharts() {
           borderWidth: 2,
         }]
       },
-      options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => '$' + v } } } }
+      options: { ...chartDefaults, maintainAspectRatio: true, aspectRatio: 2, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => '$' + v } } } }
     });
   }
 
