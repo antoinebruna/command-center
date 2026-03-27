@@ -147,8 +147,9 @@ async function handleCalendar(req, res, session) {
     const durationStr = durationMins >= 60
       ? `${Math.floor(durationMins/60)}h${durationMins%60 ? ' '+durationMins%60+'m' : ''}`
       : `${durationMins} min`;
-    const timeStr = isAllDay ? 'All day' : startDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const endTimeStr = isAllDay ? '' : endDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const eventTz = event.start?.timeZone || event.end?.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const timeStr = isAllDay ? 'All day' : startDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: eventTz });
+    const endTimeStr = isAllDay ? '' : endDt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: eventTz });
     const dateKey = `${startDt.getFullYear()}-${String(startDt.getMonth()+1).padStart(2,'0')}-${String(startDt.getDate()).padStart(2,'0')}`;
     const dayLabel = startDt.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
     const attendees = (event.attendees || []).filter(a => !a.self);
