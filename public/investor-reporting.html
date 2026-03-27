@@ -59,24 +59,13 @@
   .topbar-logo {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-family: 'Syne', sans-serif;
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--navy);
-    letter-spacing: -0.4px;
   }
 
-  .topbar-logo .logo-icon {
-    width: 30px; height: 30px;
-    background: linear-gradient(135deg, var(--blue), var(--blue-light));
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 14px;
-    font-weight: 800;
+  .topbar-logo-img {
+    height: 38px;
+    width: auto;
+    display: block;
+    object-fit: contain;
   }
 
   .topbar-meta {
@@ -661,8 +650,7 @@
 <!-- TOPBAR -->
 <header class="topbar">
   <div class="topbar-logo">
-    <div class="logo-icon">CQ</div>
-    CapQuest
+    <img src="CapQuest%20Logo.png" alt="CapQuest" class="topbar-logo-img">
   </div>
   <div class="topbar-meta">
     <span class="report-badge">Investor Report</span>
