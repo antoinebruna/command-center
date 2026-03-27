@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CapQuest — Investor Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --navy: #0f1c3f;
+    --navy2: #162352;
+    --blue: #1a56db;
+    --blue-light: #4a90d9;
+    --blue-pale: #dbeafe;
+    --white: #ffffff;
+    --off-white: #f8faff;
+    --gray: #64748b;
+    --gray-light: #e2e8f0;
+    --gray-pale: #f1f5f9;
+    --green: #10b981;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --text: #1e293b;
+    --text2: #475569;
+    --text3: #94a3b8;
+    --r: 12px;
+    --shadow: 0 4px 24px rgba(15,28,63,0.1);
+    --shadow-lg: 0 12px 48px rgba(15,28,63,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--off-white);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-light);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(15,28,63,0.06);
+  }
+
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.4px;
+  }
+
+  .topbar-logo .logo-icon {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, var(--blue), var(--blue-light));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .report-badge {
+    background: var(--blue-pale);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(26,86,219,0.2);
+  }
+
+  .report-period {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .btn-download {
+    background: var(--navy);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.15s;
+  }
+
+  .btn-download:hover { background: var(--navy2); }
+
+  /* ── PAGE LAYOUT ── */
+  .page-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── COVER SECTION ── */
+  .cover {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 50%, #1a3a7a 100%);
+    border-radius: 20px;
+    padding: 56px 64px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 240px;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(74,144,217,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 30%;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(26,86,219,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cover-left { position: relative; z-index: 1; }
+
+  .cover-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 12px;
+  }
+
+  .cover-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: white;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 16px;
+  }
+
+  .cover-subtitle {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .cover-right {
+    position: relative;
+    z-index: 1;
+    text-align: right;
+  }
+
+  .cover-stat {
+    margin-bottom: 16px;
+  }
+
+  .cover-stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+  }
+
+  .cover-stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 3px;
+  }
+
+  .cover-confidential {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    margin-top: 24px;
+  }
+
+  /* ── SECTION NAV ── */
+  .section-nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--white);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--gray-light);
+    overflow-x: auto;
+  }
+
+  .section-nav-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    background: none;
+    color: var(--text2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .section-nav-btn:hover { background: var(--gray-pale); color: var(--text); }
+  .section-nav-btn.active { background: var(--navy); color: white; }
+
+  /* ── SECTION ── */
+  .report-section {
+    margin-bottom: 40px;
+    display: none;
+  }
+
+  .report-section.visible { display: block; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--blue-pale);
+  }
+
+  .section-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--blue);
+    background: var(--blue-pale);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.3px;
+  }
+
+  /* ── KPI GRID ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: var(--r);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--bar-color, var(--blue));
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .kpi-delta {
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .kpi-delta.up { color: var(--green); }
+  .kpi-delta.down { color: var(--red); }
+  .kpi-delta.neutral { color: var(--text3); }
+
+  /* ── CHART CARDS ── */
+  .chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .chart-card {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: var(--r);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .chart-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+
+  .chart-wrap {
+    height: 200px;
+    position: relative;
+  }
+
+  /* ── FINANCIAL TABLE ── */
+  .fin-table-wrap {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .fin-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--navy);
+  }
+
+  .fin-table-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .fin-table-note {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .fin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    overflow-x: auto;
+    display: block;
+  }
+
+  .fin-table th {
+    background: var(--gray-pale);
+    padding: 8px 12px;
+    text-align: right;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+
+  .fin-table th:first-child { text-align: left; }
+
+  .fin-table td {
+    padding: 8px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--gray-light);
+    color: var(--text2);
+    white-space: nowrap;
+  }
+
+  .fin-table td:first-child { text-align: left; color: var(--text); font-weight: 500; }
+
+  .fin-table tr:last-child td { border-bottom: none; }
+  .fin-table tr.bold td { font-weight: 700; color: var(--navy); background: rgba(219,234,254,0.3); }
+  .fin-table tr.section-sep td { background: var(--gray-pale); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); padding: 6px 12px; }
+  .fin-table .negative { color: var(--red); }
+  .fin-table .positive { color: var(--green); }
+
+  /* ── GEOGRAPHY ── */
+  .geo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .geo-card {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: var(--r);
+    padding: 20px;
+  }
+
+  .geo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray-light);
+  }
+
+  .geo-row:last-child { border-bottom: none; }
+
+  .geo-country {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .geo-bar-wrap {
+    flex: 2;
+    height: 6px;
+    background: var(--gray-pale);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .geo-bar-fill {
+    height: 100%;
+    background: var(--blue);
+    border-radius: 3px;
+  }
+
+  .geo-count {
+    font-size: 12px;
+    color: var(--text2);
+    width: 30px;
+    text-align: right;
+  }
+
+  /* ── TEXT NARRATIVE ── */
+  .narrative-card {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: var(--r);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .narrative-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .narrative-card h3 .num {
+    width: 24px; height: 24px;
+    background: var(--blue);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .narrative-card p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  /* ── FUNDRAISING ── */
+  .raise-card {
+    background: linear-gradient(135deg, var(--navy), var(--navy2));
+    border-radius: var(--r);
+    padding: 32px;
+    color: white;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .raise-stat-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .raise-stat-label {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .raise-progress-wrap {
+    margin-top: 20px;
+  }
+
+  .raise-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 8px;
+  }
+
+  .raise-progress-bar {
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .raise-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #60a5fa, #38bdf8);
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  .raise-terms {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .raise-term {
+    background: rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .raise-term-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .raise-term-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+  }
+
+  /* ── FOOTER ── */
+  .report-footer {
+    text-align: center;
+    padding: 32px 0 0;
+    border-top: 1px solid var(--gray-light);
+    color: var(--text3);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    .topbar, .section-nav, .btn-download { display: none !important; }
+    .report-section { display: block !important; page-break-inside: avoid; }
+    body { background: white; }
+    .page-wrapper { padding: 0; max-width: 100%; }
+    .cover { border-radius: 0; }
+  }
+
+  /* ── LOADING STATE ── */
+  .loading-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--blue-light), var(--blue));
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: 2px;
+    margin-bottom: 24px;
+  }
+
+  @keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ── CONFIDENTIAL BANNER ── */
+  .confidential-banner {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: #ef4444;
+    text-align: center;
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-icon">CQ</div>
+    CapQuest
+  </div>
+  <div class="topbar-meta">
+    <span class="report-badge">Investor Report</span>
+    <span class="report-period" id="report-period-label">Q1 2026</span>
+  </div>
+  <button class="btn-download" onclick="window.print()">
+    ↓ Download PDF
+  </button>
+</header>
+
+<div class="page-wrapper">
+
+  <div class="confidential-banner">
+    🔒 Strictly Private & Confidential — CapQuest © 2026
+  </div>
+
+  <!-- COVER -->
+  <div class="cover" id="cover-section">
+    <div class="cover-left">
+      <div class="cover-label">Investor Reporting</div>
+      <div class="cover-title" id="cover-title">Q1 2026<br>Performance<br>Summary</div>
+      <div class="cover-subtitle" id="cover-subtitle">January — March 2026</div>
+    </div>
+    <div class="cover-right">
+      <div class="cover-stat">
+        <div class="cover-stat-value" id="cover-arr">$113k</div>
+        <div class="cover-stat-label">ARR</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-value" id="cover-mrr">$9.5k</div>
+        <div class="cover-stat-label">MRR</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-value" id="cover-customers">42</div>
+        <div class="cover-stat-label">Customers</div>
+      </div>
+      <div class="cover-confidential">Strictly Private & Confidential</div>
+    </div>
+  </div>
+
+  <!-- SECTION NAV -->
+  <nav class="section-nav" id="section-nav"></nav>
+
+  <!-- ── SECTION: KEY METRICS ── -->
+  <div class="report-section" id="sec-metrics">
+    <div class="section-header">
+      <span class="section-tag">Company Overview</span>
+      <span class="section-title">Sales Metrics</span>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid">
+      <!-- populated by JS -->
+    </div>
+
+    <div class="geo-grid">
+      <div class="chart-card">
+        <div class="chart-card-title">MRR Growth</div>
+        <div class="chart-wrap">
+          <canvas id="chart-mrr"></canvas>
+        </div>
+      </div>
+      <div class="geo-card">
+        <div class="chart-card-title" style="font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px">Customer Geography</div>
+        <div id="geo-list">
+          <!-- populated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION: FINANCIALS ── -->
+  <div class="report-section" id="sec-financials">
+    <div class="section-header">
+      <span class="section-tag">Financials</span>
+      <span class="section-title">P&amp;L Summary</span>
+    </div>
+
+    <div class="fin-table-wrap">
+      <div class="fin-table-header">
+        <span class="fin-table-title">Monthly Financial Summary (USD$)</span>
+        <span class="fin-table-note">All amounts in USD</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="fin-table" id="fin-table">
+          <!-- populated by JS -->
+        </table>
+      </div>
+    </div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-card-title">Revenue vs Expenses</div>
+        <div class="chart-wrap">
+          <canvas id="chart-rev-exp"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">EBITDA Trend</div>
+        <div class="chart-wrap">
+          <canvas id="chart-ebitda"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECTION: GTM ── -->
+  <div class="report-section" id="sec-gtm">
+    <div class="section-header">
+      <span class="section-tag">Go-To-Market</span>
+      <span class="section-title">Sales &amp; Distribution</span>
+    </div>
+    <div id="gtm-content">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- ── SECTION: PRODUCT ── -->
+  <div class="report-section" id="sec-product">
+    <div class="section-header">
+      <span class="section-tag">Product</span>
+      <span class="section-title">Milestones &amp; Roadmap</span>
+    </div>
+    <div id="product-content">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- ── SECTION: FUNDRAISING ── -->
+  <div class="report-section" id="sec-fundraising">
+    <div class="section-header">
+      <span class="section-tag">Fundraising</span>
+      <span class="section-title">SAFE Round Update</span>
+    </div>
+
+    <div class="raise-card" id="raise-card">
+      <div>
+        <div class="raise-stat-label">Amount Committed</div>
+        <div class="raise-stat-big" id="raise-committed">$1.75M</div>
+        <div class="raise-progress-wrap">
+          <div class="raise-progress-label">
+            <span id="raise-pct-label">87.5% of target</span>
+            <span id="raise-target-label">$2M target</span>
+          </div>
+          <div class="raise-progress-bar">
+            <div class="raise-progress-fill" id="raise-bar" style="width:87.5%"></div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:16px" id="raise-investors-label">13 investors committed</div>
+      </div>
+      <div class="raise-terms">
+        <div class="raise-term">
+          <div class="raise-term-label">Instrument</div>
+          <div class="raise-term-value">SAFE</div>
+        </div>
+        <div class="raise-term">
+          <div class="raise-term-label">Post-Money Cap</div>
+          <div class="raise-term-value" id="raise-cap">$10M</div>
+        </div>
+        <div class="raise-term">
+          <div class="raise-term-label">Discount</div>
+          <div class="raise-term-value" id="raise-discount">20%</div>
+        </div>
+        <div class="raise-term">
+          <div class="raise-term-label">Round Size</div>
+          <div class="raise-term-value" id="raise-size">$2M</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="fundraising-narrative"></div>
+  </div>
+
+  <!-- ── SECTION: LOOKING FORWARD ── -->
+  <div class="report-section" id="sec-forward">
+    <div class="section-header">
+      <span class="section-tag">Looking Forward</span>
+      <span class="section-title">2026 Objectives</span>
+    </div>
+    <div id="forward-content">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="report-footer">
+    CapQuest © 2026 · Strictly Private &amp; Confidential<br>
+    This document contains confidential and proprietary information of CapQuest. It is intended solely for the named recipient(s).
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// REPORT DATA — populated from URL params or defaults
+// ═══════════════════════════════════════════════════════
+
+// Read data from URL hash (encoded JSON) or use defaults from 2025 report
+function loadReportData() {
+  try {
+    const hash = window.location.hash.slice(1);
+    if (hash) return JSON.parse(decodeURIComponent(atob(hash)));
+  } catch(e) { /* use defaults */ }
+  return getDefaultData();
+}
+
+function getDefaultData() {
+  return {
+    meta: {
+      title: "Q1 2026",
+      subtitle: "January — March 2026",
+      period: "Q1 2026",
+    },
+    cover: {
+      arr: "$113k",
+      mrr: "$9.5k",
+      customers: "42",
+    },
+    sections: ['metrics', 'financials', 'gtm', 'product', 'fundraising', 'forward'],
+    kpis: [
+      { label: "Customers Signed", value: "42", delta: "+12 QoQ", dir: "up", color: "#1a56db" },
+      { label: "MRR", value: "$9.5k", delta: "+18% MoM", dir: "up", color: "#10b981" },
+      { label: "ARR", value: "$113k", delta: "Run-rate", dir: "neutral", color: "#6366f1" },
+      { label: "Avg CAC", value: "$199", delta: "0.89mo payback", dir: "up", color: "#f59e0b" },
+      { label: "Avg Deal Size", value: "$224", delta: "7-day cycle", dir: "neutral", color: "#8b5cf6" },
+      { label: "Churn Rate", value: "2.38%", delta: "Improving", dir: "up", color: "#10b981" },
+    ],
+    geography: [
+      { country: "UAE", count: 25, total: 42 },
+      { country: "France", count: 9, total: 42 },
+      { country: "Brazil", count: 2, total: 42 },
+      { country: "India", count: 2, total: 42 },
+      { country: "KSA", count: 1, total: 42 },
+      { country: "UK", count: 1, total: 42 },
+      { country: "USA", count: 1, total: 42 },
+    ],
+    financials: {
+      months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "FY"],
+      rows: [
+        { label: "Sales", values: ["-","-","-","-","180","360","1,260","4,944","5,292","8,578","8,938","3,961","29,552"], bold: true },
+        { label: "Direct Expenses", values: ["(16,984)","(16,999)","(17,093)","(14,998)","(14,451)","(17,157)","(7,593)","(3,362)","(3,524)","(3,819)","(3,844)","(3,961)","(123,782)"] },
+        { label: "Gross Profit", values: ["(16,984)","(16,999)","(17,093)","(14,998)","(14,451)","(16,977)","(7,233)","(2,102)","1,420","1,473","4,734","4,977","(94,230)"], bold: true },
+        { label: "Personnel", values: ["(10,000)","(10,000)","(10,750)","(11,500)","(11,500)","(11,500)","(14,500)","(13,922)","(16,016)","(16,846)","(17,937)","(19,247)","(163,718)"] },
+        { label: "Commercial", values: ["(79)","(183)","(79)","(79)","-","(306)","(850)","-","(159)","(3,573)","(5,544)","(4,469)","(19,740)"] },
+        { label: "G&A", values: ["(193)","(3,591)","(3,024)","(315)","(2,847)","(803)","(1,191)","(394)","(42,595)","(4,236)","(510)","(2,626)","(62,324)"] },
+        { label: "EBITDA", values: ["(28,019)","(31,537)","(31,709)","(27,666)","(29,585)","(30,375)","(24,573)","(17,212)","(58,148)","(23,891)","(20,050)","(22,160)","(349,435)"], bold: true },
+        { label: "Net Profit", values: ["(28,033)","(31,582)","(31,739)","(27,677)","(29,615)","(30,402)","(24,605)","(17,233)","(58,246)","(24,054)","(20,089)","(22,222)","(349,916)"], bold: true },
+      ]
+    },
+    mrrSeries: [0, 0, 0, 0, 180, 360, 1260, 4944, 5292, 8578, 8938, 9500],
+    mrrLabels: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    gtm: {
+      learnings: [
+        "Once the demo is booked, sales can be completed quickly — but onboarding needs to be improved",
+        "Core ICP: Series A+ companies with complex ownership structures",
+        "Relationships & connections are a major success factor in conversion",
+      ],
+      pipeline: { clients: 250, value: "$673,000", target: 500 },
+    },
+    product: {
+      released: ["Scenario Modeling","Stakeholder Holdings View","Events History Ledger","Guest Users","Payment Flow Optimization","Multiple Emails Association","Perks & Partnerships"],
+      roadmap: ["DocuSign integration & legal workflows","Cap table sharing & privacy controls","Portfolio Management module","Investor Reporting & real-time dashboards","Legal Templates Library","CapQuest Knowledge Base"],
+    },
+    fundraising: {
+      committed: "$1.75M",
+      target: "$2M",
+      pct: 87.5,
+      investors: 13,
+      cap: "$10M",
+      discount: "20%",
+      narrative: "Our fundraising strategy has prioritized investors who can actively contribute beyond capital by supporting CapQuest across key business verticals such as sales, marketing, and business development. Key investors include Kushal Shah (Ex-head of CVC at e&), Oraseya Capital (VC arm of DIEZ / Dubai), Henrik Peter Bærentsen (Fusion42), and Sheikh Ahmed Al-Maktoum.",
+    },
+    forward: {
+      commercial: [
+        "Existing pipeline: 250 qualified clients with $673k annualized value",
+        "2026 target: 500 active clients",
+        "Initiate automated lead generation across Europe and new markets",
+        "Split pipeline between product-led and sales-led growth tracks",
+      ],
+      accelerators: [
+        "SANDBOX by Oraseya Capital — Phase 2 advancement confirmed",
+        "MBRIF (Mohammed Bin Rashid Innovation Fund) — kicked off January 2026",
+        "Endeavor program — confirmed entry for 2026",
+      ],
+    },
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+const SECTION_LABELS = {
+  metrics: "Key Metrics",
+  financials: "Financials",
+  gtm: "GTM",
+  product: "Product",
+  fundraising: "Fundraising",
+  forward: "2026 Outlook",
+};
+
+let currentSection = null;
+let reportData = null;
+
+function init() {
+  reportData = loadReportData();
+  renderCover();
+  renderNav();
+  renderKPIs();
+  renderGeo();
+  renderFinTable();
+  renderGTM();
+  renderProduct();
+  renderFundraising();
+  renderForward();
+  showSection(reportData.sections[0]);
+  initCharts();
+}
+
+function renderCover() {
+  const d = reportData;
+  if (d.meta) {
+    document.getElementById('cover-title').innerHTML = (d.meta.title || 'Q1 2026').replace(' ', '<br>') + '<br>Performance<br>Summary';
+    document.getElementById('cover-subtitle').textContent = d.meta.subtitle || '';
+    document.getElementById('report-period-label').textContent = d.meta.period || '';
+  }
+  if (d.cover) {
+    document.getElementById('cover-arr').textContent = d.cover.arr || '';
+    document.getElementById('cover-mrr').textContent = d.cover.mrr || '';
+    document.getElementById('cover-customers').textContent = d.cover.customers || '';
+  }
+}
+
+function renderNav() {
+  const nav = document.getElementById('section-nav');
+  nav.innerHTML = reportData.sections.map(s =>
+    `<button class="section-nav-btn" id="nav-${s}" onclick="showSection('${s}')">${SECTION_LABELS[s] || s}</button>`
+  ).join('');
+}
+
+function showSection(secId) {
+  document.querySelectorAll('.report-section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.section-nav-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('sec-' + secId);
+  if (panel) panel.classList.add('visible');
+  const btn = document.getElementById('nav-' + secId);
+  if (btn) btn.classList.add('active');
+  currentSection = secId;
+}
+
+function renderKPIs() {
+  const grid = document.getElementById('kpi-grid');
+  if (!grid || !reportData.kpis) return;
+  grid.innerHTML = reportData.kpis.map(k => `
+    <div class="kpi-card" style="--bar-color:${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-delta ${k.dir || 'neutral'}">${k.dir==='up'?'↑':k.dir==='down'?'↓':''}${k.delta}</div>
+    </div>`).join('');
+}
+
+function renderGeo() {
+  const list = document.getElementById('geo-list');
+  if (!list || !reportData.geography) return;
+  const maxCount = Math.max(...reportData.geography.map(g => g.count));
+  list.innerHTML = reportData.geography.map(g => {
+    const pct = Math.round((g.count / maxCount) * 100);
+    return `<div class="geo-row">
+      <span class="geo-country">${g.country}</span>
+      <div class="geo-bar-wrap"><div class="geo-bar-fill" style="width:${pct}%"></div></div>
+      <span class="geo-count">${g.count}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderFinTable() {
+  const tbl = document.getElementById('fin-table');
+  if (!tbl || !reportData.financials) return;
+  const { months, rows } = reportData.financials;
+  let html = `<thead><tr>
+    <th style="position:sticky;left:0;background:var(--gray-pale);z-index:2">Line Item</th>
+    ${months.map(m => `<th>${m}</th>`).join('')}
+  </tr></thead><tbody>`;
+  rows.forEach(row => {
+    const isNeg = (v) => v && v.startsWith('(');
+    const cls = row.bold ? 'bold' : '';
+    html += `<tr class="${cls}">
+      <td style="position:sticky;left:0;background:${row.bold?'rgba(219,234,254,0.3)':'var(--white)'};">${row.label}</td>
+      ${row.values.map(v => `<td class="${isNeg(v)?'negative':v&&v!=='-'&&!v.startsWith('(')?'positive':''}">${v}</td>`).join('')}
+    </tr>`;
+  });
+  html += '</tbody>';
+  tbl.innerHTML = html;
+}
+
+function renderGTM() {
+  const el = document.getElementById('gtm-content');
+  if (!el || !reportData.gtm) return;
+  const g = reportData.gtm;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div>
+        <div class="narrative-card">
+          <h3>Key Learnings</h3>
+          ${(g.learnings||[]).map((l,i) => `
+            <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-light);align-items:flex-start">
+              <div class="num" style="width:24px;height:24px;background:var(--blue);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${i+1}</div>
+              <p style="font-size:13px;color:var(--text2)">${l}</p>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="narrative-card">
+          <h3>Commercial Pipeline</h3>
+          <div style="margin-bottom:16px">
+            <div style="font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--navy);line-height:1">${g.pipeline?.clients || 250}</div>
+            <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Existing qualified clients</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="background:var(--blue-pale);border-radius:8px;padding:14px">
+              <div style="font-size:18px;font-weight:700;color:var(--navy)">${g.pipeline?.value || '$673,000'}</div>
+              <div style="font-size:11px;color:var(--gray);margin-top:2px">Pipeline value (annualized)</div>
+            </div>
+            <div style="background:var(--gray-pale);border-radius:8px;padding:14px">
+              <div style="font-size:18px;font-weight:700;color:var(--navy)">${g.pipeline?.target || 500}</div>
+              <div style="font-size:11px;color:var(--gray);margin-top:2px">2026 client target</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderProduct() {
+  const el = document.getElementById('product-content');
+  if (!el || !reportData.product) return;
+  const p = reportData.product;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="narrative-card">
+        <h3>Released in 2025</h3>
+        ${(p.released||[]).map(f => `
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
+            <span style="color:var(--green);font-size:14px">✓</span>
+            <span style="font-size:13px;color:var(--text)">${f}</span>
+          </div>`).join('')}
+      </div>
+      <div class="narrative-card">
+        <h3>2026 Roadmap Highlights</h3>
+        ${(p.roadmap||[]).map(f => `
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
+            <span style="color:var(--blue);font-size:14px">→</span>
+            <span style="font-size:13px;color:var(--text)">${f}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function renderFundraising() {
+  const d = reportData.fundraising;
+  if (!d) return;
+  if (d.committed) document.getElementById('raise-committed').textContent = d.committed;
+  if (d.pct !== undefined) {
+    document.getElementById('raise-bar').style.width = d.pct + '%';
+    document.getElementById('raise-pct-label').textContent = d.pct + '% of target';
+  }
+  if (d.target) document.getElementById('raise-target-label').textContent = d.target + ' target';
+  if (d.investors) document.getElementById('raise-investors-label').textContent = d.investors + ' investors committed';
+  if (d.cap) document.getElementById('raise-cap').textContent = d.cap;
+  if (d.discount) document.getElementById('raise-discount').textContent = d.discount;
+  if (d.target) document.getElementById('raise-size').textContent = d.target;
+
+  const narrativeEl = document.getElementById('fundraising-narrative');
+  if (narrativeEl && d.narrative) {
+    narrativeEl.innerHTML = `<div class="narrative-card"><p>${d.narrative}</p></div>`;
+  }
+}
+
+function renderForward() {
+  const el = document.getElementById('forward-content');
+  if (!el || !reportData.forward) return;
+  const f = reportData.forward;
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="narrative-card">
+        <h3>Commercial Objectives</h3>
+        ${(f.commercial||[]).map((c,i) => `
+          <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray-light);align-items:flex-start">
+            <span style="color:var(--blue);font-size:18px;line-height:1">◆</span>
+            <span style="font-size:13px;color:var(--text)">${c}</span>
+          </div>`).join('')}
+      </div>
+      <div class="narrative-card">
+        <h3>Accelerator Programs</h3>
+        ${(f.accelerators||[]).map(a => `
+          <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--gray-light);align-items:flex-start">
+            <span style="color:var(--green);font-size:14px">✓</span>
+            <span style="font-size:13px;color:var(--text)">${a}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════
+function initCharts() {
+  const chartDefaults = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+      y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+    }
+  };
+
+  // MRR Growth
+  const mrrCtx = document.getElementById('chart-mrr');
+  if (mrrCtx && reportData.mrrSeries) {
+    new Chart(mrrCtx, {
+      type: 'line',
+      data: {
+        labels: reportData.mrrLabels,
+        datasets: [{
+          data: reportData.mrrSeries,
+          borderColor: '#1a56db',
+          backgroundColor: 'rgba(26,86,219,0.08)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#1a56db',
+          borderWidth: 2,
+        }]
+      },
+      options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => '$' + v } } } }
+    });
+  }
+
+  // Revenue vs Expenses (bar)
+  const revCtx = document.getElementById('chart-rev-exp');
+  if (revCtx && reportData.financials) {
+    const months = reportData.financials.months.slice(0, -1); // exclude FY
+    const salesRow = reportData.financials.rows.find(r => r.label === 'Sales');
+    const expRow = reportData.financials.rows.find(r => r.label === 'Direct Expenses');
+    const parseVal = v => {
+      if (!v || v === '-') return 0;
+      const n = v.replace(/[,()\s]/g, '');
+      return parseFloat(n) * (v.startsWith('(') ? -1 : 1);
+    };
+    const salesData = salesRow?.values.slice(0,-1).map(parseVal) || [];
+    const expData = expRow?.values.slice(0,-1).map(v => Math.abs(parseVal(v))) || [];
+    new Chart(revCtx, {
+      type: 'bar',
+      data: {
+        labels: months,
+        datasets: [
+          { label: 'Revenue', data: salesData, backgroundColor: 'rgba(26,86,219,0.7)', borderRadius: 4 },
+          { label: 'Direct Costs', data: expData, backgroundColor: 'rgba(239,68,68,0.4)', borderRadius: 4 },
+        ]
+      },
+      options: { ...chartDefaults, plugins: { legend: { display: true, position: 'top', labels: { color: '#64748b', font: { size: 10 } } } } }
+    });
+  }
+
+  // EBITDA trend (line)
+  const ebtCtx = document.getElementById('chart-ebitda');
+  if (ebtCtx && reportData.financials) {
+    const months = reportData.financials.months.slice(0,-1);
+    const ebtRow = reportData.financials.rows.find(r => r.label === 'EBITDA');
+    const parseVal = v => {
+      if (!v || v === '-') return 0;
+      const n = v.replace(/[,()\s]/g, '');
+      return parseFloat(n) * (v.startsWith('(') ? -1 : 1);
+    };
+    const ebtData = ebtRow?.values.slice(0,-1).map(parseVal) || [];
+    new Chart(ebtCtx, {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [{
+          data: ebtData,
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245,158,11,0.08)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointBackgroundColor: '#f59e0b',
+          borderWidth: 2,
+        }]
+      },
+      options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => '$' + v } } } }
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
