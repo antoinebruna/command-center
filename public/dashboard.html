@@ -7760,14 +7760,14 @@ function irEditorMetrics() {
     <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px">Customer Geography</div>
       ${irReport.geography.map((g,i) => `
-        <div style="display:grid;grid-template-columns:100px 60px auto;gap:8px;align-items:center;margin-bottom:6px">
+        <div style="display:grid;grid-template-columns:140px 80px 32px;gap:8px;align-items:center;margin-bottom:6px">
           <input value="${g.country}" placeholder="Country"
             style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%"
             oninput="irReport.geography[${i}].country=this.value;irSaveToKV()">
           <input value="${g.count}" type="number" min="0" placeholder="Count"
             style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%"
             oninput="irReport.geography[${i}].count=parseInt(this.value)||0;irSaveToKV()">
-          <button class="todo-action-btn danger" onclick="irReport.geography.splice(${i},1);irRenderEditors()">✕</button>
+          <button class="todo-action-btn danger" style="width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0" onclick="irReport.geography.splice(${i},1);irSaveToKV();irRenderEditors()">✕</button>
         </div>`).join('')}
       <button class="btn" style="font-size:12px;margin-top:4px" onclick="irReport.geography.push({country:'New',count:1,total:42});irRenderEditors()">+ Add country</button>
     </div>
@@ -7777,21 +7777,21 @@ function irEditorMetrics() {
       <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5">
         Add one row per month. The chart axes scale automatically to your data.
       </div>
-      <div style="display:grid;grid-template-columns:120px 140px auto;gap:6px;margin-bottom:6px">
+      <div style="display:grid;grid-template-columns:120px 140px 32px;gap:6px;margin-bottom:6px">
         <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Month label</span>
         <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">MRR value ($)</span>
         <span></span>
       </div>
       <div id="ir-mrr-rows">
         ${(irReport.mrrSeries || []).map((val, i) => `
-          <div style="display:grid;grid-template-columns:120px 140px auto;gap:6px;margin-bottom:6px;align-items:center">
+          <div style="display:grid;grid-template-columns:120px 140px 32px;gap:6px;margin-bottom:6px;align-items:center">
             <input value="${irReport.mrrLabels?.[i] || ''}" placeholder="e.g. Jan"
               style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;width:100%"
               oninput="irReport.mrrLabels[${i}]=this.value;irUpdateMrrChart()">
             <input value="${val}" type="number" min="0" placeholder="0"
               style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-family:var(--font-body);font-size:12px;outline:none;width:100%"
               oninput="irReport.mrrSeries[${i}]=parseFloat(this.value)||0;irUpdateMrrChart()">
-            <button class="todo-action-btn danger" onclick="irReport.mrrSeries.splice(${i},1);irReport.mrrLabels.splice(${i},1);irSaveToKV();irRenderEditors()">✕</button>
+            <button class="todo-action-btn danger" style="width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0" onclick="irReport.mrrSeries.splice(${i},1);irReport.mrrLabels.splice(${i},1);irSaveToKV();irRenderEditors()">✕</button>
           </div>`).join('')}
       </div>
       <button class="btn" style="font-size:12px;margin-top:6px" onclick="irReport.mrrSeries.push(0);irReport.mrrLabels.push('');irSaveToKV();irRenderEditors()">+ Add month</button>
