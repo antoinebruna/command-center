@@ -1,7 +1,8 @@
 import * as cookie from 'cookie';
 import { jwtVerify } from 'jose';
 import { createClient } from 'redis';
-import { del, handleUpload } from '@vercel/blob';
+import { del } from '@vercel/blob';
+import { handleUpload } from '@vercel/blob/client';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // SHARED UTILITIES
