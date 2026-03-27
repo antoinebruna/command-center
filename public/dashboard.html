@@ -1713,6 +1713,160 @@
     color: var(--text3);
     margin-bottom: 14px;
   }
+
+  /* ── SECTION ITEM in manager list ── */
+  .ir-sec-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    margin-bottom: 6px;
+    cursor: grab;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .ir-sec-item:hover { border-color: var(--border2); }
+  .ir-sec-item.active { border-color: var(--accent); background: rgba(108,99,255,0.06); }
+  .ir-sec-item-drag { font-size: 12px; color: var(--text3); cursor: grab; }
+  .ir-sec-item-label { flex: 1; font-size: 13px; color: var(--text); font-weight: 500; }
+  .ir-sec-item-toggle {
+    width: 32px; height: 18px;
+    background: var(--bg4);
+    border-radius: 9px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .ir-sec-item-toggle.on { background: var(--accent); }
+  .ir-sec-item-toggle::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: white;
+    top: 2px; left: 2px;
+    transition: transform 0.2s;
+  }
+  .ir-sec-item-toggle.on::after { transform: translateX(14px); }
+ 
+  /* ── SECTION EDITOR CARD ── */
+  .ir-editor-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .ir-editor-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--bg3);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .ir-editor-title {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .ir-editor-chevron {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text3);
+    transition: transform 0.15s;
+  }
+  .ir-editor-chevron.open { transform: rotate(90deg); }
+  .ir-editor-body {
+    padding: 16px;
+    display: none;
+  }
+  .ir-editor-body.open { display: block; }
+ 
+  /* ── FORM FIELD ── */
+  .ir-field {
+    margin-bottom: 12px;
+  }
+  .ir-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    margin-bottom: 5px;
+  }
+  .ir-field input, .ir-field textarea, .ir-field select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--r2);
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .ir-field input:focus, .ir-field textarea:focus { border-color: var(--accent); }
+  .ir-field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+ 
+  /* ── KPI ROW ── */
+  .ir-kpi-row {
+    display: grid;
+    grid-template-columns: 2fr 1.5fr 1.5fr 60px auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ir-kpi-row input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 12px;
+    outline: none;
+    width: 100%;
+  }
+  .ir-kpi-row input:focus { border-color: var(--accent); }
+  .ir-kpi-color { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+ 
+  /* ── SECTION TYPE PICKER ── */
+  .ir-sec-type-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .ir-sec-type-card:hover { border-color: var(--accent); background: rgba(108,99,255,0.06); }
+  .ir-sec-type-icon { font-size: 22px; margin-bottom: 6px; }
+  .ir-sec-type-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .ir-sec-type-desc { font-size: 10px; color: var(--text3); }
+ 
+  /* ── ARCHIVE CARD ── */
+  .ir-archive-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.15s;
+  }
+  .ir-archive-card:hover { border-color: var(--border2); }
 </style>
 </head>
 <body>
@@ -1772,13 +1926,17 @@
       <span class="nav-icon">⬡</span><span class="nav-label"> LinkedIn</span>
     </div>
     <div class="nav-item" onclick="showPanel('lincal', this)">
-      <span class="nav-icon">◫</span><span class="nav-label"> Post Calendar</span>
+      <span class="nav-icon">✹</span><span class="nav-label"> Post Calendar</span>
     </div>
-
-    <div class="sidebar-section-label">Settings</div>
     <div class="nav-item" onclick="showPanel('dataroom', this)">
       <span class="nav-icon">◫</span><span class="nav-label"> Data Room</span>
       <span class="nav-badge" id="dataroom-badge" style="display:none"></span>
+    </div>
+
+    <div class="sidebar-section-label">Investor Relations</div>
+    <div class="nav-item" id="nav-investor" style="display:none" onclick="showPanel('investor', this)">
+      <span class="nav-icon">📈</span><span class="nav-label"> Investor Reports</span>
+      <span class="nav-badge" id="investor-badge" style="display:none"></span>
     </div>
     
     <div class="sidebar-section-label">Settings</div>
@@ -2906,6 +3064,165 @@
       </div>
     </div>
 
+  <!-- ════════════════════════════════════════════════════════════════
+  PANEL HTML — paste after panel-dataroom closing div
+  ════════════════════════════════════════════════════════════════ -->
+    <div class="panel" id="panel-investor">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Investor Reports</div>
+          <div class="page-subtitle" id="investor-subtitle">Build, manage and share investor-grade reports</div>
+        </div>
+        <div class="page-actions">
+          <button class="btn" onclick="irOpenArchive()">📁 Archive</button>
+          <button class="btn btn-primary" onclick="irNewReport()">+ New Report</button>
+        </div>
+      </div>
+ 
+  <!-- TABS -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="ir-tab-builder" onclick="irShowTab('builder')">⚙ Builder</button>
+    <button class="tab-btn" id="ir-tab-preview" onclick="irShowTab('preview')">👁 Preview</button>
+    <button class="tab-btn" id="ir-tab-archive" onclick="irShowTab('archive')">📁 Archive</button>
+  </div>
+ 
+  <!-- ═══ TAB: BUILDER ═══ -->
+  <div class="tab-panel active" id="ir-tab-panel-builder">
+ 
+    <!-- Report meta bar -->
+    <div class="card" style="margin-bottom:16px;padding:16px 20px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:12px;align-items:end">
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">Report Title</label>
+          <input id="ir-title" type="text" value="Q1 2026 Investor Report"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">Period Label</label>
+          <input id="ir-period" type="text" value="Q1 2026"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">Subtitle</label>
+          <input id="ir-subtitle-field" type="text" value="January — March 2026"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">Confidential Level</label>
+          <select id="ir-confidential" style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer">
+            <option value="strict">Strictly Confidential</option>
+            <option value="confidential">Confidential</option>
+            <option value="public">Public</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="irPreviewReport()" style="white-space:nowrap;padding:9px 16px">
+            👁 Preview →
+          </button>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- Section manager + Excel upload row -->
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start">
+ 
+      <!-- Left: section manager -->
+      <div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:12px 16px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <span style="font-family:var(--font-head);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2)">Report Sections</span>
+            <span style="font-size:11px;color:var(--text3)">Drag to reorder</span>
+          </div>
+          <div id="ir-section-list" style="padding:8px">
+            <!-- section items rendered by JS -->
+          </div>
+          <div style="padding:10px 12px;border-top:1px solid var(--border)">
+            <button class="btn" onclick="irAddSection()" style="width:100%;font-size:12px">+ Add section</button>
+          </div>
+        </div>
+ 
+        <!-- Excel upload -->
+        <div class="card" style="margin-top:12px">
+          <div class="card-header">
+            <span class="card-title">Data Source</span>
+            <span id="ir-excel-status" style="font-size:11px;color:var(--text3)">No file</span>
+          </div>
+          <div id="ir-excel-drop"
+            onclick="document.getElementById('ir-excel-input').click()"
+            style="border:2px dashed var(--border2);border-radius:var(--r2);padding:20px;text-align:center;cursor:pointer;transition:border-color 0.15s"
+            onmouseenter="this.style.borderColor='var(--accent)'"
+            onmouseleave="this.style.borderColor='var(--border2)'">
+            <div style="font-size:20px;margin-bottom:6px">📊</div>
+            <div style="font-size:12px;color:var(--text3)">Upload Q1 2026 Excel</div>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px">.xlsx · auto-populates KPIs & financials</div>
+          </div>
+          <input id="ir-excel-input" type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="irHandleExcel(this)">
+          <div id="ir-excel-parse-result" style="display:none;margin-top:10px;font-size:12px;color:var(--accent3)"></div>
+        </div>
+      </div>
+ 
+      <!-- Right: section editors -->
+      <div id="ir-section-editors">
+        <!-- rendered by JS based on active sections -->
+      </div>
+ 
+    </div>
+  </div>
+ 
+  <!-- ═══ TAB: PREVIEW ═══ -->
+  <div class="tab-panel" id="ir-tab-panel-preview">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <div style="font-size:13px;color:var(--text2)">Live preview of your report. Share the link or download as PDF.</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="irCopyShareLink()" id="ir-copy-link-btn">🔗 Copy share link</button>
+        <button class="btn btn-primary" onclick="irOpenFullPreview()">↗ Open full preview</button>
+        <button class="btn btn-success" onclick="irSaveToArchive()">💾 Save to archive</button>
+      </div>
+    </div>
+ 
+    <!-- Share link card -->
+    <div id="ir-share-link-card" style="display:none;margin-bottom:16px;background:rgba(108,99,255,0.06);border:1px solid rgba(108,99,255,0.2);border-radius:var(--r);padding:12px 16px">
+      <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);margin-bottom:6px">🔗 Shareable link generated</div>
+      <div id="ir-share-link-text" style="font-size:12px;color:var(--text2);font-family:monospace;background:var(--bg4);border-radius:6px;padding:8px 12px;word-break:break-all;margin-bottom:8px"></div>
+      <div style="font-size:11px;color:var(--text3)">This link opens a clean investor-facing report page. The data is encoded in the URL — no backend needed.</div>
+    </div>
+ 
+    <!-- Iframe preview -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;height:680px">
+      <div style="background:var(--bg3);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;gap:6px;align-items:center">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--red)"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--accent4)"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--green)"></div>
+        <div style="flex:1;background:var(--bg4);border-radius:4px;padding:4px 10px;font-size:11px;color:var(--text3);margin:0 12px" id="ir-preview-url-bar">investor-report-view.html</div>
+      </div>
+      <iframe id="ir-preview-iframe" src="about:blank" style="width:100%;height:calc(100% - 36px);border:none;background:white"></iframe>
+    </div>
+  </div>
+ 
+  <!-- ═══ TAB: ARCHIVE ═══ -->
+  <div class="tab-panel" id="ir-tab-panel-archive">
+    <div id="ir-archive-list">
+      <div style="color:var(--text3);font-size:13px;padding:20px 0">No reports saved yet. Build and save a report to see it here.</div>
+    </div>
+  </div>
+</div>
+ 
+ 
+<!-- ════════════════════════════════════════════════════════════════
+  ADD SECTION MODAL
+════════════════════════════════════════════════════════════════ -->
+<div id="ir-add-section-modal" class="modal-overlay">
+  <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:28px;width:480px;max-width:95vw;position:relative">
+    <button onclick="closeIrAddSection()" style="position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer">✕</button>
+    <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:20px;color:var(--text)">Add Section</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="ir-section-picker">
+      <!-- section type cards rendered by JS -->
+    </div>
+  </div>
+</div>
+    
     <!-- ═══════════════════════════════════════════════════════════
          ADMIN PANEL — User Access Management
     ═══════════════════════════════════════════════════════════ -->
@@ -3037,6 +3354,10 @@
 // NAVIGATION
 // ═══════════════════════════════════════════════════
 function showPanel(id, navEl) {
+  if (id === 'investor' && currentUser?.email?.toLowerCase() !== 'antoine@capquest.io') {
+    showToast('Access restricted', true);
+    return;
+  }
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   const panel = document.getElementById('panel-' + id);
@@ -3052,6 +3373,7 @@ function showPanel(id, navEl) {
   if (id === 'dataroom' && !_drLoaded) loadDataRoom();
   if (id === 'dataroom' && _drLoaded) drRender();
   if (id === 'admin') loadAdminUsers();
+  if (id === 'investor' && !_irLoaded) loadInvestorReporting();
 }
 
 // ═══════════════════════════════════════════════════
@@ -6055,6 +6377,10 @@ window.addEventListener("DOMContentLoaded", async () => {
   const ok = await checkAuth();
   if (!ok) return;
 
+  if (currentUser?.email?.toLowerCase() === 'antoine@capquest.io') {
+    document.getElementById('nav-investor').style.display = 'flex';
+  }
+
   // Restore sidebar collapse state
   if (localStorage.getItem('sidebarCollapsed') === 'true') {
     document.querySelector('.shell').classList.add('sidebar-collapsed');
@@ -7159,6 +7485,652 @@ function renderDashMissedPosts() {
 document.getElementById('li-publish-modal-overlay')?.addEventListener('click', function(e) {
   if (e.target === this) closeLiPublishModal();
 });
+
+// ═══════════════════════════════════════════════════════
+// INVESTOR REPORTING MODULE
+// ═══════════════════════════════════════════════════════
+ 
+// Default section definitions
+const IR_SECTION_TYPES = {
+  metrics:     { icon: '📊', name: 'Key Metrics',    desc: 'KPI cards + geography' },
+  financials:  { icon: '💰', name: 'Financials',     desc: 'P&L table + charts' },
+  gtm:         { icon: '🎯', name: 'Go-To-Market',   desc: 'Sales learnings + pipeline' },
+  product:     { icon: '🚀', name: 'Product',        desc: 'Released + roadmap' },
+  fundraising: { icon: '💼', name: 'Fundraising',    desc: 'SAFE round update' },
+  forward:     { icon: '🔭', name: '2026 Outlook',   desc: 'Objectives + programs' },
+  custom:      { icon: '✏️', name: 'Custom Section', desc: 'Free-text narrative' },
+};
+ 
+let irReport = {
+  id: null,
+  meta: { title: 'Q1 2026 Investor Report', period: 'Q1 2026', subtitle: 'January — March 2026', confidential: 'strict' },
+  sections: [
+    { id: 'metrics',     type: 'metrics',     enabled: true,  expanded: true  },
+    { id: 'financials',  type: 'financials',  enabled: true,  expanded: false },
+    { id: 'gtm',         type: 'gtm',         enabled: true,  expanded: false },
+    { id: 'product',     type: 'product',     enabled: true,  expanded: false },
+    { id: 'fundraising', type: 'fundraising', enabled: true,  expanded: false },
+    { id: 'forward',     type: 'forward',     enabled: true,  expanded: false },
+  ],
+  kpis: [
+    { label: 'Customers Signed', value: '42',    delta: '+12 QoQ',     dir: 'up',      color: '#1a56db' },
+    { label: 'MRR',              value: '$9.5k', delta: '+18% MoM',    dir: 'up',      color: '#10b981' },
+    { label: 'ARR',              value: '$113k', delta: 'Run-rate',    dir: 'neutral', color: '#6366f1' },
+    { label: 'Avg CAC',          value: '$199',  delta: '0.89mo payback', dir: 'up',  color: '#f59e0b' },
+    { label: 'Avg Deal Size',    value: '$224',  delta: '7-day cycle', dir: 'neutral', color: '#8b5cf6' },
+    { label: 'Churn Rate',       value: '2.38%', delta: 'Improving',  dir: 'up',      color: '#10b981' },
+  ],
+  geography: [
+    { country: 'UAE', count: 25, total: 42 },
+    { country: 'France', count: 9, total: 42 },
+    { country: 'Brazil', count: 2, total: 42 },
+    { country: 'India', count: 2, total: 42 },
+    { country: 'KSA', count: 1, total: 42 },
+    { country: 'UK', count: 1, total: 42 },
+    { country: 'USA', count: 1, total: 42 },
+  ],
+  mrrSeries: [0,0,0,0,180,360,1260,4944,5292,8578,8938,9500],
+  mrrLabels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  financials: {
+    months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','FY'],
+    rows: [
+      { label: 'Sales', values: ['-','-','-','-','180','360','1,260','4,944','5,292','8,578','8,938','3,961','29,552'], bold: true },
+      { label: 'Direct Expenses', values: ['(16,984)','(16,999)','(17,093)','(14,998)','(14,451)','(17,157)','(7,593)','(3,362)','(3,524)','(3,819)','(3,844)','(3,961)','(123,782)'] },
+      { label: 'Gross Profit', values: ['(16,984)','(16,999)','(17,093)','(14,998)','(14,451)','(16,977)','(7,233)','(2,102)','1,420','1,473','4,734','4,977','(94,230)'], bold: true },
+      { label: 'Personnel', values: ['(10,000)','(10,000)','(10,750)','(11,500)','(11,500)','(11,500)','(14,500)','(13,922)','(16,016)','(16,846)','(17,937)','(19,247)','(163,718)'] },
+      { label: 'Commercial', values: ['(79)','(183)','(79)','(79)','-','(306)','(850)','-','(159)','(3,573)','(5,544)','(4,469)','(19,740)'] },
+      { label: 'G&A', values: ['(193)','(3,591)','(3,024)','(315)','(2,847)','(803)','(1,191)','(394)','(42,595)','(4,236)','(510)','(2,626)','(62,324)'] },
+      { label: 'EBITDA', values: ['(28,019)','(31,537)','(31,709)','(27,666)','(29,585)','(30,375)','(24,573)','(17,212)','(58,148)','(23,891)','(20,050)','(22,160)','(349,435)'], bold: true },
+      { label: 'Net Profit', values: ['(28,033)','(31,582)','(31,739)','(27,677)','(29,615)','(30,402)','(24,605)','(17,233)','(58,246)','(24,054)','(20,089)','(22,222)','(349,916)'], bold: true },
+    ]
+  },
+  gtm: {
+    learnings: [
+      'Once the demo is booked, sales can be completed quickly — but onboarding needs to be improved',
+      'Core ICP: Series A+ companies with complex ownership structures',
+      'Relationships & connections are a major success factor in conversion',
+    ],
+    pipeline: { clients: 250, value: '$673,000', target: 500 },
+  },
+  product: {
+    released: ['Scenario Modeling','Stakeholder Holdings View','Events History Ledger','Guest Users','Payment Flow Optimization','Multiple Emails Association','Perks & Partnerships'],
+    roadmap: ['DocuSign integration & legal workflows','Cap table sharing & privacy controls','Portfolio Management module','Investor Reporting & real-time dashboards','Legal Templates Library'],
+  },
+  fundraising: {
+    committed: '$1.75M', target: '$2M', pct: 87.5, investors: 13,
+    cap: '$10M', discount: '20%',
+    narrative: 'Our fundraising strategy has prioritized investors who can actively contribute beyond capital. Key investors include Kushal Shah (Ex-head of CVC at e&), Oraseya Capital (VC arm of DIEZ / Dubai), Henrik Peter Bærentsen (Fusion42), and Sheikh Ahmed Al-Maktoum.',
+  },
+  forward: {
+    commercial: [
+      'Existing pipeline: 250 qualified clients with $673k annualized value',
+      '2026 target: 500 active clients',
+      'Initiate automated lead generation across Europe and new markets',
+      'Split pipeline between product-led and sales-led growth tracks',
+    ],
+    accelerators: [
+      'SANDBOX by Oraseya Capital — Phase 2 advancement confirmed',
+      'MBRIF (Mohammed Bin Rashid Innovation Fund) — kicked off January 2026',
+      'Endeavor program — confirmed entry for 2026',
+    ],
+  },
+};
+ 
+let irArchive = [];
+let _irLoaded = false;
+let _irSaveTimer = null;
+ 
+// ── INIT ──
+async function loadInvestorReporting() {
+  if (currentUser?.email?.toLowerCase() !== 'antoine@capquest.io') {
+    showToast('Access restricted', true);
+    showPanel('overview', document.querySelector('[onclick*="overview"]'));
+    return;
+  }
+  try {
+    const res = await fetch('/api/investor-reports');
+    if (res.ok) {
+      const d = await res.json();
+      if (d.draft) irReport = { ...irReport, ...d.draft };
+      irArchive = d.archive || [];
+    }
+  } catch(e) { /* use defaults */ }
+  _irLoaded = true;
+  irRenderAll();
+}
+ 
+function irSaveToKV() {
+  if (_irSaveTimer) clearTimeout(_irSaveTimer);
+  _irSaveTimer = setTimeout(async () => {
+    try {
+      await fetch('/api/investor-reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft: irReport, archive: irArchive }),
+      });
+    } catch(e) { console.error('Could not save investor report', e); }
+  }, 1000);
+}
+ 
+// ── RENDER ALL ──
+function irRenderAll() {
+  irSyncMetaFromFields();
+  irRenderSectionList();
+  irRenderEditors();
+  irRenderArchive();
+  // Update subtitle
+  const sub = document.getElementById('investor-subtitle');
+  if (sub) sub.textContent = `${irArchive.length} saved report${irArchive.length !== 1 ? 's' : ''} · ${irReport.sections.filter(s=>s.enabled).length} sections active`;
+  // Badge
+  const badge = document.getElementById('investor-badge');
+  if (badge) { badge.textContent = irArchive.length; badge.style.display = irArchive.length ? 'inline-block' : 'none'; }
+}
+ 
+function irSyncMetaFromFields() {
+  const t = document.getElementById('ir-title');
+  const p = document.getElementById('ir-period');
+  const s = document.getElementById('ir-subtitle-field');
+  if (t) irReport.meta.title = t.value;
+  if (p) irReport.meta.period = p.value;
+  if (s) irReport.meta.subtitle = s.value;
+}
+ 
+// ── SECTION LIST ──
+function irRenderSectionList() {
+  const list = document.getElementById('ir-section-list');
+  if (!list) return;
+  list.innerHTML = irReport.sections.map((sec, i) => {
+    const def = IR_SECTION_TYPES[sec.type] || IR_SECTION_TYPES.custom;
+    return `<div class="ir-sec-item ${sec.enabled ? 'active' : ''}" id="ir-secitem-${sec.id}"
+      onclick="irToggleSectionActive('${sec.id}')">
+      <span class="ir-sec-item-drag">⠿</span>
+      <span style="font-size:14px">${def.icon}</span>
+      <span class="ir-sec-item-label">${sec.label || def.name}</span>
+      <div class="ir-sec-item-toggle ${sec.enabled ? 'on' : ''}" onclick="event.stopPropagation();irToggleSection('${sec.id}')"></div>
+    </div>`;
+  }).join('');
+}
+ 
+function irToggleSection(secId) {
+  const sec = irReport.sections.find(s => s.id === secId);
+  if (sec) { sec.enabled = !sec.enabled; irRenderSectionList(); irSaveToKV(); }
+}
+ 
+function irToggleSectionActive(secId) {
+  const sec = irReport.sections.find(s => s.id === secId);
+  if (sec) {
+    sec.expanded = !sec.expanded;
+    irRenderSectionList();
+    irRenderEditors();
+  }
+}
+ 
+// ── SECTION EDITORS ──
+function irRenderEditors() {
+  const container = document.getElementById('ir-section-editors');
+  if (!container) return;
+  container.innerHTML = irReport.sections
+    .filter(s => s.enabled)
+    .map(sec => irRenderEditor(sec))
+    .join('');
+}
+ 
+function irRenderEditor(sec) {
+  const def = IR_SECTION_TYPES[sec.type] || IR_SECTION_TYPES.custom;
+  const isOpen = sec.expanded;
+ 
+  let bodyHtml = '';
+ 
+  switch(sec.type) {
+    case 'metrics':
+      bodyHtml = irEditorMetrics();
+      break;
+    case 'financials':
+      bodyHtml = irEditorFinancials();
+      break;
+    case 'gtm':
+      bodyHtml = irEditorGTM();
+      break;
+    case 'product':
+      bodyHtml = irEditorProduct();
+      break;
+    case 'fundraising':
+      bodyHtml = irEditorFundraising();
+      break;
+    case 'forward':
+      bodyHtml = irEditorForward();
+      break;
+    case 'custom':
+      bodyHtml = irEditorCustom(sec);
+      break;
+    default:
+      bodyHtml = `<div style="color:var(--text3);font-size:13px">No editor for this section type.</div>`;
+  }
+ 
+  return `<div class="ir-editor-card">
+    <div class="ir-editor-header" onclick="irToggleSectionActive('${sec.id}')">
+      <span style="font-size:14px">${def.icon}</span>
+      <span class="ir-editor-title">${sec.label || def.name}</span>
+      <span style="font-size:11px;color:var(--accent3)">${sec.enabled ? 'Active' : 'Hidden'}</span>
+      <span class="ir-editor-chevron ${isOpen ? 'open' : ''}">▶</span>
+    </div>
+    <div class="ir-editor-body ${isOpen ? 'open' : ''}">${bodyHtml}</div>
+  </div>`;
+}
+ 
+function irEditorMetrics() {
+  const kpis = irReport.kpis;
+  const kpiRows = kpis.map((k, i) => `
+    <div class="ir-kpi-row">
+      <input value="${k.label}" placeholder="Label" oninput="irReport.kpis[${i}].label=this.value;irSaveToKV()">
+      <input value="${k.value}" placeholder="Value" oninput="irReport.kpis[${i}].value=this.value;irSaveToKV()">
+      <input value="${k.delta}" placeholder="Delta text" oninput="irReport.kpis[${i}].delta=this.value;irSaveToKV()">
+      <input type="color" value="${k.color}" class="ir-kpi-color" oninput="irReport.kpis[${i}].color=this.value;irSaveToKV()">
+      <button class="todo-action-btn danger" onclick="irReport.kpis.splice(${i},1);irRenderEditors()">✕</button>
+    </div>`).join('');
+ 
+  return `
+    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">KPI cards displayed at the top of the report. Edit values or upload Excel to auto-populate.</div>
+    <div style="display:grid;grid-template-columns:2fr 1.5fr 1.5fr 60px auto;gap:6px;margin-bottom:6px">
+      <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Label</span>
+      <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Value</span>
+      <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Delta</span>
+      <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Color</span>
+      <span></span>
+    </div>
+    ${kpiRows}
+    <button class="btn" style="font-size:12px;margin-top:4px" onclick="irReport.kpis.push({label:'New KPI',value:'—',delta:'',dir:'neutral',color:'#6c63ff'});irRenderEditors()">+ Add KPI</button>
+    <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px">Customer Geography</div>
+      ${irReport.geography.map((g,i) => `
+        <div style="display:grid;grid-template-columns:100px 60px auto;gap:8px;align-items:center;margin-bottom:6px">
+          <input value="${g.country}" placeholder="Country" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%" oninput="irReport.geography[${i}].country=this.value;irSaveToKV()">
+          <input value="${g.count}" type="number" min="0" placeholder="Count" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--text);font-size:12px;outline:none;width:100%" oninput="irReport.geography[${i}].count=parseInt(this.value)||0;irSaveToKV()">
+          <button class="todo-action-btn danger" onclick="irReport.geography.splice(${i},1);irRenderEditors()">✕</button>
+        </div>`).join('')}
+      <button class="btn" style="font-size:12px;margin-top:4px" onclick="irReport.geography.push({country:'New',count:1,total:42});irRenderEditors()">+ Add country</button>
+    </div>`;
+}
+ 
+function irEditorFinancials() {
+  return `
+    <div style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:12px">
+      Financial data is pulled from your uploaded Excel file. The P&L table is pre-populated from the 2025 investor report.<br>
+      Upload a new Excel file to update the numbers.
+    </div>
+    <div style="background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.2);border-radius:var(--r2);padding:10px 14px;font-size:12px;color:var(--accent3)">
+      ✓ 2025 FY financials loaded (12 months + FY column)
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn" style="font-size:12px" onclick="document.getElementById('ir-excel-input').click()">↑ Upload new Excel to replace data</button>
+    </div>`;
+}
+ 
+function irEditorGTM() {
+  const g = irReport.gtm;
+  return `
+    <div class="ir-field">
+      <label>Key Learnings (one per line)</label>
+      <textarea oninput="irReport.gtm.learnings=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(g.learnings||[]).join('\n')}</textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="ir-field">
+        <label>Pipeline Clients</label>
+        <input type="number" value="${g.pipeline?.clients||250}" oninput="irReport.gtm.pipeline.clients=parseInt(this.value)||0;irSaveToKV()">
+      </div>
+      <div class="ir-field">
+        <label>Pipeline Value</label>
+        <input type="text" value="${g.pipeline?.value||'$673,000'}" oninput="irReport.gtm.pipeline.value=this.value;irSaveToKV()">
+      </div>
+      <div class="ir-field">
+        <label>2026 Target Clients</label>
+        <input type="number" value="${g.pipeline?.target||500}" oninput="irReport.gtm.pipeline.target=parseInt(this.value)||0;irSaveToKV()">
+      </div>
+    </div>`;
+}
+ 
+function irEditorProduct() {
+  const p = irReport.product;
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="ir-field">
+        <label>Features Released (one per line)</label>
+        <textarea style="min-height:140px" oninput="irReport.product.released=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(p.released||[]).join('\n')}</textarea>
+      </div>
+      <div class="ir-field">
+        <label>2026 Roadmap (one per line)</label>
+        <textarea style="min-height:140px" oninput="irReport.product.roadmap=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(p.roadmap||[]).join('\n')}</textarea>
+      </div>
+    </div>`;
+}
+ 
+function irEditorFundraising() {
+  const f = irReport.fundraising;
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="ir-field">
+        <label>Committed</label>
+        <input value="${f.committed||'$1.75M'}" oninput="irReport.fundraising.committed=this.value;irSaveToKV()">
+      </div>
+      <div class="ir-field">
+        <label>Target</label>
+        <input value="${f.target||'$2M'}" oninput="irReport.fundraising.target=this.value;irSaveToKV()">
+      </div>
+      <div class="ir-field">
+        <label>Post-Money Cap</label>
+        <input value="${f.cap||'$10M'}" oninput="irReport.fundraising.cap=this.value;irSaveToKV()">
+      </div>
+      <div class="ir-field">
+        <label>Discount</label>
+        <input value="${f.discount||'20%'}" oninput="irReport.fundraising.discount=this.value;irSaveToKV()">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="ir-field">
+        <label>% Progress (0-100)</label>
+        <input type="number" min="0" max="100" value="${f.pct||87.5}" oninput="irReport.fundraising.pct=parseFloat(this.value)||0;irSaveToKV()">
+      </div>
+      <div class="ir-field">
+        <label>Total Investors</label>
+        <input type="number" value="${f.investors||13}" oninput="irReport.fundraising.investors=parseInt(this.value)||0;irSaveToKV()">
+      </div>
+    </div>
+    <div class="ir-field">
+      <label>Narrative / Strategy Description</label>
+      <textarea oninput="irReport.fundraising.narrative=this.value;irSaveToKV()">${f.narrative||''}</textarea>
+    </div>`;
+}
+ 
+function irEditorForward() {
+  const f = irReport.forward;
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="ir-field">
+        <label>Commercial Objectives (one per line)</label>
+        <textarea style="min-height:120px" oninput="irReport.forward.commercial=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(f.commercial||[]).join('\n')}</textarea>
+      </div>
+      <div class="ir-field">
+        <label>Accelerator Programs (one per line)</label>
+        <textarea style="min-height:120px" oninput="irReport.forward.accelerators=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(f.accelerators||[]).join('\n')}</textarea>
+      </div>
+    </div>`;
+}
+ 
+function irEditorCustom(sec) {
+  return `
+    <div class="ir-field">
+      <label>Section Title</label>
+      <input value="${sec.label||'Custom Section'}" oninput="const s=irReport.sections.find(x=>x.id==='${sec.id}');if(s)s.label=this.value;irSaveToKV()">
+    </div>
+    <div class="ir-field">
+      <label>Content (HTML supported)</label>
+      <textarea style="min-height:120px" oninput="const s=irReport.sections.find(x=>x.id==='${sec.id}');if(s)s.content=this.value;irSaveToKV()">${sec.content||''}</textarea>
+    </div>`;
+}
+ 
+// ── ADD SECTION ──
+function irAddSection() {
+  const modal = document.getElementById('ir-add-section-modal');
+  if (!modal) return;
+  const picker = document.getElementById('ir-section-picker');
+  if (picker) {
+    picker.innerHTML = Object.entries(IR_SECTION_TYPES).map(([type, def]) => `
+      <div class="ir-sec-type-card" onclick="irPickSection('${type}')">
+        <div class="ir-sec-type-icon">${def.icon}</div>
+        <div class="ir-sec-type-name">${def.name}</div>
+        <div class="ir-sec-type-desc">${def.desc}</div>
+      </div>`).join('');
+  }
+  modal.classList.add('open');
+}
+ 
+function irPickSection(type) {
+  const def = IR_SECTION_TYPES[type];
+  irReport.sections.push({
+    id: type + '_' + Date.now(),
+    type,
+    label: def.name,
+    enabled: true,
+    expanded: true,
+    content: '',
+  });
+  closeIrAddSection();
+  irRenderAll();
+  irSaveToKV();
+}
+ 
+function closeIrAddSection() {
+  document.getElementById('ir-add-section-modal')?.classList.remove('open');
+}
+ 
+document.getElementById('ir-add-section-modal')?.addEventListener('click', function(e) {
+  if (e.target === this) closeIrAddSection();
+});
+ 
+// ── EXCEL PARSING ──
+function irHandleExcel(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const resultEl = document.getElementById('ir-excel-parse-result');
+  const statusEl = document.getElementById('ir-excel-status');
+  showToast(`Parsing ${file.name}…`);
+ 
+  file.arrayBuffer().then(ab => {
+    const wb = XLSX.read(ab, { type: 'array' });
+    const sheets = {};
+    wb.SheetNames.forEach(n => {
+      sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { defval: '' });
+    });
+ 
+    let updated = 0;
+ 
+    // Try to find KPI values across all sheets
+    const allRows = [];
+    wb.SheetNames.forEach(n => sheets[n].forEach(r => allRows.push(r)));
+    const kvMap = {};
+    allRows.forEach(row => {
+      const vals = Object.values(row);
+      for (let i = 0; i < vals.length - 1; i++) {
+        if (typeof vals[i] === 'string' && vals[i].length > 1) {
+          kvMap[vals[i].toLowerCase().trim()] = vals[i + 1];
+        }
+      }
+    });
+ 
+    const match = keys => {
+      for (const k of keys) {
+        for (const label of Object.keys(kvMap)) {
+          if (label.includes(k)) return kvMap[label];
+        }
+      }
+      return null;
+    };
+ 
+    const fmt = (v, prefix = '$') => {
+      if (!v) return null;
+      if (typeof v === 'number') {
+        if (v >= 1000000) return prefix + (v / 1000000).toFixed(1) + 'M';
+        if (v >= 1000) return prefix + Math.round(v / 1000) + 'k';
+        return prefix + v;
+      }
+      return String(v);
+    };
+ 
+    const kpiMap = {
+      'Customers Signed': ['customer','client signed','customers signed'],
+      'MRR':              ['mrr','monthly recurring'],
+      'ARR':              ['arr','annual recurring'],
+      'Avg CAC':          ['cac','customer acquisition'],
+      'Avg Deal Size':    ['deal size','avg deal'],
+      'Churn Rate':       ['churn'],
+    };
+ 
+    irReport.kpis.forEach(kpi => {
+      const keys = kpiMap[kpi.label];
+      if (keys) {
+        const val = match(keys);
+        if (val) { kpi.value = fmt(val) || kpi.value; updated++; }
+      }
+    });
+ 
+    if (statusEl) statusEl.textContent = `${file.name} — ${wb.SheetNames.length} sheet(s)`;
+    if (resultEl) {
+      resultEl.style.display = 'block';
+      resultEl.textContent = `✓ Parsed ${file.name} · ${updated} KPIs auto-updated from ${wb.SheetNames.length} sheet(s)`;
+    }
+ 
+    irRenderEditors();
+    irSaveToKV();
+    showToast(`✓ ${updated} values updated from Excel`);
+  }).catch(e => {
+    showToast('Failed to parse Excel: ' + e.message, true);
+  });
+}
+ 
+// ── PREVIEW + SHARE ──
+function irBuildReportPayload() {
+  irSyncMetaFromFields();
+  return {
+    meta: irReport.meta,
+    cover: {
+      arr:       irReport.kpis.find(k => k.label === 'ARR')?.value || '—',
+      mrr:       irReport.kpis.find(k => k.label === 'MRR')?.value || '—',
+      customers: irReport.kpis.find(k => k.label === 'Customers Signed')?.value || '—',
+    },
+    sections: irReport.sections.filter(s => s.enabled).map(s => s.type),
+    kpis: irReport.kpis,
+    geography: irReport.geography,
+    financials: irReport.financials,
+    mrrSeries: irReport.mrrSeries,
+    mrrLabels: irReport.mrrLabels,
+    gtm: irReport.gtm,
+    product: irReport.product,
+    fundraising: irReport.fundraising,
+    forward: irReport.forward,
+  };
+}
+ 
+function irGenerateShareURL() {
+  const payload = irBuildReportPayload();
+  const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+  // Use investor-report-view.html relative to current page
+  const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-report-view.html';
+  return base + '#' + encoded;
+}
+ 
+function irPreviewReport() {
+  irShowTab('preview');
+  const url = irGenerateShareURL();
+  const iframe = document.getElementById('ir-preview-iframe');
+  const urlBar = document.getElementById('ir-preview-url-bar');
+  if (iframe) iframe.src = url;
+  if (urlBar) urlBar.textContent = url.split('#')[0];
+}
+ 
+function irOpenFullPreview() {
+  const url = irGenerateShareURL();
+  window.open(url, '_blank');
+}
+ 
+function irCopyShareLink() {
+  const url = irGenerateShareURL();
+  navigator.clipboard.writeText(url).then(() => {
+    const card = document.getElementById('ir-share-link-card');
+    const linkText = document.getElementById('ir-share-link-text');
+    const btn = document.getElementById('ir-copy-link-btn');
+    if (card) card.style.display = 'block';
+    if (linkText) linkText.textContent = url;
+    if (btn) { btn.textContent = '✓ Copied!'; setTimeout(() => btn.textContent = '🔗 Copy share link', 2500); }
+    showToast('Share link copied to clipboard ✓');
+  });
+}
+ 
+// ── ARCHIVE ──
+function irSaveToArchive() {
+  irSyncMetaFromFields();
+  const entry = {
+    id: 'ir_' + Date.now(),
+    title: irReport.meta.title,
+    period: irReport.meta.period,
+    savedAt: new Date().toISOString(),
+    url: irGenerateShareURL(),
+    sections: irReport.sections.filter(s => s.enabled).length,
+    kpisCount: irReport.kpis.length,
+  };
+  irArchive.unshift(entry);
+  irSaveToKV();
+  irRenderArchive();
+  irShowTab('archive');
+  showToast('✓ Report saved to archive');
+  // Update badge
+  const badge = document.getElementById('investor-badge');
+  if (badge) { badge.textContent = irArchive.length; badge.style.display = 'inline-block'; }
+}
+ 
+function irRenderArchive() {
+  const el = document.getElementById('ir-archive-list');
+  if (!el) return;
+  if (!irArchive.length) {
+    el.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:20px 0">No reports saved yet.</div>';
+    return;
+  }
+  el.innerHTML = irArchive.map((r, i) => `
+    <div class="ir-archive-card">
+      <div style="width:40px;height:40px;border-radius:10px;background:rgba(26,86,219,0.1);border:1px solid rgba(26,86,219,0.2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📊</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px">${r.title}</div>
+        <div style="font-size:12px;color:var(--text3)">${r.period} · ${r.sections} sections · saved ${timeAgo(r.savedAt)}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button class="btn" style="font-size:12px;padding:6px 12px" onclick="window.open('${r.url}','_blank')">↗ View</button>
+        <button class="btn" style="font-size:12px;padding:6px 12px" onclick="irCopyArchiveLink(${i})">🔗 Copy link</button>
+        <button class="btn btn-danger" style="font-size:12px;padding:6px 12px" onclick="irDeleteArchive(${i})">✕</button>
+      </div>
+    </div>`).join('');
+}
+ 
+function irCopyArchiveLink(i) {
+  const url = irArchive[i]?.url;
+  if (!url) return;
+  navigator.clipboard.writeText(url).then(() => showToast('Link copied ✓'));
+}
+ 
+function irDeleteArchive(i) {
+  if (!confirm('Remove this report from archive?')) return;
+  irArchive.splice(i, 1);
+  irSaveToKV();
+  irRenderArchive();
+}
+ 
+function irOpenArchive() { irShowTab('archive'); }
+ 
+function irNewReport() {
+  if (!confirm('Start a new report? Your current draft will be saved.')) return;
+  irSaveToArchive();
+  irReport.meta = { title: 'Q' + Math.ceil(new Date().getMonth()/3) + ' ' + new Date().getFullYear() + ' Investor Report', period: '', subtitle: '', confidential: 'strict' };
+  irReport.id = null;
+  const t = document.getElementById('ir-title');
+  const p = document.getElementById('ir-period');
+  const s = document.getElementById('ir-subtitle-field');
+  if (t) t.value = irReport.meta.title;
+  if (p) p.value = '';
+  if (s) s.value = '';
+  irRenderAll();
+  irShowTab('builder');
+}
+ 
+// ── TABS ──
+function irShowTab(tabId) {
+  ['builder','preview','archive'].forEach(id => {
+    document.getElementById(`ir-tab-panel-${id}`)?.classList.remove('active');
+    const btn = document.getElementById(`ir-tab-${id}`);
+    if (btn) btn.classList.remove('active');
+  });
+  document.getElementById(`ir-tab-panel-${tabId}`)?.classList.add('active');
+  document.getElementById(`ir-tab-${tabId}`)?.classList.add('active');
+  if (tabId === 'preview') irPreviewReport();
+}
+  
 </script>
 </body>
 </html>
