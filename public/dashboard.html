@@ -7588,22 +7588,37 @@ async function loadInvestorReporting() {
     return;
   }
   try {
-    const res = await fetch('/api/router');
+    const res = await fetch('/api/investor-reports');
     if (res.ok) {
       const d = await res.json();
-      if (d.draft) irReport = { ...irReport, ...d.draft };
+      if (d.draft) {
+        irReport = d.draft;  // Full replace — no shallow merge
+      }
       irArchive = d.archive || [];
     }
-  } catch(e) { /* use defaults */ }
+  } catch(e) {
+    showToast('Could not load report data — showing defaults', true);
+  }
+
+  // Sync input fields to whatever was loaded
+  const t = document.getElementById('ir-title');
+  const p = document.getElementById('ir-period');
+  const s = document.getElementById('ir-subtitle-field');
+  const c = document.getElementById('ir-confidential');
+  if (t) t.value = irReport.meta?.title || '';
+  if (p) p.value = irReport.meta?.period || '';
+  if (s) s.value = irReport.meta?.subtitle || '';
+  if (c) c.value = irReport.meta?.confidential || 'strict';
+
   _irLoaded = true;
   irRenderAll();
 }
- 
+  
 function irSaveToKV() {
   if (_irSaveTimer) clearTimeout(_irSaveTimer);
   _irSaveTimer = setTimeout(async () => {
     try {
-      await fetch('/api/router', {
+      await fetch('/api/investor-reports', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ draft: irReport, archive: irArchive }),
