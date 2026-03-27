@@ -1037,26 +1037,83 @@ function renderGeo() {
   }).join('');
 }
 
+let _finViewMode = 'fy'; // 'fy' | 'all'
+
 function renderFinTable() {
   const tbl = document.getElementById('fin-table');
+  const wrap = document.getElementById('fin-table-wrap');
   if (!tbl || !reportData.financials) return;
-  const { months, rows } = reportData.financials;
+  const { months, rows, fyColIndices } = reportData.financials;
+  const fySet = new Set(fyColIndices || []);
+
+  // If no FY columns detected, fall back to showing all
+  const hasFY = fySet.size > 0;
+
+  // Insert view toggle above table if not already there
+  let toggleBar = document.getElementById('fin-view-toggle');
+  if (!toggleBar && hasFY) {
+    toggleBar = document.createElement('div');
+    toggleBar.id = 'fin-view-toggle';
+    toggleBar.style.cssText = 'display:flex;gap:6px;padding:8px 20px;background:var(--navy);border-bottom:1px solid rgba(255,255,255,0.1)';
+    toggleBar.innerHTML = `
+      <button onclick="setFinView('fy')" id="fvbtn-fy"
+        style="font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.15);color:white;cursor:pointer;font-family:inherit">
+        FY only
+      </button>
+      <button onclick="setFinView('all')" id="fvbtn-all"
+        style="font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;font-family:inherit">
+        Month by month
+      </button>`;
+    const header = document.querySelector('.fin-table-header');
+    if (header && header.parentNode) header.parentNode.insertBefore(toggleBar, header.nextSibling);
+  }
+
+  // Determine which columns to show
+  const visibleCols = months.map((lbl, i) => ({ i, lbl, isFY: fySet.has(i) }))
+    .filter(c => !hasFY || _finViewMode === 'all' || c.isFY);
+
   let html = `<thead><tr>
     <th style="position:sticky;left:0;background:var(--gray-pale);z-index:2">Line Item</th>
-    ${months.map(m => `<th>${m}</th>`).join('')}
+    ${visibleCols.map(c =>
+      `<th style="${c.isFY ? 'color:var(--blue);font-weight:700;background:var(--blue-pale);' : ''}">${c.lbl}</th>`
+    ).join('')}
   </tr></thead><tbody>`;
+
   rows.forEach(row => {
     const isNeg = (v) => v && v.startsWith('(');
     const cls = row.bold ? 'bold' : '';
     html += `<tr class="${cls}">
-      <td style="position:sticky;left:0;background:${row.bold?'rgba(219,234,254,0.3)':'var(--white)'};">${row.label}</td>
-      ${row.values.map(v => `<td class="${isNeg(v)?'negative':v&&v!=='-'&&!v.startsWith('(')?'positive':''}">${v}</td>`).join('')}
+      <td style="position:sticky;left:0;background:${row.bold ? 'rgba(219,234,254,0.3)' : 'var(--white)'};">${row.label}</td>
+      ${visibleCols.map(c => {
+        const v = row.values[c.i] !== undefined ? row.values[c.i] : '-';
+        return `<td class="${isNeg(v) ? 'negative' : v && v !== '-' && !v.startsWith('(') ? 'positive' : ''}"
+          style="${c.isFY ? 'background:rgba(219,234,254,0.15);font-weight:600;' : ''}">${v}</td>`;
+      }).join('')}
     </tr>`;
   });
+
   html += '</tbody>';
   tbl.innerHTML = html;
+  updateFinViewButtons();
 }
 
+function setFinView(v) {
+  _finViewMode = v;
+  renderFinTable();
+}
+
+function updateFinViewButtons() {
+  const fy  = document.getElementById('fvbtn-fy');
+  const all = document.getElementById('fvbtn-all');
+  if (!fy || !all) return;
+  if (_finViewMode === 'fy') {
+    fy.style.cssText  = 'font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.15);color:white;cursor:pointer;font-family:inherit';
+    all.style.cssText = 'font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;font-family:inherit';
+  } else {
+    fy.style.cssText  = 'font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.5);cursor:pointer;font-family:inherit';
+    all.style.cssText = 'font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.15);color:white;cursor:pointer;font-family:inherit';
+  }
+}
 function renderGTM() {
   const el = document.getElementById('gtm-content');
   if (!el || !reportData.gtm) return;
