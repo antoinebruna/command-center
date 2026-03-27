@@ -462,7 +462,7 @@ async function handleDataroom(req, res, userEmail, url) {
     const item = data.items.find(i => i.id === itemId);
     if (!item) return res.status(404).json({ error: 'Item not found' });
     if (item.type === 'upload' && item.blobUrl) {
-      try { await del(item.blobUrl); } catch {}
+      try { const { del: _del } = await import('@vercel/blob'); await _del(item.blobUrl); } catch {}
     }
     data.items = data.items.filter(i => i.id !== itemId);
     await redis.set(DATAROOM_KEY, JSON.stringify(data));
@@ -483,6 +483,7 @@ async function handleDataroom(req, res, userEmail, url) {
 // ── /api/dataroom-upload ──────────────────────────────────────────────────────
 async function handleDataroomUpload(req, res, userEmail) {
   try {
+    const { handleUpload } = await import('@vercel/blob/client');
     const body = parseBody(req);
     const jsonResponse = await handleUpload({
       body,
