@@ -8019,14 +8019,19 @@ function irGenerateShareURL() {
 }
  
 function irPreviewReport() {
-  irShowTab('preview');
   const url = irGenerateShareURL();
   const iframe = document.getElementById('ir-preview-iframe');
   const urlBar = document.getElementById('ir-preview-url-bar');
+  document.getElementById('ir-tab-panel-builder')?.classList.remove('active');
+  document.getElementById('ir-tab-panel-preview')?.classList.add('active');
+  document.getElementById('ir-tab-panel-archive')?.classList.remove('active');
+  document.getElementById('ir-tab-builder')?.classList.remove('active');
+  document.getElementById('ir-tab-preview')?.classList.add('active');
+  document.getElementById('ir-tab-archive')?.classList.remove('active');
   if (iframe) iframe.src = url;
   if (urlBar) urlBar.textContent = url.split('#')[0];
 }
- 
+  
 function irOpenFullPreview() {
   const url = irGenerateShareURL();
   window.open(url, '_blank');
