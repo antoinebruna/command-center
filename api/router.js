@@ -85,7 +85,8 @@ async function handleGmail(req, res, session) {
     const get = name => headers.find(h => h.name.toLowerCase() === name.toLowerCase())?.value || '';
     const fromRaw = get('From');
     const fromMatch = fromRaw.match(/^"?([^"<]+)"?\s*<?([^>]*)>?$/);
-    const fromName = fromMatch ? fromMatch[1].trim() : fromRaw;
+    const fromName  = fromMatch ? fromMatch[1].trim() : fromRaw;
+    const fromEmail = fromMatch ? fromMatch[2].trim() : fromRaw;
     const isUnread = (msg.labelIds || []).includes('UNREAD');
     const subjectLower = (get('Subject') || '').toLowerCase();
     let tag = 'none';
