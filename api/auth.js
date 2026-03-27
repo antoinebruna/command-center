@@ -176,7 +176,7 @@ export default async function handler(req, res) {
       response_type: 'code',
       scope:         SCOPES,
       access_type:   'offline',
-      prompt:        'consent',
+      include_granted_scopes: 'true',
     });
     return res.redirect(302, `https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   }
@@ -220,12 +220,14 @@ export default async function handler(req, res) {
 
       updateLastSeen(email);
 
+      const existingSession = await verifySession(req);
+
       const sessionToken = await makeJWT({
         email,
         name:          user.name,
         picture:       user.picture,
         access_token:  tokens.access_token,
-        refresh_token: tokens.refresh_token,
+        refresh_token: tokens.refresh_token || existingSession?.refresh_token || null,
         token_expiry:  Date.now() + (tokens.expires_in * 1000),
         role:          email === adminEmail ? 'admin' : (getUser(email)?.role || 'member'),
       });
