@@ -1,16 +1,15 @@
 {
   "version": 2,
   "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/dashboard.html", "dest": "/public/dashboard.html" },
-    { "src": "/", "dest": "/public/index.html" }
+    { "src": "/api/auth(.*)",  "dest": "/api/auth.js" },
+    { "src": "/api/(.*)",      "dest": "/api/router.js" },
+    { "src": "/dashboard.html","dest": "/public/dashboard.html" },
+    { "src": "/investor-report-view.html", "dest": "/public/investor-report-view.html" },
+    { "src": "/",              "dest": "/public/index.html" }
   ],
   "functions": {
-    "api/dataroom.js": {
+    "api/router.js": {
       "maxDuration": 30
-    },
-    "api/dataroom-upload.js": {
-      "maxDuration": 60
     }
   }
 }
