@@ -8109,8 +8109,8 @@ function irHandleExcel(input) {
       if (isNaN(n)) return '-';
       if (n === 0) return '-';
       if (isPercent) {
-        // Format as percentage, keep sign visible
-        return (n * 100).toFixed(1) + '%';
+        const pct = (n * 100).toFixed(1);
+        return n < 0 ? '(' + Math.abs(parseFloat(pct)).toFixed(1) + '%)' : pct + '%';
       }
       const abs = Math.abs(n);
       const formatted = Math.round(abs).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
