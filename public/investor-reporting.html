@@ -1081,13 +1081,14 @@ function renderFinTable() {
 
   rows.forEach(row => {
     const isNeg = (v) => v && v.startsWith('(');
+    const isPct = row.italic;
     const cls = row.bold ? 'bold' : '';
-    html += `<tr class="${cls}">
+    html += `<tr class="${cls}" style="${isPct ? 'opacity:0.7;font-style:italic;' : ''}">
       <td style="position:sticky;left:0;background:${row.bold ? 'rgba(219,234,254,0.3)' : 'var(--white)'};">${row.label}</td>
       ${visibleCols.map(c => {
         const v = row.values[c.i] !== undefined ? row.values[c.i] : '-';
-        return `<td class="${isNeg(v) ? 'negative' : v && v !== '-' && !v.startsWith('(') ? 'positive' : ''}"
-          style="${c.isFY ? 'background:rgba(219,234,254,0.15);font-weight:600;' : ''}">${v}</td>`;
+        return `<td class="${isPct ? '' : isNeg(v) ? 'negative' : v && v !== '-' && !v.startsWith('(') ? 'positive' : ''}"
+          style="${c.isFY ? 'background:rgba(219,234,254,0.15);font-weight:600;' : ''}${isPct ? 'color:var(--text3);' : ''}">${v}</td>`;
       }).join('')}
     </tr>`;
   });
