@@ -8169,29 +8169,42 @@ function irHandleExcel(input) {
     // ── Update irReport.financials ──
     irReport.financials = { months, rows, fyColIndices: [...fyColIndices].map(i => i - 1) };
 
-    // ── Extract MRR series from Sales Revenue row, month-only columns ──
-    const salesRow = rows.find(r => r.label === 'Sales Revenue');
-    if (salesRow) {
-      const mrrLabels = [];
-      const mrrSeries = [];
-      months.forEach((lbl, i) => {
-        const isFY = colLabels[i + 1] && String(colLabels[i + 1]).toUpperCase().startsWith('FY');
-        if (!isFY && lbl && lbl !== '-') {
-          mrrLabels.push(lbl.split(' ')[0]); // just "Jan", "Feb" etc
-          const raw = salesRow.values[i];
-          let n = 0;
-          if (raw && raw !== '-') {
-            const stripped = raw.replace(/[(),]/g, '');
-            n = parseFloat(stripped) || 0;
-            if (raw.startsWith('(')) n = -n;
-          }
-          mrrSeries.push(n);
+    // ── Extract Gross MRR series from Sheet 2 (Foglio2) ──
+    try {
+      const ws2 = wb.Sheets[wb.SheetNames[1]];
+      if (ws2) {
+        const raw2 = XLSX.utils.sheet_to_json(ws2, { header: 1, defval: null, raw: true });
+        if (raw2 && raw2.length >= 2) {
+          const hdr2  = raw2[0]; // header row: label col + date/FY cols
+          const data2 = raw2[1]; // data row: 'Gross MRR' + values
+          const mrrLabels = [];
+          const mrrSeries = [];
+          hdr2.forEach((h, i) => {
+            if (i === 0) return; // skip label column
+            // Skip FY columns
+            if (typeof h === 'string' && h.toUpperCase().startsWith('FY')) return;
+            // Format date header same way as sheet 1
+            let lbl = '';
+            if (h instanceof Date || (typeof h === 'number')) {
+              // XLSX serial number — convert
+              const d = typeof h === 'number' ? new Date(Math.round((h - 25569) * 86400 * 1000)) : h;
+              lbl = d.toLocaleString('en-US', { month: 'short' }) + " '" + String(d.getFullYear()).slice(2);
+            } else if (typeof h === 'string') {
+              lbl = h;
+            }
+            const val = data2[i];
+            const n = (val === null || val === undefined) ? 0 : Math.round(parseFloat(val) || 0);
+            mrrLabels.push(lbl);
+            mrrSeries.push(n);
+          });
+          irReport.mrrLabels = mrrLabels;
+          irReport.mrrSeries = mrrSeries;
         }
-      });
-      irReport.mrrLabels = mrrLabels;
-      irReport.mrrSeries = mrrSeries;
+      }
+    } catch(e) {
+      console.warn('Could not read Gross MRR from Sheet 2:', e);
     }
-
+    
     if (statusEl) statusEl.textContent = `${file.name} loaded · ${months.length} columns`;
     if (resultEl) {
       resultEl.style.display = 'block';
