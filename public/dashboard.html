@@ -7871,7 +7871,7 @@ function irEditorFinancials() {
               <td style="padding:6px 10px;border-bottom:1px solid var(--border);color:${row.italic ? 'var(--text3)' : 'var(--text)'};font-weight:${row.bold ? 600 : 400};font-style:${row.italic ? 'italic' : 'normal'};position:sticky;left:0;background:${row.bold ? 'rgba(219,234,254,0.05)' : 'var(--bg2)'}">${row.label}</td>
               ${visibleCols.map(c => {
                 const v = row.values[c.i] || '-';
-                const color = row.italic ? 'var(--text3)' : isNeg(v) ? 'var(--red)' : v !== '-' ? 'var(--accent3)' : 'var(--text3)';
+                const color = row.italic ? 'var(--text3)' : 'var(--text)';
                 return `<td style="${tdBase}color:${color};font-weight:${row.bold ? 600 : 400};font-style:${row.italic ? 'italic' : 'normal'};${c.isFY ? 'background:rgba(108,99,255,0.04);' : ''}">${v}</td>`;
               }).join('')}
             </tr>`;
