@@ -7840,7 +7840,7 @@ function irUpdateMrrChart() {
 function irEditorFinancials() {
   const fin = irReport.financials;
   const fyIndices = new Set(fin.fyColIndices || []);
-  const view = irReport._finView || 'fy'; // 'fy' | 'all'
+  const view = irReport._finView || 'all'; // 'fy' | 'all'
 
   // Decide which column indices to show
   const visibleCols = fin.months
@@ -8089,29 +8089,35 @@ function irHandleExcel(input) {
       'sales revenue':                   'Sales Revenue',
       'direct expenses':                 'Direct Expenses',
       'gross profit':                    'Gross Profit',
+      'gross profit %':                  'Gross Profit Margin',
       'personnel expenses':              'Personnel',
       'commercial costs':                'Commercial',
       'g&a expenses':                    'G&A',
       'rent expenses':                   'Rent',
-      'cost of indirect labour':         'Indirect Labour',
       'ebitda':                          'EBITDA',
-      'financial income/(expenses)':     'Financial Income',
+      'ebitda %':                        'EBITDA Margin',
+      'financial income/(expenses)':     'Financial Expense',
       'net profit/(loss) of the period': 'Net Profit',
     };
 
     // ── Format a numeric value as accounting string ──
-    function fmtVal(v) {
+    function fmtVal(v, isPercent) {
       if (v === null || v === undefined || v === '') return '-';
-      const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+      // Strip everything except digits, minus sign, and decimal point
+      const cleaned = String(v).replace(/[^0-9.\-]/g, '');
+      const n = parseFloat(cleaned);
       if (isNaN(n)) return '-';
       if (n === 0) return '-';
+      if (isPercent) {
+        // Format as percentage, keep sign visible
+        return (n * 100).toFixed(1) + '%';
+      }
       const abs = Math.abs(n);
       const formatted = abs % 1 === 0
         ? abs.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
         : abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return n < 0 ? '(' + formatted + ')' : formatted;
     }
-
     // ── Identify which column indices are FY columns ──
     const fyColIndices = new Set();
     headerRow.forEach((v, i) => {
@@ -8125,8 +8131,9 @@ function irHandleExcel(input) {
 
     // ── Build rows ──
     const rows = [];
-    const BOLD_ROWS = new Set(['Sales Revenue','Gross Profit','EBITDA','Net Profit']);
-    const SKIP_LABELS = new Set(['gross profit %','ebitda %','profit/(loss) %','expenses','']);
+    const BOLD_ROWS    = new Set(['Sales Revenue','Gross Profit','EBITDA','Net Profit']);
+    const PERCENT_ROWS = new Set(['Gross Profit %','EBITDA %']);
+    const SKIP_LABELS  = new Set(['profit/(loss) %','expenses','']);
 
     raw.forEach(row => {
       if (!row || !row[0]) return;
@@ -8135,15 +8142,24 @@ function irHandleExcel(input) {
       const mappedLabel = ROW_MAP[rawLabel];
       if (!mappedLabel) return;
 
+      const isPercent = PERCENT_ROWS.has(mappedLabel);
+
       const values = months.map((_, mi) => {
         const colIdx = mi + 1; // +1 because col 0 is the label
-        return fmtVal(row[colIdx]);
+        const cell = row[colIdx];
+        // For percentage rows, XLSX with raw:false returns a decimal (e.g. 0.145)
+        // For numeric rows, raw:false returns a formatted string — we need the raw number.
+        // Re-read from the raw sheet using the actual numeric value.
+        const numericCell = ws[XLSX.utils.encode_cell({ r: raw.indexOf(row), c: colIdx })];
+        const numVal = numericCell ? numericCell.v : cell;
+        return fmtVal(numVal, isPercent);
       });
 
       rows.push({
-        label:  mappedLabel,
-        values: values,
-        bold:   BOLD_ROWS.has(mappedLabel),
+        label:   mappedLabel,
+        values:  values,
+        bold:    BOLD_ROWS.has(mappedLabel),
+        italic:  PERCENT_ROWS.has(mappedLabel),
       });
     });
 
