@@ -1073,7 +1073,7 @@ function renderFinTable() {
     .filter(c => !hasFY || _finViewMode === 'all' || c.isFY);
 
   let html = `<thead><tr>
-    <th style="position:sticky;left:0;background:var(--gray-pale);z-index:2">Line Item</th>
+    <th style="position:sticky;left:0;z-index:3;background:var(--gray-pale);">Line Item</th>
     ${visibleCols.map(c =>
       `<th style="${c.isFY ? 'color:var(--blue);font-weight:700;background:var(--blue-pale);' : ''}">${c.lbl}</th>`
     ).join('')}
@@ -1084,7 +1084,7 @@ function renderFinTable() {
     const isPct = row.italic;
     const cls = row.bold ? 'bold' : '';
     html += `<tr class="${cls}" style="${isPct ? 'opacity:0.7;font-style:italic;' : ''}">
-      <td style="position:sticky;left:0;background:${row.bold ? 'rgba(219,234,254,0.3)' : 'var(--white)'};">${row.label}</td>
+      <td style="position:sticky;left:0;z-index:2;background:${row.bold ? '#dbeafe' : 'var(--white)'};">${row.label}</td>
       ${visibleCols.map(c => {
         const v = row.values[c.i] !== undefined ? row.values[c.i] : '-';
         return `<td class="${isPct ? '' : ''}"
@@ -1262,45 +1262,72 @@ function initCharts() {
   // Revenue vs Expenses (bar)
   const revCtx = document.getElementById('chart-rev-exp');
   if (revCtx && reportData.financials) {
-    const months = reportData.financials.months.slice(0, -1); // exclude FY
-    const salesRow = reportData.financials.rows.find(r => r.label === 'Sales');
-    const expRow = reportData.financials.rows.find(r => r.label === 'Direct Expenses');
+    const fySet = new Set(reportData.financials.fyColIndices || []);
     const parseVal = v => {
       if (!v || v === '-') return 0;
       const n = v.replace(/[,()\s]/g, '');
       return parseFloat(n) * (v.startsWith('(') ? -1 : 1);
     };
-    const salesData = salesRow?.values.slice(0,-1).map(parseVal) || [];
-    const expData = expRow?.values.slice(0,-1).map(v => Math.abs(parseVal(v))) || [];
+    // Build month-only index list (exclude FY columns)
+    const mIdx = reportData.financials.months
+      .map((_, i) => i)
+      .filter(i => !fySet.has(i));
+    const revLabels = mIdx.map(i => reportData.financials.months[i]);
+    const salesRow  = reportData.financials.rows.find(r => r.label === 'Sales Revenue' || r.label === 'Sales');
+    const expRow    = reportData.financials.rows.find(r => r.label === 'Direct Expenses');
+    const gpPctRow  = reportData.financials.rows.find(r => r.label === 'Gross Profit %' || r.label === 'Gross Profit Margin');
+    const salesData = salesRow ? mIdx.map(i => parseVal(salesRow.values[i]))           : [];
+    const expData   = expRow   ? mIdx.map(i => Math.abs(parseVal(expRow.values[i])))   : [];
+    const gpData    = gpPctRow ? mIdx.map(i => {
+      const v = gpPctRow.values[i];
+      if (!v || v === '-') return null;
+      return parseFloat(v.replace('%', ''));
+    }) : [];
     new Chart(revCtx, {
       type: 'bar',
       data: {
-        labels: months,
+        labels: revLabels,
         datasets: [
-          { label: 'Revenue', data: salesData, backgroundColor: 'rgba(26,86,219,0.7)', borderRadius: 4 },
-          { label: 'Direct Costs', data: expData, backgroundColor: 'rgba(239,68,68,0.4)', borderRadius: 4 },
+          { label: 'Revenue',             data: salesData, backgroundColor: 'rgba(26,86,219,0.7)',   borderRadius: 4, yAxisID: 'y' },
+          { label: 'Direct Costs',        data: expData,   backgroundColor: 'rgba(239,68,68,0.4)',   borderRadius: 4, yAxisID: 'y' },
+          { label: 'Gross Profit Margin', data: gpData,    type: 'line',    borderColor: '#10b981',
+            backgroundColor: 'rgba(16,185,129,0.08)', pointRadius: 3, borderWidth: 2,
+            tension: 0.3, yAxisID: 'y1', spanGaps: true },
         ]
       },
-      options: { ...chartDefaults, plugins: { legend: { display: true, position: 'top', labels: { color: '#64748b', font: { size: 10 } } } } }
+      options: {
+        ...chartDefaults,
+        plugins: { legend: { display: true, position: 'top', labels: { color: '#64748b', font: { size: 10 } } } },
+        scales: {
+          ...chartDefaults.scales,
+          y:  { ...chartDefaults.scales.y, beginAtZero: true, position: 'left' },
+          y1: { position: 'right', grid: { drawOnChartArea: false },
+                ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => v + '%' } }
+        }
+      }
     });
   }
 
   // EBITDA trend (line)
   const ebtCtx = document.getElementById('chart-ebitda');
   if (ebtCtx && reportData.financials) {
-    const months = reportData.financials.months.slice(0,-1);
-    const ebtRow = reportData.financials.rows.find(r => r.label === 'EBITDA');
-    const parseVal = v => {
-      if (!v || v === '-') return 0;
-      const n = v.replace(/[,()\s]/g, '');
-      return parseFloat(n) * (v.startsWith('(') ? -1 : 1);
-    };
-    const ebtData = ebtRow?.values.slice(0,-1).map(parseVal) || [];
+    const fySet2 = new Set(reportData.financials.fyColIndices || []);
+    const mIdx2  = reportData.financials.months
+      .map((_, i) => i)
+      .filter(i => !fySet2.has(i));
+    const ebtLabels  = mIdx2.map(i => reportData.financials.months[i]);
+    const ebtPctRow  = reportData.financials.rows.find(r => r.label === 'EBITDA Margin' || r.label === 'EBITDA %');
+    const ebtData    = ebtPctRow ? mIdx2.map(i => {
+      const v = ebtPctRow.values[i];
+      if (!v || v === '-') return null;
+      return parseFloat(v.replace('%', ''));
+    }) : [];
     new Chart(ebtCtx, {
       type: 'line',
       data: {
-        labels: months,
+        labels: ebtLabels,
         datasets: [{
+          label: 'EBITDA Margin %',
           data: ebtData,
           borderColor: '#f59e0b',
           backgroundColor: 'rgba(245,158,11,0.08)',
@@ -1309,9 +1336,10 @@ function initCharts() {
           pointRadius: 4,
           pointBackgroundColor: '#f59e0b',
           borderWidth: 2,
+          spanGaps: true,
         }]
       },
-      options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => '$' + v } } } }
+      options: { ...chartDefaults, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => v + '%' } } } }
     });
   }
 }
