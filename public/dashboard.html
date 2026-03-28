@@ -7657,13 +7657,73 @@ function irRenderSectionList() {
   list.innerHTML = irReport.sections.map((sec, i) => {
     const def = IR_SECTION_TYPES[sec.type] || IR_SECTION_TYPES.custom;
     return `<div class="ir-sec-item ${sec.enabled ? 'active' : ''}" id="ir-secitem-${sec.id}"
+      draggable="true"
+      ondragstart="irDragStart(event,'${sec.id}')"
+      ondragover="irDragOver(event)"
+      ondrop="irDrop(event,'${sec.id}')"
+      ondragend="irDragEnd(event)"
       onclick="irToggleSectionActive('${sec.id}')">
-      <span class="ir-sec-item-drag">⠿</span>
+      <span class="ir-sec-item-drag" style="cursor:grab">⠿</span>
       <span style="font-size:14px">${def.icon}</span>
       <span class="ir-sec-item-label">${sec.label || def.name}</span>
-      <div class="ir-sec-item-toggle ${sec.enabled ? 'on' : ''}" onclick="event.stopPropagation();irToggleSection('${sec.id}')"></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
+        <div class="ir-sec-item-toggle ${sec.enabled ? 'on' : ''}" onclick="event.stopPropagation();irToggleSection('${sec.id}')"></div>
+        <button onclick="event.stopPropagation();irDeleteSection('${sec.id}')"
+          style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:0 2px;line-height:1;transition:color 0.15s"
+          onmouseenter="this.style.color='var(--red)'" onmouseleave="this.style.color='var(--text3)'"
+          title="Remove section">✕</button>
+      </div>
     </div>`;
   }).join('');
+}
+
+let _irDragId = null;
+
+function irDragStart(e, secId) {
+  _irDragId = secId;
+  e.dataTransfer.effectAllowed = 'move';
+  setTimeout(() => {
+    const el = document.getElementById('ir-secitem-' + secId);
+    if (el) el.style.opacity = '0.4';
+  }, 0);
+}
+
+function irDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.style.background = 'rgba(108,99,255,0.12)';
+}
+
+function irDragEnd(e) {
+  e.currentTarget.style.opacity = '';
+  document.querySelectorAll('.ir-sec-item').forEach(el => el.style.background = '');
+  _irDragId = null;
+}
+
+function irDrop(e, targetId) {
+  e.preventDefault();
+  e.currentTarget.style.background = '';
+  if (!_irDragId || _irDragId === targetId) return;
+  const fromIdx = irReport.sections.findIndex(s => s.id === _irDragId);
+  const toIdx   = irReport.sections.findIndex(s => s.id === targetId);
+  if (fromIdx < 0 || toIdx < 0) return;
+  // Reorder in place
+  const [moved] = irReport.sections.splice(fromIdx, 1);
+  irReport.sections.splice(toIdx, 0, moved);
+  irSaveToKV();
+  irRenderSectionList();
+  irRenderEditors();
+}
+
+function irDeleteSection(secId) {
+  const sec = irReport.sections.find(s => s.id === secId);
+  if (!sec) return;
+  const def = IR_SECTION_TYPES[sec.type] || IR_SECTION_TYPES.custom;
+  if (!confirm(`Remove "${sec.label || def.name}" from the report? This cannot be undone.`)) return;
+  irReport.sections = irReport.sections.filter(s => s.id !== secId);
+  irSaveToKV();
+  irRenderSectionList();
+  irRenderEditors();
 }
  
 function irToggleSection(secId) {
