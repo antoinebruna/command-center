@@ -8130,7 +8130,7 @@ function irHandleExcel(input) {
     // ── Build rows ──
     const rows = [];
     const BOLD_ROWS    = new Set(['Sales Revenue','Gross Profit','EBITDA','Net Profit']);
-    const PERCENT_ROWS = new Set(['Gross Profit %','EBITDA %']);
+    const PERCENT_ROWS = new Set(['Gross Profit Margin','EBITDA Margin']);
     const SKIP_LABELS  = new Set(['profit/(loss) %','expenses','']);
 
     raw.forEach(row => {
