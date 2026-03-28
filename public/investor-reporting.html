@@ -720,7 +720,7 @@
 
     <div class="geo-grid">
       <div class="chart-card">
-        <div class="chart-card-title">MRR Growth</div>
+        <div class="chart-card-title">Gross MRR Growth</div>
         <div class="chart-wrap">
           <canvas id="chart-mrr"></canvas>
         </div>
@@ -1238,6 +1238,7 @@ function initCharts() {
   };
 
   // MRR Growth
+  // Gross MRR Growth
   const mrrCtx = document.getElementById('chart-mrr');
   if (mrrCtx && reportData.mrrSeries) {
     new Chart(mrrCtx, {
@@ -1245,6 +1246,7 @@ function initCharts() {
       data: {
         labels: reportData.mrrLabels,
         datasets: [{
+          label: 'Gross MRR',
           data: reportData.mrrSeries,
           borderColor: '#1a56db',
           backgroundColor: 'rgba(26,86,219,0.08)',
@@ -1255,8 +1257,40 @@ function initCharts() {
           borderWidth: 2,
         }]
       },
-      options: { ...chartDefaults, maintainAspectRatio: true, aspectRatio: 2, scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => '$' + v } } } }
+      options: {
+        ...chartDefaults,
+        maintainAspectRatio: true,
+        aspectRatio: 2,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: items => items[0].label,
+              afterBody: items => {
+                const mrr = items[0].raw || 0;
+                const arr = mrr * 12;
+                const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+                return ['Gross MRR: ' + fmt(mrr), 'Implied ARR: ' + fmt(arr)];
+              },
+              label: () => '',
+            }
+          }
+        },
+        scales: {
+          ...chartDefaults.scales,
+          y: { ...chartDefaults.scales.y, ticks: { ...chartDefaults.scales.y.ticks, callback: v => '$' + v.toLocaleString('en-US') } }
+        }
+      }
     });
+    // Add disclaimer note below chart
+    const mrrWrap = mrrCtx.closest('.chart-card');
+    if (mrrWrap && !mrrWrap.querySelector('.mrr-note')) {
+      const note = document.createElement('div');
+      note.className = 'mrr-note';
+      note.style.cssText = 'font-size:10px;color:var(--text3);font-style:italic;margin-top:8px;text-align:left;line-height:1.4';
+      note.textContent = 'Gross MRR is displayed without discounts applied to the subscriptions';
+      mrrWrap.appendChild(note);
+    }
   }
 
   // Revenue vs Expenses (bar)
