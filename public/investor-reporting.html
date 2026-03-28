@@ -1281,7 +1281,9 @@ function initCharts() {
     const gpData    = gpPctRow ? mIdx.map(i => {
       const v = gpPctRow.values[i];
       if (!v || v === '-') return null;
-      return parseFloat(v.replace('%', ''));
+      const isNeg = v.startsWith('(');
+      const num = parseFloat(v.replace(/[()%\s]/g, ''));
+      return isNaN(num) ? null : (isNeg ? -num : num);
     }) : [];
     new Chart(revCtx, {
       type: 'bar',
@@ -1320,7 +1322,9 @@ function initCharts() {
     const ebtData    = ebtPctRow ? mIdx2.map(i => {
       const v = ebtPctRow.values[i];
       if (!v || v === '-') return null;
-      return parseFloat(v.replace('%', ''));
+      const isNeg = v.startsWith('(');
+      const num = parseFloat(v.replace(/[()%\s]/g, ''));
+      return isNaN(num) ? null : (isNeg ? -num : num);
     }) : [];
     new Chart(ebtCtx, {
       type: 'line',
