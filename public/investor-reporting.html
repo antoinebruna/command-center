@@ -1158,26 +1158,28 @@ function renderProduct() {
   if (!el || !reportData.product) return;
   const p = reportData.product;
   el.innerHTML = `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:20px">
       <div class="narrative-card">
-        <h3>Released in 2025</h3>
+        <h3>Major Achievements &amp; Events in the Last 3–6 Months</h3>
+        ${p.achievementsSummary ? `<p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">${p.achievementsSummary}</p>` : ''}
         ${(p.released||[]).map(f => `
-          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
-            <span style="color:var(--green);font-size:14px">✓</span>
+          <div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
+            <span style="color:var(--blue);font-size:14px;margin-top:1px;flex-shrink:0">•</span>
             <span style="font-size:13px;color:var(--text)">${f}</span>
           </div>`).join('')}
       </div>
       <div class="narrative-card">
-        <h3>2026 Roadmap Highlights</h3>
+        <h3>Major Company / Product Milestones for the Next 3–6 Months</h3>
+        ${p.roadmapSummary ? `<p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">${p.roadmapSummary}</p>` : ''}
         ${(p.roadmap||[]).map(f => `
-          <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
-            <span style="color:var(--blue);font-size:14px">→</span>
+          <div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
+            <span style="color:var(--blue);font-size:14px;margin-top:1px;flex-shrink:0">→</span>
             <span style="font-size:13px;color:var(--text)">${f}</span>
           </div>`).join('')}
       </div>
     </div>`;
 }
-
+  
 function renderFundraising() {
   const d = reportData.fundraising;
   if (!d) return;
