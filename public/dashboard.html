@@ -7495,7 +7495,7 @@ document.getElementById('li-publish-modal-overlay')?.addEventListener('click', f
 const IR_SECTION_TYPES = {
   metrics:     { icon: '📊', name: 'Key Metrics',    desc: 'KPI cards + geography' },
   financials:  { icon: '💰', name: 'Financials',     desc: 'P&L table + charts' },
-  gtm:         { icon: '🎯', name: 'Go-To-Market',   desc: 'Sales learnings + pipeline' },
+  gtm:         { icon: '🎯', name: 'Sales & Marketing',   desc: 'Sales learnings + pipeline' },
   product:     { icon: '🚀', name: 'Product',        desc: 'Released + roadmap' },
   fundraising: { icon: '💼', name: 'Fundraising',    desc: 'SAFE round update' },
   forward:     { icon: '🔭', name: '2026 Outlook',   desc: 'Objectives + programs' },
@@ -7819,7 +7819,11 @@ function irEditorMetrics() {
     </div>`).join('');
 
   return `
-    <div style="font-size:11px;color:var(--text3);margin-bottom:10px">KPI cards displayed at the top of the report. Edit values or upload Excel to auto-populate.</div>
+    <div class="ir-field" style="margin-bottom:16px">
+      <label>General Status of the Company</label>
+      <textarea style="min-height:100px" placeholder="Write a brief paragraph on the overall company status to open the report for investors..." oninput="irReport.generalStatus=this.value;irSaveToKV()">${irReport.generalStatus||''}</textarea>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:14px;margin-bottom:10px;font-size:11px;color:var(--text3)">KPI cards displayed at the top of the report. Edit values or upload Excel to auto-populate.</div>
 
     <div style="display:grid;grid-template-columns:2fr 1.5fr 1.5fr 60px 100px auto;gap:6px;margin-bottom:6px">
       <span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">Label</span>
