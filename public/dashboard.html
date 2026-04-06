@@ -7992,18 +7992,31 @@ function irEditorGTM() {
 function irEditorProduct() {
   const p = irReport.product;
   return `
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-      <div class="ir-field">
-        <label>Features Released (one per line)</label>
-        <textarea style="min-height:140px" oninput="irReport.product.released=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(p.released||[]).join('\n')}</textarea>
+    <div style="margin-bottom:20px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px">Major Achievements & Events in the Last 3–6 Months</div>
+      <div class="ir-field" style="margin-bottom:10px">
+        <label>Section Summary</label>
+        <textarea style="min-height:90px" placeholder="Write a short paragraph summarizing recent achievements..." oninput="irReport.product.achievementsSummary=this.value;irSaveToKV()">${p.achievementsSummary||''}</textarea>
       </div>
       <div class="ir-field">
-        <label>2026 Roadmap (one per line)</label>
-        <textarea style="min-height:140px" oninput="irReport.product.roadmap=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(p.roadmap||[]).join('\n')}</textarea>
+        <label>Bullet Points (one per line)</label>
+        <textarea style="min-height:140px" placeholder="Each line becomes a bullet point..." oninput="irReport.product.released=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(p.released||[]).join('\n')}</textarea>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:20px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px">Major Company / Product Milestones for the Next 3–6 Months</div>
+      <div class="ir-field" style="margin-bottom:10px">
+        <label>Section Summary</label>
+        <textarea style="min-height:90px" placeholder="Write a short paragraph summarizing upcoming milestones..." oninput="irReport.product.roadmapSummary=this.value;irSaveToKV()">${p.roadmapSummary||''}</textarea>
+      </div>
+      <div class="ir-field">
+        <label>Bullet Points (one per line)</label>
+        <textarea style="min-height:140px" placeholder="Each line becomes a bullet point..." oninput="irReport.product.roadmap=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(p.roadmap||[]).join('\n')}</textarea>
       </div>
     </div>`;
 }
- 
+  
 function irEditorFundraising() {
   const f = irReport.fundraising;
   return `
