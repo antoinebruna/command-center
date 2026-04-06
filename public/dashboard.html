@@ -8318,11 +8318,30 @@ function irBuildReportPayload() {
 function irGenerateShareURL() {
   const payload = irBuildReportPayload();
   const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
-  // Use investor-report-view.html relative to current page
   const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-reporting.html';
   return base + '#' + encoded;
 }
- 
+
+async function irGenerateShortURL() {
+  irSyncMetaFromFields();
+  const payload = irBuildReportPayload();
+  // Save payload to KV under a short ID, return the short link
+  try {
+    const res = await fetch('/api/investor-reports?action=share', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payload }),
+    });
+    if (!res.ok) throw new Error('Failed to save');
+    const { id } = await res.json();
+    const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-reporting.html';
+    return base + '?r=' + id;
+  } catch(e) {
+    // Fall back to hash-based URL if API fails
+    return irGenerateShareURL();
+  }
+}
+  
 function irPreviewReport() {
   const url = irGenerateShareURL();
   const iframe = document.getElementById('ir-preview-iframe');
@@ -8342,19 +8361,20 @@ function irOpenFullPreview() {
   window.open(url, '_blank');
 }
  
-function irCopyShareLink() {
-  const url = irGenerateShareURL();
+async function irCopyShareLink() {
+  const btn = document.getElementById('ir-copy-link-btn');
+  if (btn) btn.textContent = '⏳ Generating…';
+  const url = await irGenerateShortURL();
   navigator.clipboard.writeText(url).then(() => {
     const card = document.getElementById('ir-share-link-card');
     const linkText = document.getElementById('ir-share-link-text');
-    const btn = document.getElementById('ir-copy-link-btn');
     if (card) card.style.display = 'block';
     if (linkText) linkText.textContent = url;
     if (btn) { btn.textContent = '✓ Copied!'; setTimeout(() => btn.textContent = '🔗 Copy share link', 2500); }
     showToast('Share link copied to clipboard ✓');
   });
 }
- 
+  
 // ── ARCHIVE ──
 function irSaveToArchive() {
   irSyncMetaFromFields();
