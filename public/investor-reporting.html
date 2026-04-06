@@ -861,14 +861,27 @@
 // ═══════════════════════════════════════════════════════
 
 // Read data from URL hash (encoded JSON) or use defaults from 2025 report
-function loadReportData() {
+async function loadReportData() {
+  // Check for short link: ?r=SHORTID
+  const params = new URLSearchParams(window.location.search);
+  const shortId = params.get('r');
+  if (shortId) {
+    try {
+      const res = await fetch('/api/investor-reports?action=load&r=' + shortId);
+      if (res.ok) {
+        const { payload } = await res.json();
+        if (payload) return payload;
+      }
+    } catch(e) { /* fall through */ }
+  }
+  // Fall back to hash-based URL (legacy)
   try {
     const hash = window.location.hash.slice(1);
     if (hash) return JSON.parse(decodeURIComponent(atob(hash)));
   } catch(e) { /* use defaults */ }
   return getDefaultData();
 }
-
+  
 function getDefaultData() {
   return {
     meta: {
@@ -966,8 +979,8 @@ const SECTION_LABELS = {
 let currentSection = null;
 let reportData = null;
 
-function init() {
-  reportData = loadReportData();
+async function init() {
+  reportData = await loadReportData();
   renderCover();
   renderNav();
   renderKPIs();
