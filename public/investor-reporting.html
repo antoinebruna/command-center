@@ -714,10 +714,11 @@
       <span class="section-title">Sales Metrics</span>
     </div>
 
+    <div id="general-status-block"></div>
     <div class="kpi-grid" id="kpi-grid">
       <!-- populated by JS -->
     </div>
-
+    
     <div class="geo-grid">
       <div class="chart-card">
         <div class="chart-card-title">Gross MRR Growth</div>
@@ -772,7 +773,7 @@
   <!-- ── SECTION: GTM ── -->
   <div class="report-section" id="sec-gtm">
     <div class="section-header">
-      <span class="section-tag">Go-To-Market</span>
+      <span class="section-tag">Sales & Marketing</span>
       <span class="section-title">Sales &amp; Distribution</span>
     </div>
     <div id="gtm-content">
@@ -1029,6 +1030,17 @@ function showSection(secId) {
 function renderKPIs() {
   const grid = document.getElementById('kpi-grid');
   if (!grid || !reportData.kpis) return;
+
+  const statusEl = document.getElementById('general-status-block');
+  if (statusEl) {
+    statusEl.innerHTML = reportData.generalStatus
+      ? `<div class="narrative-card" style="margin-bottom:24px;border-left:3px solid var(--blue);padding-left:20px">
+          <h3 style="margin-bottom:8px">General Status of the Company</h3>
+          <p>${reportData.generalStatus}</p>
+        </div>`
+      : '';
+  }
+
   grid.innerHTML = reportData.kpis.map(k => `
     <div class="kpi-card" style="--bar-color:${k.color}">
       <div class="kpi-label">${k.label}</div>
