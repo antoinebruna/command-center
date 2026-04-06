@@ -586,12 +586,22 @@ async function handleClaude(req, res) {
 export default async function handler(req, res) {
   // Parse URL to determine which sub-route we're handling
   const url    = new URL(req.url, `https://${req.headers.host}`);
-  const path   = url.pathname; // e.g. /api/gmail, /api/todos
+  const path   = url.pathname;
+  const route  = path.replace(/^\/api\//, '').split('/')[0];
 
-  // Extract the segment after /api/
-  const route  = path.replace(/^\/api\//, '').split('/')[0]; // "gmail", "todos", etc.
+  // ── Public route: short link load — no session required ──
+  if (route === 'investor-reports' && req.method === 'GET' && url.searchParams.get('action') === 'load' && url.searchParams.get('r')) {
+    try {
+      const redis = await getRedis();
+      const raw = await redis.get('ir-share:' + url.searchParams.get('r'));
+      if (!raw) return res.status(404).json({ error: 'Report not found' });
+      return res.status(200).json({ payload: JSON.parse(raw) });
+    } catch(e) {
+      return res.status(500).json({ error: 'Failed to load report' });
+    }
+  }
 
-  // Verify session for all routes
+  // Verify session for all other routes
   const session = await verifySession(req);
   if (!session) return res.status(401).json({ error: 'Unauthorized' });
 
