@@ -8296,11 +8296,38 @@ function irHandleExcel(input) {
 // ── PREVIEW + SHARE ──
 function irBuildReportPayload() {
   irSyncMetaFromFields();
+
+  // Derive latest MRR from the last non-FY month of Sales Revenue in financials
+  let coverMrr = irReport.kpis.find(k => k.label === 'MRR' || k.label === 'Net MRR' || k.label === 'Gross MRR')?.value || '—';
+  const fin = irReport.financials;
+  if (fin?.rows && fin?.months) {
+    const fySet = new Set(fin.fyColIndices || []);
+    const salesRow = fin.rows.find(r => r.label === 'Sales Revenue' || r.label === 'Sales');
+    if (salesRow) {
+      // Find the last non-FY column that has a real value
+      const lastMonthIdx = [...fin.months.keys()]
+        .filter(i => !fySet.has(i))
+        .reverse()
+        .find(i => salesRow.values[i] && salesRow.values[i] !== '-');
+      if (lastMonthIdx !== undefined) {
+        const raw = salesRow.values[lastMonthIdx];
+        // Format as $Xk or $X
+        const isNeg = raw.startsWith('(');
+        const n = parseFloat(raw.replace(/[^0-9.]/g, '')) * (isNeg ? -1 : 1);
+        if (!isNaN(n)) {
+          coverMrr = n >= 1000
+            ? '$' + (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k'
+            : '$' + Math.round(n);
+        }
+      }
+    }
+  }
+
   return {
     meta: irReport.meta,
     cover: {
       arr:       irReport.kpis.find(k => k.label === 'ARR')?.value || '—',
-      mrr:       irReport.kpis.find(k => k.label === 'MRR')?.value || '—',
+      mrr:       coverMrr,
       customers: irReport.kpis.find(k => k.label === 'Customers Signed')?.value || '—',
     },
     sections: irReport.sections.filter(s => s.enabled).map(s => s.type),
