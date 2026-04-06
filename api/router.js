@@ -540,11 +540,11 @@ async function handleInvestorReports(req, res, userEmail) {
     // ── Short link save ──
     // POST /api/investor-reports?action=share
     if (req.query?.action === 'share') {
-      const id = Math.random().toString(36).slice(2, 8); // e.g. "x4k2mq"
+      const id = body.id || Math.random().toString(36).slice(2, 8);
       await redis.set('ir-share:' + id, JSON.stringify(body.payload));
       return res.status(200).json({ id });
     }
-
+    
     // ── Standard draft/archive save ──
     const raw  = await redis.get(IR_KEY);
     const existing = raw ? JSON.parse(raw) : { draft: null, archive: [] };
