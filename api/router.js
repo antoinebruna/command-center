@@ -514,19 +514,38 @@ async function handleExcel(req, res) {
 
 // ── /api/investor-reports ─────────────────────────────────────────────────────
 const IR_KEY = 'investor-reports:data';
-
 async function handleInvestorReports(req, res, userEmail) {
+  const redis = await getRedis();
+
+  // ── Short link load — public, no auth required ──
+  // GET /api/investor-reports?action=load&r=SHORTID
+  if (req.method === 'GET' && req.query?.action === 'load' && req.query?.r) {
+    const raw = await redis.get('ir-share:' + req.query.r);
+    if (!raw) return res.status(404).json({ error: 'Report not found' });
+    return res.status(200).json({ payload: JSON.parse(raw) });
+  }
+
+  // All other operations require admin
   if (userEmail !== ADMIN_EMAIL.toLowerCase())
     return res.status(403).json({ error: 'Access restricted' });
-
-  const redis = await getRedis();
 
   if (req.method === 'GET') {
     const raw = await redis.get(IR_KEY);
     return res.status(200).json(raw ? JSON.parse(raw) : { draft: null, archive: [] });
   }
+
   if (req.method === 'POST') {
     const body = parseBody(req);
+
+    // ── Short link save ──
+    // POST /api/investor-reports?action=share
+    if (req.query?.action === 'share') {
+      const id = Math.random().toString(36).slice(2, 8); // e.g. "x4k2mq"
+      await redis.set('ir-share:' + id, JSON.stringify(body.payload));
+      return res.status(200).json({ id });
+    }
+
+    // ── Standard draft/archive save ──
     const raw  = await redis.get(IR_KEY);
     const existing = raw ? JSON.parse(raw) : { draft: null, archive: [] };
     const updated = {
@@ -537,6 +556,7 @@ async function handleInvestorReports(req, res, userEmail) {
     await redis.set(IR_KEY, JSON.stringify(updated));
     return res.status(200).json({ ok: true });
   }
+
   return res.status(405).json({ error: 'Method not allowed' });
 }
 
