@@ -3187,6 +3187,7 @@
       <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);margin-bottom:6px">🔗 Shareable link generated</div>
       <div id="ir-share-link-text" style="font-size:12px;color:var(--text2);font-family:monospace;background:var(--bg4);border-radius:6px;padding:8px 12px;word-break:break-all;margin-bottom:8px"></div>
       <div style="font-size:11px;color:var(--text3)">This link opens a clean investor-facing report page. The data is encoded in the URL — no backend needed.</div>
+      <div id="ir-share-link-note" style="font-size:11px;color:var(--accent4);margin-top:4px;font-style:italic"></div>
     </div>
  
     <!-- Iframe preview -->
@@ -8325,19 +8326,21 @@ function irGenerateShareURL() {
 async function irGenerateShortURL() {
   irSyncMetaFromFields();
   const payload = irBuildReportPayload();
-  // Save payload to KV under a short ID, return the short link
+  // Reuse the same short ID for this report so the link is stable and always up-to-date
+  if (!irReport._shareId) {
+    irReport._shareId = Math.random().toString(36).slice(2, 8);
+    irSaveToKV(); // persist the ID so it survives page reloads
+  }
   try {
     const res = await fetch('/api/investor-reports?action=share', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ payload }),
+      body: JSON.stringify({ payload, id: irReport._shareId }),
     });
     if (!res.ok) throw new Error('Failed to save');
-    const { id } = await res.json();
     const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-reporting.html';
-    return base + '?r=' + id;
+    return base + '?r=' + irReport._shareId;
   } catch(e) {
-    // Fall back to hash-based URL if API fails
     return irGenerateShareURL();
   }
 }
@@ -8371,6 +8374,9 @@ async function irCopyShareLink() {
     if (card) card.style.display = 'block';
     if (linkText) linkText.textContent = url;
     if (btn) { btn.textContent = '✓ Copied!'; setTimeout(() => btn.textContent = '🔗 Copy share link', 2500); }
+    const now = new Date().toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+    const noteEl = document.getElementById('ir-share-link-note');
+    if (noteEl) noteEl.textContent = `Snapshot taken ${now} — regenerate the link to share latest data.`;
     showToast('Share link copied to clipboard ✓');
   });
 }
