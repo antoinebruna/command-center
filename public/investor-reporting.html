@@ -807,8 +807,8 @@
     <span class="report-badge">Investor Report</span>
     <span class="report-period" id="report-period-label">Q1 2026</span>
   </div>
-  <button class="btn-download" onclick="window.print()">
-    ↓ Download PDF
+  <button class="btn-download" id="btn-download-excel" onclick="downloadExcel()" style="display:none">
+    ↓ Download Excel
   </button>
 </header>
 
@@ -1159,8 +1159,29 @@ async function init() {
   renderTeam();
   showSection(reportData.sections[0]);
   initCharts();
+
+  // Show download button only if Excel was uploaded
+  const btn = document.getElementById('btn-download-excel');
+  if (btn && reportData._excelBase64) btn.style.display = 'flex';
 }
 
+function downloadExcel() {
+  if (!reportData._excelBase64) return;
+  try {
+    const byteChars = atob(reportData._excelBase64);
+    const byteArr = new Uint8Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) byteArr[i] = byteChars.charCodeAt(i);
+    const blob = new Blob([byteArr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = reportData._excelFileName || 'CapQuest_Financials.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('Could not download the file: ' + e.message);
+  }
+}
 function renderCover() {
   const d = reportData;
   if (d.meta) {
