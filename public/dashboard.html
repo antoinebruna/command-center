@@ -8520,11 +8520,18 @@ function irBuildReportPayload() {
   
 function irGenerateShareURL() {
   const payload = irBuildReportPayload();
-  const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
-  const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-reporting.html';
-  return base + '#' + encoded;
+  try {
+    // Safe Unicode encoding: convert to UTF-8 bytes first, then base64
+    const json = JSON.stringify(payload);
+    const encoded = btoa(unescape(encodeURIComponent(json)));
+    const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-reporting.html';
+    return base + '#' + encoded;
+  } catch(e) {
+    showToast('Could not encode report — check for special characters: ' + e.message, true);
+    return '';
+  }
 }
-
+  
 async function irGenerateShortURL() {
   irSyncMetaFromFields();
   const payload = irBuildReportPayload();
