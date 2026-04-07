@@ -7562,17 +7562,17 @@ let irReport = {
   },
   team: {
     members: [
-      { id: 'antoine',   name: 'Antoine Bruna',     title: 'CEO',                              status: 'Full-time', location: 'Dubai, UAE',  managerId: null,      joined: '',           isNew: false, bio: '', photo: '' },
-      { id: 'marco',     name: 'Marco Banfi',        title: 'CPO',                              status: 'Full-time', location: 'Dubai, UAE',  managerId: 'antoine', joined: '',           isNew: false, bio: '', photo: '' },
-      { id: 'anvita',    name: 'Anvita Varshney',    title: 'COO',                              status: 'Full-time', location: 'Dubai, UAE',  managerId: 'antoine', joined: '',           isNew: false, bio: '', photo: '' },
-      { id: 'ammad',     name: 'Ammad Baig',         title: 'UI/UX Designer',                   status: 'Part-time', location: 'Dubai, UAE',  managerId: 'marco',   joined: '01/03/2024', isNew: false, bio: '', photo: '' },
-      { id: 'khrystyna', name: 'Khrystyna Pavlenko', title: 'Project Manager & Account Manager',status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '04/01/2025', isNew: false, bio: '', photo: '' },
-      { id: 'ivan',      name: 'Ivan Nesterenko',    title: 'Full Stack Developer',             status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '01/08/2025', isNew: false, bio: '', photo: '' },
-      { id: 'abel',      name: 'Abel Alam',          title: 'DevOps',                           status: 'Part-time', location: 'Ukraine',     managerId: 'marco',   joined: '01/09/2025', isNew: false, bio: '', photo: '' },
-      { id: 'anna',      name: 'Anna Honcharova',    title: 'Full Stack Developer',             status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
-      { id: 'kateryna',  name: 'Kateryna Osiadla',   title: 'Quality Assurance',                status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
-      { id: 'remy',      name: 'Rémy Bezou',         title: 'Chief Revenue Officer',            status: 'Full-time', location: 'Dubai, UAE',  managerId: 'anvita',  joined: '02/03/2026', isNew: true,  bio: '', photo: '' },
-      { id: 'farah',     name: 'Farah Shehab',       title: 'Business Development Executive',   status: 'Full-time', location: 'Lebanon',     managerId: 'remy',    joined: '20/11/2025', isNew: false, bio: '', photo: '' },
+      { id: 'antoine',   name: 'Antoine Bruna',     title: 'CEO & Co-Founder',                  status: 'Full-time', location: 'Dubai, UAE', department: 'Management',    managerIds: [],                       joined: '',           isNew: false, bio: '', photo: '' },
+      { id: 'marco',     name: 'Marco Banfi',        title: 'CPO & Co-Founder',                  status: 'Full-time', location: 'Dubai, UAE', department: 'Management',    managerIds: [],                       joined: '',           isNew: false, bio: '', photo: '' },
+      { id: 'anvita',    name: 'Anvita Varshney',    title: 'COO & Co-Founder',                  status: 'Full-time', location: 'Dubai, UAE', department: 'Management',    managerIds: [],                       joined: '',           isNew: false, bio: '', photo: '' },
+      { id: 'ammad',     name: 'Ammad Baig',         title: 'UI/UX Designer',                    status: 'Part-time', location: 'Dubai, UAE', department: 'Tech & Product', managerIds: ['marco'],               joined: '01/03/2024', isNew: false, bio: '', photo: '' },
+      { id: 'khrystyna', name: 'Khrystyna Pavlenko', title: 'Project Manager & Account Manager', status: 'Full-time', location: 'Ukraine',    department: 'Tech & Product', managerIds: ['marco','antoine'],      joined: '04/01/2025', isNew: false, bio: '', photo: '' },
+      { id: 'ivan',      name: 'Ivan Nesterenko',    title: 'Full Stack Developer',              status: 'Full-time', location: 'Ukraine',    department: 'Tech & Product', managerIds: ['marco','antoine'],      joined: '01/08/2025', isNew: false, bio: '', photo: '' },
+      { id: 'abel',      name: 'Abel Alam',          title: 'DevOps',                            status: 'Part-time', location: 'Ukraine',    department: 'Tech & Product', managerIds: ['marco'],               joined: '01/09/2025', isNew: false, bio: '', photo: '' },
+      { id: 'anna',      name: 'Anna Honcharova',    title: 'Full Stack Developer',              status: 'Full-time', location: 'Ukraine',    department: 'Tech & Product', managerIds: ['marco','antoine'],      joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
+      { id: 'kateryna',  name: 'Kateryna Osiadla',   title: 'Quality Assurance',                 status: 'Full-time', location: 'Ukraine',    department: 'Tech & Product', managerIds: ['marco'],               joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
+      { id: 'remy',      name: 'Rémy Bezou',         title: 'Chief Revenue Officer',             status: 'Full-time', location: 'Dubai, UAE', department: 'Sales',          managerIds: ['antoine','anvita'],     joined: '02/03/2026', isNew: true,  bio: '', photo: '' },
+      { id: 'farah',     name: 'Farah Shehab',       title: 'Business Development Executive',    status: 'Full-time', location: 'Lebanon',    department: 'Sales',          managerIds: ['antoine','anvita'],     joined: '20/11/2025', isNew: false, bio: '', photo: '' },
     ],
   },
   fundraising: {
@@ -8142,10 +8142,27 @@ function irEditorTeam() {
             <input value="${m.location}" oninput="irReport.team.members[${i}].location=this.value;irSaveToKV()">
           </div>
           <div class="ir-field" style="margin:0">
-            <label>Reporting Manager</label>
-            <select oninput="irReport.team.members[${i}].managerId=this.value||null;irSaveToKV()" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;width:100%">
-              ${memberOptions(m.managerId)}
+            <label>Department</label>
+            <select oninput="irReport.team.members[${i}].department=this.value;irSaveToKV()" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;width:100%">
+              <option value="" ${!m.department?'selected':''}>— None —</option>
+              <option value="Management" ${m.department==='Management'?'selected':''}>Management</option>
+              <option value="Tech & Product" ${m.department==='Tech & Product'?'selected':''}>Tech & Product</option>
+              <option value="Sales" ${m.department==='Sales'?'selected':''}>Sales</option>
             </select>
+          </div>
+          <div class="ir-field" style="margin:0">
+            <label>Reporting Manager(s)</label>
+            <div style="display:flex;flex-direction:column;gap:4px">
+              ${members.map(opt => {
+                const currentIds = Array.isArray(m.managerIds) ? m.managerIds : (m.managerId ? [m.managerId] : []);
+                const checked = currentIds.includes(opt.id) && opt.id !== m.id;
+                if (opt.id === m.id) return '';
+                return `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;color:var(--text2)">
+                  <input type="checkbox" ${checked?'checked':''} onchange="irTeamToggleManager(${i},'${opt.id}',this.checked)" style="width:13px;height:13px;accent-color:var(--accent)">
+                  ${opt.name}
+                </label>`;
+              }).join('')}
+            </div>
           </div>
           <div class="ir-field" style="margin:0">
             <label>Joining Date</label>
@@ -8210,6 +8227,22 @@ function irTeamUploadPhoto(i, input) {
   reader.readAsDataURL(file);
 }
 
+function irTeamToggleManager(memberIdx, managerId, checked) {
+  const m = irReport.team.members[memberIdx];
+  if (!m) return;
+  // Migrate legacy single managerId to array
+  if (!Array.isArray(m.managerIds)) {
+    m.managerIds = m.managerId ? [m.managerId] : [];
+    delete m.managerId;
+  }
+  if (checked) {
+    if (!m.managerIds.includes(managerId)) m.managerIds.push(managerId);
+  } else {
+    m.managerIds = m.managerIds.filter(id => id !== managerId);
+  }
+  irSaveToKV();
+}
+  
 function irEditorCustom(sec) {
   return `
     <div class="ir-field">
