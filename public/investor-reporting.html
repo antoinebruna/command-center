@@ -1340,14 +1340,20 @@ function renderGTM() {
           </tbody>
         </table>
       </div>
-      ${g.metricsNote ? `<p style="font-size:11px;color:var(--text3);margin-top:14px;padding-top:12px;border-top:1px solid var(--gray-light);line-height:1.6;font-style:italic">📝 ${g.metricsNote}</p>` : ''}
+      ${g.metricsNote ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--gray-light)">
+        ${g.metricsNote.split('\n').filter(l=>l.trim()).map(l=>`
+          <div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:11px;color:var(--text3);line-height:1.6;font-style:italic">${l}</div>`).join('')}
+      </div>` : ''}
     </div>` : '';
 
   // ── Revenue Streams ──
   const revenueHtml = g.revenueStreams ? `
     <div class="narrative-card" style="margin-bottom:20px">
       <h3>Revenue Streams</h3>
-      <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-top:8px">${g.revenueStreams}</p>
+      <div style="margin-top:8px">
+        ${g.revenueStreams.split('\n').filter(l=>l.trim()).map(l=>`
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-light);font-size:13px;color:var(--text2);line-height:1.6">${l}</div>`).join('')}
+      </div>
     </div>` : '';
 
   el.innerHTML = `
