@@ -1348,6 +1348,22 @@ function renderProduct() {
   const el = document.getElementById('product-content');
   if (!el || !reportData.product) return;
   const p = reportData.product;
+
+  const demosHtml = (p.featureDemos || []).filter(d => d.url || d.title).map(d => `
+    <a href="${d.url || '#'}" target="_blank" rel="noopener noreferrer"
+      style="display:flex;align-items:center;gap:16px;background:var(--white);border:1px solid var(--gray-light);border-radius:var(--r);padding:18px 20px;text-decoration:none;box-shadow:var(--shadow);transition:box-shadow 0.15s,border-color 0.15s;margin-bottom:10px"
+      onmouseover="this.style.borderColor='#1a56db';this.style.boxShadow='0 6px 24px rgba(26,86,219,0.12)'"
+      onmouseout="this.style.borderColor='var(--gray-light)';this.style.boxShadow='var(--shadow)'">
+      <div style="width:44px;height:44px;border-radius:10px;background:var(--blue-pale);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🎬</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:3px">${d.title || 'Upcoming Feature'}</div>
+        ${d.description ? `<div style="font-size:12px;color:var(--text2);line-height:1.5">${d.description}</div>` : ''}
+      </div>
+      <div style="flex-shrink:0;background:var(--navy);color:white;font-size:12px;font-weight:600;padding:8px 16px;border-radius:8px;white-space:nowrap">
+        View Demo →
+      </div>
+    </a>`).join('');
+
   el.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:20px">
       <div class="narrative-card">
@@ -1368,9 +1384,14 @@ function renderProduct() {
             <span style="font-size:13px;color:var(--text)">${f}</span>
           </div>`).join('')}
       </div>
+      ${demosHtml ? `
+        <div class="narrative-card">
+          <h3>Feature Demos</h3>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">Click below to preview upcoming features — we'd love your feedback.</p>
+          ${demosHtml}
+        </div>` : ''}
     </div>`;
-}
-  
+}  
 function renderFundraising() {
   const d = reportData.fundraising;
   if (!d) return;
