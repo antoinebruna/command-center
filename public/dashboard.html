@@ -8525,8 +8525,13 @@ function irBuildReportPayload() {
 function irGenerateShareURL() {
   const payload = irBuildReportPayload();
   try {
-    // Safe Unicode encoding: convert to UTF-8 bytes first, then base64
-    const json = JSON.stringify(payload);
+    // Strip base64 photos before encoding — they blow up btoa and exceed URL limits.
+    // Photos are stored in Redis and come through the short link (?r=) instead.
+    const stripped = JSON.parse(JSON.stringify(payload));
+    if (stripped.team?.members) {
+      stripped.team.members = stripped.team.members.map(m => ({ ...m, photo: '' }));
+    }
+    const json = JSON.stringify(stripped);
     const encoded = btoa(unescape(encodeURIComponent(json)));
     const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'investor-reporting.html';
     return base + '#' + encoded;
