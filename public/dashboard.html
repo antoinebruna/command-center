@@ -8168,6 +8168,10 @@ function irEditorTeam() {
             <label>Joining Date</label>
             <input value="${m.joined}" placeholder="DD/MM/YYYY" oninput="irReport.team.members[${i}].joined=this.value;irSaveToKV()">
           </div>
+          <div class="ir-field" style="margin:0">
+            <label>LinkedIn URL</label>
+            <input value="${m.linkedin||''}" placeholder="https://linkedin.com/in/…" oninput="irReport.team.members[${i}].linkedin=this.value;irSaveToKV()">
+          </div>
           <div class="ir-field" style="margin:0;grid-column:1/-1">
             <label>Bio <span style="font-weight:400;color:var(--text3)">(shown for new joiners)</span></label>
             <textarea style="min-height:60px" placeholder="Short background — where they come from, previous experience..." oninput="irReport.team.members[${i}].bio=this.value;irSaveToKV()">${m.bio||''}</textarea>
