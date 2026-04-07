@@ -1430,104 +1430,108 @@ function renderTeam() {
     return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};color:white;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.3)}px;font-weight:700;flex-shrink:0">${initials}</div>`;
   }
 
-  // ── Helper: manager names (supports array or single string) ──
   function managerNames(m) {
     const ids = Array.isArray(m.managerIds) ? m.managerIds : (m.managerId ? [m.managerId] : []);
     if (!ids.length) return '—';
     return ids.map(id => { const mgr = members.find(x => x.id === id); return mgr ? mgr.name : '—'; }).join(', ');
   }
 
-  // ── New Joiners spotlight ──
   const newJoiners = members.filter(m => m.isNew);
+  const DEPT_COLORS = {
+    'Management':     { bg: '#e0e7ff', border: '#6366f1', text: '#4338ca', dot: '#6366f1' },
+    'Tech & Product': { bg: '#d1fae5', border: '#10b981', text: '#065f46', dot: '#10b981' },
+    'Sales':          { bg: '#dbeafe', border: '#3b82f6', text: '#1e40af', dot: '#3b82f6' },
+  };
+  const DEFAULT_DEPT = { bg: '#f1f5f9', border: '#cbd5e1', text: '#475569', dot: '#94a3b8' };
+
+  function memberCard(m) {
+    const deptColor = DEPT_COLORS[m.department] || DEFAULT_DEPT;
+    const newBadge = m.isNew
+      ? `<span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--green);background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:10px">🎉 New Joiner</span>`
+      : '';
+    const linkedinBtn = m.linkedin
+      ? `<a href="${m.linkedin}" target="_blank" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#0a66c2;text-decoration:none;margin-top:6px;font-weight:500">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#0a66c2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          LinkedIn
+        </a>`
+      : '';
+    return `<div style="background:var(--white);border:1px solid var(--gray-light);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden;">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${deptColor.dot}"></div>
+      ${newBadge}
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        ${avatar(m, 56)}
+        <div style="min-width:0">
+          <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:2px">${m.name}</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:4px">${m.title}</div>
+          ${m.department ? `<span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:${deptColor.text};background:${deptColor.bg};border:1px solid ${deptColor.border};padding:2px 7px;border-radius:20px">${m.department}</span>` : ''}
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:3px;display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">📍</span><span>${m.location || '—'}</span></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:3px;display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">⏱</span><span>${m.status || '—'}</span></div>
+      ${m.joined ? `<div style="font-size:12px;color:var(--text2);margin-bottom:3px;display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">📅</span><span>Joined ${m.joined}</span></div>` : ''}
+      <div style="font-size:12px;color:var(--text2);display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">Reports to</span><span>${managerNames(m)}</span></div>
+      ${m.bio ? `<div style="font-size:12px;color:var(--text2);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--gray-light);font-style:italic">"${m.bio}"</div>` : ''}
+      ${linkedinBtn}
+    </div>`;
+  }
+
   let html = '';
+
+  // ── Team summary header ──
+  html += `<div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;padding:16px 20px;background:var(--white);border:1px solid var(--gray-light);border-radius:var(--r);box-shadow:var(--shadow)">
+    <div style="text-align:center;padding:0 20px;border-right:1px solid var(--gray-light)">
+      <div style="font-family:'Inter',sans-serif;font-size:32px;font-weight:800;color:var(--navy);line-height:1">${members.length}</div>
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">Team Members</div>
+    </div>
+    ${newJoiners.length ? `<div style="text-align:center;padding:0 20px;border-right:1px solid var(--gray-light)">
+      <div style="font-family:'Inter',sans-serif;font-size:32px;font-weight:800;color:var(--green);line-height:1">${newJoiners.length}</div>
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:4px">New This Quarter</div>
+    </div>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-left:4px">
+      ${Object.entries(DEPT_COLORS).map(([dept, c]) => {
+        const count = members.filter(m => m.department === dept).length;
+        if (!count) return '';
+        return `<span style="font-size:11px;font-weight:600;color:${c.text};background:${c.bg};border:1px solid ${c.border};padding:4px 12px;border-radius:20px">${dept} · ${count}</span>`;
+      }).join('')}
+    </div>
+  </div>`;
+
+  // ── New Joiners spotlight ──
   if (newJoiners.length) {
     html += `<div style="margin-bottom:32px">
       <div class="section-header" style="margin-bottom:16px">
         <span class="section-tag" style="background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2)">🎉 New Joiners</span>
         <span class="section-title" style="font-size:16px">Welcome to the Team</span>
       </div>
-      <div class="newcomer-grid">
-        ${newJoiners.map(m => `
-          <div class="newcomer-card">
-            <div class="newcomer-badge">🎉 New Joiner</div>
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-              ${avatar(m, 56)}
-              <div>
-                <div class="newcomer-name">${m.name}</div>
-                <div class="newcomer-title">${m.title}</div>
-              </div>
-            </div>
-            <div class="newcomer-meta"><span>📍</span><span>${m.location || '—'}</span></div>
-            <div class="newcomer-meta"><span>📅</span><span>Joined ${m.joined || '—'}</span></div>
-            <div class="newcomer-meta"><span>⏱</span><span>${m.status || '—'}</span></div>
-            <div class="newcomer-meta"><span>Reports to</span><span>${managerNames(m)}</span></div>
-            ${m.bio ? `<div class="newcomer-bio">"${m.bio}"</div>` : ''}
-          </div>`).join('')}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
+        ${newJoiners.map(m => memberCard(m)).join('')}
       </div>
     </div>`;
   }
 
-  // ── Org Chart ──
-  function getPrimaryManagerId(m) {
-    if (Array.isArray(m.managerIds) && m.managerIds.length) return m.managerIds[0];
-    return m.managerId || null;
-  }
+  // ── Departments ──
+  const deptOrder = ['Management', 'Tech & Product', 'Sales'];
+  const allDepts = [...new Set([...deptOrder, ...members.map(m => m.department || 'Other')])];
 
-  function buildTree(parentId) {
-    return members
-      .filter(m => getPrimaryManagerId(m) === parentId)
-      .map(m => ({ ...m, children: buildTree(m.id) }));
-  }
-
-  function renderNode(m) {
-    const initials = m.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-    const avatarHtml = m.photo
-      ? `<img src="${m.photo}" class="org-avatar">`
-      : `<div class="org-avatar-initials">${initials}</div>`;
-    const hoverMgr = managerNames(m);
-    return `
-      <div class="org-node-wrap ${!getPrimaryManagerId(m) ? 'root' : ''}">
-        <div class="org-node ${m.isNew ? 'is-new' : ''}">
-          ${avatarHtml}
-          <div class="org-name">${m.name}</div>
-          <div class="org-title">${m.title}</div>
-          <div class="org-hover-card">
-            <div class="org-hover-card-name">${m.name}</div>
-            <div class="org-hover-row"><span>Role</span><span>${m.title}</span></div>
-            <div class="org-hover-row"><span>Status</span><span>${m.status || '—'}</span></div>
-            <div class="org-hover-row"><span>Location</span><span>${m.location || '—'}</span></div>
-            <div class="org-hover-row"><span>Reports to</span><span>${hoverMgr}</span></div>
-            <div class="org-hover-row"><span>Joined</span><span>${m.joined || '—'}</span></div>
-          </div>
-        </div>
-        ${m.children && m.children.length ? `
-          <div class="org-children">
-            ${m.children.map(renderNode).join('')}
-          </div>` : ''}
-      </div>`;
-  }
-
-  const roots = buildTree(null);
-  const orgHtml = roots.map(renderNode).join('');
-
-  html += `<div style="margin-bottom:16px">
-    <div class="section-header" style="margin-bottom:20px">
-      <span class="section-tag">Structure</span>
-      <span class="section-title" style="font-size:16px">Organization Chart</span>
-    </div>
-    <div style="background:var(--white);border:1px solid var(--gray-light);border-radius:var(--r);padding:32px;overflow-x:auto;box-shadow:var(--shadow)">
-      <div style="display:flex;justify-content:center;min-width:600px">
-        <div class="org-children" style="padding-top:0;border:none">
-          ${orgHtml}
-        </div>
+  allDepts.forEach(dept => {
+    const deptMembers = members.filter(m => (m.department || 'Other') === dept && !m.isNew);
+    if (!deptMembers.length) return;
+    const c = DEPT_COLORS[dept] || DEFAULT_DEPT;
+    html += `<div style="margin-bottom:28px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <span style="width:10px;height:10px;border-radius:50%;background:${c.dot};flex-shrink:0;display:inline-block"></span>
+        <span style="font-family:'Inter',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:${c.text}">${dept}</span>
+        <span style="font-size:12px;color:var(--text3)">${deptMembers.length} member${deptMembers.length !== 1 ? 's' : ''}</span>
       </div>
-      <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;font-style:italic">Hover over a team member to see their profile</div>
-    </div>
-  </div>`;
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
+        ${deptMembers.map(m => memberCard(m)).join('')}
+      </div>
+    </div>`;
+  });
 
   el.innerHTML = html;
 }
-
+  
 // ═══════════════════════════════════════════════════════
 // CHARTS
 // ═══════════════════════════════════════════════════════
