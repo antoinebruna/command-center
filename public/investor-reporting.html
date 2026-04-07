@@ -807,9 +807,23 @@
     <span class="report-badge">Investor Report</span>
     <span class="report-period" id="report-period-label">Q1 2026</span>
   </div>
-  <button class="btn-download" id="btn-download-excel" onclick="downloadExcel()" style="display:none">
-    ↓ Download Excel
-  </button>
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="https://calendar.app.google/rM65SU4kzqhQsvfVA" target="_blank" rel="noopener noreferrer"
+      style="display:flex;align-items:center;gap:8px;padding:9px 18px;border-radius:8px;border:1px solid var(--gray-light);background:var(--white);color:var(--navy);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;text-decoration:none;transition:all 0.15s;white-space:nowrap;"
+      onmouseover="this.style.borderColor='var(--blue)';this.style.background='var(--blue-pale)';this.style.color='var(--blue)'"
+      onmouseout="this.style.borderColor='var(--gray-light)';this.style.background='var(--white)';this.style.color='var(--navy)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="16" y1="2" x2="16" y2="6"></line>
+        <line x1="8" y1="2" x2="8" y2="6"></line>
+        <line x1="3" y1="10" x2="21" y2="10"></line>
+      </svg>
+      Book a Meeting
+    </a>
+    <button class="btn-download" id="btn-download-excel" onclick="downloadExcel()" style="display:none">
+      ↓ Download Excel
+    </button>
+  </div>
 </header>
 
 <div class="page-wrapper">
