@@ -8095,8 +8095,8 @@ function irEditorGTM() {
 
     <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
       <div class="ir-field">
-        <label>KPI Methodology Notes (one per line — start each line with an emoji to use it as a bullet)</label>
-        <textarea style="min-height:70px" placeholder="📐 CAC is calculated as total sales & marketing spend divided by new clients signed in the period&#10;📅 Payback period expressed in months"
+        <label>KPI Methodology Notes (one per line — a 📐 bullet is added automatically)</label>
+        <textarea style="min-height:70px" placeholder="CAC is calculated as total sales & marketing spend divided by new clients signed in the period&#10;Payback period expressed in months"
           oninput="irReport.gtm.metricsNote=this.value;irSaveToKV()">${g.metricsNote||''}</textarea>
       </div>
     </div>
@@ -8104,8 +8104,8 @@ function irEditorGTM() {
     <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Revenue Streams</div>
       <div class="ir-field">
-        <label>How you recognise revenue & current streams (one per line — start each line with an emoji to use it as a bullet)</label>
-        <textarea style="min-height:100px" placeholder="💡 CapQuest recognises revenue on a subscription basis (SaaS)&#10;💳 Monthly / annual platform subscriptions&#10;🤝 Professional services & onboarding fees"
+        <label>How you recognise revenue & current streams (first line = intro sentence, then one stream per line — 💳 bullet added automatically)</label>
+        <textarea style="min-height:100px" placeholder="We have 2 main revenue streams at this stage:&#10;Subscription Fees: Monthly / annual platform subscriptions&#10;Assisted Management Fees: One-time onboarding fee"
           oninput="irReport.gtm.revenueStreams=this.value;irSaveToKV()">${g.revenueStreams||''}</textarea>
       </div>
     </div>`;
@@ -8561,7 +8561,11 @@ function irHandleExcel(input) {
             if (i <= 1) return;
             if (h === null || h === undefined) return;
             let lbl = '';
-            if (typeof h === 'number') {
+            if (h instanceof Date) {
+              const mon = h.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+              const yr  = String(h.getUTCFullYear()).slice(2);
+              lbl = mon + " '" + yr;
+            } else if (typeof h === 'number') {
               const d = new Date(Math.round((h - 25569) * 86400 * 1000));
               const mon = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
               const yr  = String(d.getUTCFullYear()).slice(2);
