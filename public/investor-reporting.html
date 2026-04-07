@@ -656,6 +656,144 @@
     margin-bottom: 24px;
     font-weight: 500;
   }
+/* ── TEAM / ORG CHART ── */
+  .org-tree { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .org-level { display: flex; justify-content: center; gap: 24px; position: relative; margin-bottom: 0; }
+  .org-node-wrap { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .org-node-wrap::before {
+    content: ''; position: absolute; top: -24px; left: 50%;
+    transform: translateX(-50%); width: 2px; height: 24px;
+    background: var(--gray-light);
+  }
+  .org-node-wrap.root::before { display: none; }
+  .org-connector-h {
+    position: absolute; top: -24px; height: 2px;
+    background: var(--gray-light); z-index: 0;
+  }
+  .org-children { display: flex; justify-content: center; gap: 24px; position: relative; padding-top: 24px; }
+  .org-children::before {
+    content: ''; position: absolute; top: 0; left: 50%;
+    transform: translateX(-50%); width: 2px; height: 24px;
+    background: var(--gray-light);
+  }
+
+  .org-node {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: box-shadow 0.15s, border-color 0.15s;
+    width: 130px;
+    box-shadow: var(--shadow);
+  }
+  .org-node:hover { border-color: var(--blue); box-shadow: 0 4px 20px rgba(26,86,219,0.15); }
+  .org-node.is-new { border-color: var(--green); }
+  .org-node.is-new::after {
+    content: '🎉';
+    position: absolute; top: -8px; right: -8px;
+    font-size: 14px;
+  }
+
+  .org-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--gray-light);
+    flex-shrink: 0;
+  }
+  .org-avatar-initials {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid var(--blue-pale);
+  }
+  .org-name { font-size: 12px; font-weight: 600; color: var(--navy); text-align: center; line-height: 1.2; }
+  .org-title { font-size: 10px; color: var(--text3); text-align: center; line-height: 1.2; }
+
+  /* Hover card */
+  .org-hover-card {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: 10px;
+    padding: 14px 16px;
+    width: 220px;
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+    pointer-events: none;
+  }
+  .org-node:hover .org-hover-card { display: block; }
+  .org-hover-card-name { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .org-hover-row { display: flex; gap: 6px; font-size: 11px; color: var(--text2); margin-bottom: 4px; align-items: flex-start; }
+  .org-hover-row span:first-child { color: var(--text3); min-width: 60px; flex-shrink: 0; }
+
+  /* New joiners */
+  .newcomer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .newcomer-card {
+    background: var(--white);
+    border: 1px solid var(--green);
+    border-radius: var(--r);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .newcomer-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--green);
+  }
+  .newcomer-badge {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--green);
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.2);
+    padding: 2px 8px; border-radius: 20px;
+    display: inline-block; margin-bottom: 12px;
+  }
+  .newcomer-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--gray-light);
+    margin-bottom: 10px;
+  }
+  .newcomer-avatar-initials {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--green); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 10px;
+    border: 2px solid rgba(16,185,129,0.2);
+  }
+  .newcomer-name { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+  .newcomer-title { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+  .newcomer-meta { font-size: 12px; color: var(--text2); margin-bottom: 4px; display: flex; gap: 6px; }
+  .newcomer-meta span:first-child { color: var(--text3); min-width: 52px; }
+  .newcomer-bio { font-size: 12px; color: var(--text2); line-height: 1.6; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gray-light); font-style: italic; }
+
+  .dept-label {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--blue);
+    margin-bottom: 16px; margin-top: 8px;
+    padding: 4px 12px;
+    background: var(--blue-pale);
+    border-radius: 20px;
+    display: inline-block;
+  }
 </style>
 </head>
 <body>
@@ -837,6 +975,15 @@
     <div id="fundraising-narrative"></div>
   </div>
 
+  <!-- ── SECTION: TEAM ── -->
+  <div class="report-section" id="sec-team">
+    <div class="section-header">
+      <span class="section-tag">People</span>
+      <span class="section-title">Our Team</span>
+    </div>
+    <div id="team-content"></div>
+  </div>
+  
   <!-- ── SECTION: LOOKING FORWARD ── -->
   <div class="report-section" id="sec-forward">
     <div class="section-header">
@@ -963,6 +1110,22 @@ function getDefaultData() {
         "Endeavor program — confirmed entry for 2026",
       ],
     },
+    generalStatus: '',
+    team: {
+      members: [
+        { id: 'antoine',   name: 'Antoine Bruna',     title: 'CEO',                               status: 'Full-time', location: 'Dubai, UAE', managerId: null,      joined: '',           isNew: false, bio: '', photo: '' },
+        { id: 'marco',     name: 'Marco Banfi',        title: 'CPO',                               status: 'Full-time', location: 'Dubai, UAE', managerId: 'antoine', joined: '',           isNew: false, bio: '', photo: '' },
+        { id: 'anvita',    name: 'Anvita Varshney',    title: 'COO',                               status: 'Full-time', location: 'Dubai, UAE', managerId: 'antoine', joined: '',           isNew: false, bio: '', photo: '' },
+        { id: 'ammad',     name: 'Ammad Baig',         title: 'UI/UX Designer',                    status: 'Part-time', location: 'Dubai, UAE', managerId: 'marco',   joined: '01/03/2024', isNew: false, bio: '', photo: '' },
+        { id: 'khrystyna', name: 'Khrystyna Pavlenko', title: 'Project Manager & Account Manager', status: 'Full-time', location: 'Ukraine',    managerId: 'marco',   joined: '04/01/2025', isNew: false, bio: '', photo: '' },
+        { id: 'ivan',      name: 'Ivan Nesterenko',    title: 'Full Stack Developer',              status: 'Full-time', location: 'Ukraine',    managerId: 'marco',   joined: '01/08/2025', isNew: false, bio: '', photo: '' },
+        { id: 'abel',      name: 'Abel Alam',          title: 'DevOps',                            status: 'Part-time', location: 'Ukraine',    managerId: 'marco',   joined: '01/09/2025', isNew: false, bio: '', photo: '' },
+        { id: 'anna',      name: 'Anna Honcharova',    title: 'Full Stack Developer',              status: 'Full-time', location: 'Ukraine',    managerId: 'marco',   joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
+        { id: 'kateryna',  name: 'Kateryna Osiadla',   title: 'Quality Assurance',                 status: 'Full-time', location: 'Ukraine',    managerId: 'marco',   joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
+        { id: 'remy',      name: 'Rémy Bezou',         title: 'Chief Revenue Officer',             status: 'Full-time', location: 'Dubai, UAE', managerId: 'anvita',  joined: '02/03/2026', isNew: true,  bio: '', photo: '' },
+        { id: 'farah',     name: 'Farah Shehab',       title: 'Business Development Executive',    status: 'Full-time', location: 'Lebanon',    managerId: 'remy',    joined: '20/11/2025', isNew: false, bio: '', photo: '' },
+      ],
+    },
   };
 }
 
@@ -976,6 +1139,7 @@ const SECTION_LABELS = {
   product: "Product",
   fundraising: "Fundraising",
   forward: "2026 Outlook",
+  team: "Team",
 };
 
 let currentSection = null;
@@ -992,6 +1156,7 @@ async function init() {
   renderProduct();
   renderFundraising();
   renderForward();
+  renderTeam();
   showSection(reportData.sections[0]);
   initCharts();
 }
@@ -1249,6 +1414,116 @@ function renderForward() {
           </div>`).join('')}
       </div>
     </div>`;
+}
+
+function renderTeam() {
+  const el = document.getElementById('team-content');
+  if (!el || !reportData.team) return;
+  const members = reportData.team.members || [];
+  if (!members.length) { el.innerHTML = '<div style="color:var(--text3);font-size:13px">No team data available.</div>'; return; }
+
+  // ── Helper: avatar ──
+  function avatar(m, size, cls) {
+    const initials = m.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    if (m.photo) return `<img src="${m.photo}" class="${cls}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:2px solid var(--gray-light)">`;
+    const bg = m.isNew ? 'var(--green)' : 'var(--blue)';
+    return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};color:white;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.3)}px;font-weight:700;border:2px solid var(--gray-light);flex-shrink:0">${initials}</div>`;
+  }
+
+  // ── Helper: find manager name ──
+  function managerName(m) {
+    if (!m.managerId) return '—';
+    const mgr = members.find(x => x.id === m.managerId);
+    return mgr ? mgr.name : '—';
+  }
+
+  // ── New Joiners spotlight ──
+  const newJoiners = members.filter(m => m.isNew);
+  let html = '';
+  if (newJoiners.length) {
+    html += `<div style="margin-bottom:32px">
+      <div class="section-header" style="margin-bottom:16px">
+        <span class="section-tag" style="background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2)">🎉 New Joiners</span>
+        <span class="section-title" style="font-size:16px">Welcome to the Team</span>
+      </div>
+      <div class="newcomer-grid">
+        ${newJoiners.map(m => `
+          <div class="newcomer-card">
+            <div class="newcomer-badge">🎉 New Joiner</div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              ${avatar(m, 56, 'newcomer-avatar')}
+              <div>
+                <div class="newcomer-name">${m.name}</div>
+                <div class="newcomer-title">${m.title}</div>
+              </div>
+            </div>
+            <div class="newcomer-meta"><span>📍</span><span>${m.location || '—'}</span></div>
+            <div class="newcomer-meta"><span>📅</span><span>Joined ${m.joined || '—'}</span></div>
+            <div class="newcomer-meta"><span>⏱</span><span>${m.status || '—'}</span></div>
+            <div class="newcomer-meta"><span>Reports to</span><span>${managerName(m)}</span></div>
+            ${m.bio ? `<div class="newcomer-bio">"${m.bio}"</div>` : ''}
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // ── Org Chart ──
+  // Build recursive tree
+  function buildTree(parentId) {
+    return members
+      .filter(m => m.managerId === parentId)
+      .map(m => ({ ...m, children: buildTree(m.id) }));
+  }
+
+  function renderNode(m) {
+    const initials = m.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const avatarHtml = m.photo
+      ? `<img src="${m.photo}" class="org-avatar">`
+      : `<div class="org-avatar-initials">${initials}</div>`;
+    const hoverMgr = managerName(m);
+    return `
+      <div class="org-node-wrap ${!m.managerId ? 'root' : ''}">
+        <div class="org-node ${m.isNew ? 'is-new' : ''}">
+          ${avatarHtml}
+          <div class="org-name">${m.name}</div>
+          <div class="org-title">${m.title}</div>
+          <div class="org-hover-card">
+            <div class="org-hover-card-name">${m.name}</div>
+            <div class="org-hover-row"><span>Role</span><span>${m.title}</span></div>
+            <div class="org-hover-row"><span>Status</span><span>${m.status || '—'}</span></div>
+            <div class="org-hover-row"><span>Location</span><span>${m.location || '—'}</span></div>
+            <div class="org-hover-row"><span>Reports to</span><span>${hoverMgr}</span></div>
+            <div class="org-hover-row"><span>Joined</span><span>${m.joined || '—'}</span></div>
+          </div>
+        </div>
+        ${m.children && m.children.length ? `
+          <div class="org-children">
+            ${m.children.map(renderNode).join('')}
+          </div>` : ''}
+      </div>`;
+  }
+
+  const roots = buildTree(null);
+  const orgHtml = roots.map(renderNode).join('');
+
+  html += `<div style="margin-bottom:16px">
+    <div class="section-header" style="margin-bottom:20px">
+      <span class="section-tag">Structure</span>
+      <span class="section-title" style="font-size:16px">Organization Chart</span>
+    </div>
+    <div style="background:var(--white);border:1px solid var(--gray-light);border-radius:var(--r);padding:32px;overflow-x:auto;box-shadow:var(--shadow)">
+      <div style="display:flex;justify-content:center;min-width:600px">
+        <div class="org-children" style="padding-top:0">
+          <div class="org-children" style="padding-top:0;border:none">
+            ${orgHtml}
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;font-style:italic">Hover over a team member to see their profile</div>
+    </div>
+  </div>`;
+
+  el.innerHTML = html;
 }
 
 // ═══════════════════════════════════════════════════════
