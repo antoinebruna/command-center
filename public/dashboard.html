@@ -7554,6 +7554,18 @@ let irReport = {
       'Relationships & connections are a major success factor in conversion',
     ],
     pipeline: { clients: 250, value: '$673,000', target: 500 },
+    metricsTable: {
+      columns: ["Apr '25", "May '25", "Jun '25", "Jul '25", "Aug '25", "Sep '25", "Oct '25", "Nov '25", "Dec '25", "FY25", "Jan '26", "Feb '26", "Mar '26"],
+      rows: [
+        { label: 'No. of Clients Live',      values: ['1','3','2','7','12','22','29','32','36','—','43','46','57'] },
+        { label: 'No. of Clients Signed',    values: ['1','3','2','7','12','22','29','32','41','—','43','46','63'] },
+        { label: 'Avg Deal Size (monthly)',  values: ['180','240','360','206','210','195','194','190','221','225','230','231','227'] },
+        { label: 'CAC',                      values: ['423','776','0','273','178','65','82','61','792','238','186','157','642'] },
+        { label: 'CAC Payback Period',       values: ['2.35','3.23','0','1.33','0.85','0.33','0.42','0.32','3.59','—','0.81','0.68','2.83'] },
+      ],
+    },
+    metricsNote: '',
+    revenueStreams: '',
   },
   generalStatus: '',
   product: {
@@ -7994,6 +8006,39 @@ function irSetFinView(v) {
 
 function irEditorGTM() {
   const g = irReport.gtm;
+  if (!g.metricsTable) g.metricsTable = { columns: [], rows: [] };
+  if (!g.metricsTable.columns) g.metricsTable.columns = [];
+  if (!g.metricsTable.rows) g.metricsTable.rows = [];
+
+  // ── Metrics table editor ──
+  const colHeaders = g.metricsTable.columns.map((col, ci) => `
+    <div style="display:flex;align-items:center;gap:4px;min-width:80px">
+      <input value="${col}" placeholder="Col"
+        style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:4px 6px;color:var(--text);font-size:11px;outline:none;width:100%"
+        oninput="irReport.gtm.metricsTable.columns[${ci}]=this.value;irSaveToKV()">
+      <button onclick="irReport.gtm.metricsTable.columns.splice(${ci},1);irReport.gtm.metricsTable.rows.forEach(r=>r.values.splice(${ci},1));irRenderEditors()"
+        style="flex-shrink:0;background:none;border:none;color:var(--red);cursor:pointer;font-size:12px;padding:0 2px">✕</button>
+    </div>`).join('');
+
+  const metricsRows = g.metricsTable.rows.map((row, ri) => `
+    <tr>
+      <td style="padding:4px 6px;border-bottom:1px solid var(--border)">
+        <input value="${row.label||''}" placeholder="KPI name"
+          style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:4px 8px;color:var(--text);font-size:12px;outline:none;width:100%;min-width:140px"
+          oninput="irReport.gtm.metricsTable.rows[${ri}].label=this.value;irSaveToKV()">
+      </td>
+      ${g.metricsTable.columns.map((_, ci) => `
+        <td style="padding:4px 6px;border-bottom:1px solid var(--border)">
+          <input value="${row.values[ci]||''}" placeholder="—"
+            style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:4px 6px;color:var(--text);font-size:12px;outline:none;width:100%;min-width:70px"
+            oninput="irReport.gtm.metricsTable.rows[${ri}].values[${ci}]=this.value;irSaveToKV()">
+        </td>`).join('')}
+      <td style="padding:4px 6px;border-bottom:1px solid var(--border)">
+        <button onclick="irReport.gtm.metricsTable.rows.splice(${ri},1);irRenderEditors()"
+          style="background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;padding:0 4px">✕</button>
+      </td>
+    </tr>`).join('');
+
   return `
     <div class="ir-field">
       <label>Key Learnings (one per line)</label>
@@ -8011,6 +8056,57 @@ function irEditorGTM() {
       <div class="ir-field">
         <label>2026 Target Clients</label>
         <input type="number" value="${g.pipeline?.target||500}" oninput="irReport.gtm.pipeline.target=parseInt(this.value)||0;irSaveToKV()">
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Sales KPI Table</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5">Edit rows and columns freely. Upload your Metrics Excel sheet to auto-populate.</div>
+
+      <div style="overflow-x:auto;margin-bottom:10px">
+        <table style="border-collapse:collapse;font-size:12px;width:100%">
+          <thead>
+            <tr style="background:var(--bg3)">
+              <th style="text-align:left;padding:6px 8px;color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--border);min-width:160px">KPI</th>
+              ${g.metricsTable.columns.map((col, ci) => `
+                <th style="padding:4px 6px;border-bottom:1px solid var(--border);min-width:90px">
+                  <div style="display:flex;align-items:center;gap:4px">
+                    <input value="${col}" placeholder="Col"
+                      style="background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:3px 6px;color:var(--text);font-size:11px;outline:none;width:100%"
+                      oninput="irReport.gtm.metricsTable.columns[${ci}]=this.value;irSaveToKV()">
+                    <button onclick="irReport.gtm.metricsTable.columns.splice(${ci},1);irReport.gtm.metricsTable.rows.forEach(r=>r.values.splice(${ci},1));irRenderEditors()"
+                      style="flex-shrink:0;background:none;border:none;color:var(--red);cursor:pointer;font-size:11px;padding:0">✕</button>
+                  </div>
+                </th>`).join('')}
+              <th style="width:32px;border-bottom:1px solid var(--border)"></th>
+            </tr>
+          </thead>
+          <tbody>${metricsRows}</tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" style="font-size:12px"
+          onclick="irReport.gtm.metricsTable.rows.push({label:'New KPI',values:irReport.gtm.metricsTable.columns.map(()=>'')});irRenderEditors()">+ Add Row</button>
+        <button class="btn" style="font-size:12px"
+          onclick="irReport.gtm.metricsTable.columns.push('New Col');irReport.gtm.metricsTable.rows.forEach(r=>r.values.push(''));irRenderEditors()">+ Add Column</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
+      <div class="ir-field">
+        <label>KPI Methodology Note</label>
+        <textarea style="min-height:70px" placeholder="e.g. CAC is calculated as total sales & marketing spend divided by new clients signed in the period..."
+          oninput="irReport.gtm.metricsNote=this.value;irSaveToKV()">${g.metricsNote||''}</textarea>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Revenue Streams</div>
+      <div class="ir-field">
+        <label>How you recognise revenue & current streams</label>
+        <textarea style="min-height:100px" placeholder="e.g. CapQuest recognises revenue on a subscription basis (SaaS). Current streams include: (1) Monthly/annual platform subscriptions, (2) ..."
+          oninput="irReport.gtm.revenueStreams=this.value;irSaveToKV()">${g.revenueStreams||''}</textarea>
       </div>
     </div>`;
 }
@@ -8451,6 +8547,53 @@ function irHandleExcel(input) {
 
     // ── Update irReport.financials ──
     irReport.financials = { months, rows, fyColIndices: [...fyColIndices].map(i => i - 1) };
+
+    // ── Extract Metrics KPI table from Sheet "Metrics" ──
+    try {
+      const wsMetrics = wb.Sheets['Metrics'] || wb.Sheets[wb.SheetNames[2]];
+      if (wsMetrics) {
+        const rawM = XLSX.utils.sheet_to_json(wsMetrics, { header: 1, defval: null, raw: true });
+        if (rawM && rawM.length >= 2) {
+          const hdrM = rawM[0];
+          // Build column labels (skip col 0 = KPI id, col 1 = label)
+          const metricsCols = [];
+          hdrM.forEach((h, i) => {
+            if (i <= 1) return;
+            if (h === null || h === undefined) return;
+            let lbl = '';
+            if (typeof h === 'number') {
+              const d = new Date(Math.round((h - 25569) * 86400 * 1000));
+              lbl = d.toLocaleString('en-US', { month: 'short' }) + " '" + String(d.getFullYear()).slice(2);
+            } else {
+              lbl = String(h);
+            }
+            metricsCols.push({ lbl, i });
+          });
+          const metricsRows = [];
+          rawM.slice(1).forEach(row => {
+            if (!row || !row[1]) return;
+            const label = String(row[1]).trim();
+            if (!label) return;
+            const values = metricsCols.map(c => {
+              const v = row[c.i];
+              if (v === null || v === undefined || typeof v === 'string') return v !== null ? String(v) : '—';
+              const n = parseFloat(v);
+              if (isNaN(n)) return '—';
+              // Format: integers as integers, decimals to 2dp
+              return Number.isInteger(n) ? String(n) : n.toFixed(2);
+            });
+            metricsRows.push({ label, values });
+          });
+          if (!irReport.gtm) irReport.gtm = {};
+          irReport.gtm.metricsTable = {
+            columns: metricsCols.map(c => c.lbl),
+            rows: metricsRows,
+          };
+        }
+      }
+    } catch(e) {
+      console.warn('Could not read Metrics sheet:', e);
+    }
 
     // ── Extract Gross MRR series from Sheet 2 (Foglio2) ──
     try {
