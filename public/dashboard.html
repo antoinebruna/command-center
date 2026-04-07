@@ -8017,6 +8017,31 @@ function irEditorGTM() {
  
 function irEditorProduct() {
   const p = irReport.product;
+  if (!p.featureDemos) p.featureDemos = [];
+
+  const demoRows = p.featureDemos.map((d, i) => `
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;margin-bottom:10px">
+        <div class="ir-field" style="margin:0">
+          <label>Feature Title</label>
+          <input value="${d.title||''}" placeholder="e.g. DocuSign Integration"
+            oninput="irReport.product.featureDemos[${i}].title=this.value;irSaveToKV()">
+        </div>
+        <button onclick="irReport.product.featureDemos.splice(${i},1);irRenderEditors()"
+          style="margin-top:18px;font-size:11px;color:var(--red);background:none;border:1px solid var(--red);border-radius:5px;padding:4px 10px;cursor:pointer;flex-shrink:0">Remove</button>
+      </div>
+      <div class="ir-field" style="margin-bottom:10px">
+        <label>Description / Call to Action</label>
+        <textarea style="min-height:60px" placeholder="e.g. This is an upcoming feature — we'd love your feedback after the demo."
+          oninput="irReport.product.featureDemos[${i}].description=this.value;irSaveToKV()">${d.description||''}</textarea>
+      </div>
+      <div class="ir-field" style="margin:0">
+        <label>Demo Link URL</label>
+        <input value="${d.url||''}" placeholder="https://..."
+          oninput="irReport.product.featureDemos[${i}].url=this.value;irSaveToKV()">
+      </div>
+    </div>`).join('');
+
   return `
     <div style="margin-bottom:20px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px">Major Achievements & Events in the Last 3–6 Months</div>
@@ -8030,7 +8055,7 @@ function irEditorProduct() {
       </div>
     </div>
 
-    <div style="border-top:1px solid var(--border);padding-top:20px">
+    <div style="border-top:1px solid var(--border);padding-top:20px;margin-bottom:20px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:10px">Major Company / Product Milestones for the Next 3–6 Months</div>
       <div class="ir-field" style="margin-bottom:10px">
         <label>Section Summary</label>
@@ -8040,9 +8065,16 @@ function irEditorProduct() {
         <label>Bullet Points (one per line)</label>
         <textarea style="min-height:140px" placeholder="Each line becomes a bullet point..." oninput="irReport.product.roadmap=this.value.split('\\n').filter(l=>l.trim());irSaveToKV()">${(p.roadmap||[]).join('\n')}</textarea>
       </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:20px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Feature Demos</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:14px;line-height:1.5">Add links to upcoming feature demos. Investors will see a clickable card with your title, message, and a button to open the demo.</div>
+      ${demoRows}
+      <button class="btn" style="font-size:12px;margin-top:4px"
+        onclick="irReport.product.featureDemos.push({title:'',description:'',url:''});irRenderEditors()">+ Add Feature Demo</button>
     </div>`;
-}
-  
+}  
 function irEditorFundraising() {
   const f = irReport.fundraising;
   return `
