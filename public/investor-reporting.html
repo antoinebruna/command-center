@@ -1310,7 +1310,49 @@ function renderGTM() {
   const el = document.getElementById('gtm-content');
   if (!el || !reportData.gtm) return;
   const g = reportData.gtm;
+
+  // ── Metrics KPI table ──
+  const mt = g.metricsTable;
+  const metricsTableHtml = (mt && mt.columns && mt.columns.length && mt.rows && mt.rows.length) ? `
+    <div class="narrative-card" style="margin-bottom:20px">
+      <h3>Sales KPIs</h3>
+      <div style="overflow-x:auto;margin-top:12px">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <thead>
+            <tr style="background:var(--gray-pale)">
+              <th style="text-align:left;padding:8px 12px;color:var(--text3);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid var(--gray-light);position:sticky;left:0;background:var(--gray-pale);min-width:180px">KPI</th>
+              ${mt.columns.map(col => {
+                const isFY = col.toUpperCase().startsWith('FY');
+                return `<th style="text-align:right;padding:8px 10px;color:${isFY ? 'var(--blue)' : 'var(--text3)'};font-size:10px;font-weight:${isFY ? 700 : 600};text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--gray-light);white-space:nowrap;${isFY ? 'background:var(--blue-pale);' : ''}">${col}</th>`;
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${mt.rows.map(row => `
+              <tr>
+                <td style="padding:7px 12px;border-bottom:1px solid var(--gray-light);color:var(--text);font-weight:500;position:sticky;left:0;background:var(--white)">${row.label}</td>
+                ${mt.columns.map((col, ci) => {
+                  const v = row.values[ci] !== undefined ? row.values[ci] : '—';
+                  const isFY = col.toUpperCase().startsWith('FY');
+                  return `<td style="text-align:right;padding:7px 10px;border-bottom:1px solid var(--gray-light);color:var(--text2);white-space:nowrap;${isFY ? 'background:rgba(219,234,254,0.15);font-weight:600;color:var(--navy);' : ''}">${v}</td>`;
+                }).join('')}
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      ${g.metricsNote ? `<p style="font-size:11px;color:var(--text3);margin-top:14px;padding-top:12px;border-top:1px solid var(--gray-light);line-height:1.6;font-style:italic">📝 ${g.metricsNote}</p>` : ''}
+    </div>` : '';
+
+  // ── Revenue Streams ──
+  const revenueHtml = g.revenueStreams ? `
+    <div class="narrative-card" style="margin-bottom:20px">
+      <h3>Revenue Streams</h3>
+      <p style="font-size:13px;color:var(--text2);line-height:1.7;margin-top:8px">${g.revenueStreams}</p>
+    </div>` : '';
+
   el.innerHTML = `
+    ${metricsTableHtml}
+    ${revenueHtml}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
       <div>
         <div class="narrative-card">
