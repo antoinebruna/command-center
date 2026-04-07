@@ -8564,8 +8564,8 @@ function irPreviewReport() {
   document.getElementById('ir-tab-builder')?.classList.remove('active');
   document.getElementById('ir-tab-preview')?.classList.add('active');
   document.getElementById('ir-tab-archive')?.classList.remove('active');
+  if (!url) { showToast('Could not generate preview URL', true); return; }
   if (iframe) {
-    // Force a full reload by blanking src first, then setting the new URL
     iframe.src = 'about:blank';
     setTimeout(() => { iframe.src = url; }, 50);
   }
