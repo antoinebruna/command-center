@@ -1342,7 +1342,9 @@ function renderGTM() {
       </div>
       ${g.metricsNote ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--gray-light)">
         ${g.metricsNote.split('\n').filter(l=>l.trim()).map(l=>`
-          <div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:11px;color:var(--text3);line-height:1.6;font-style:italic">${l}</div>`).join('')}
+          <div style="display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:11px;color:var(--text3);line-height:1.6;font-style:italic">
+            <span style="flex-shrink:0">📐</span><span>${l}</span>
+          </div>`).join('')}
       </div>` : ''}
     </div>` : '';
 
@@ -1351,8 +1353,16 @@ function renderGTM() {
     <div class="narrative-card" style="margin-bottom:20px">
       <h3>Revenue Streams</h3>
       <div style="margin-top:8px">
-        ${g.revenueStreams.split('\n').filter(l=>l.trim()).map(l=>`
-          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-light);font-size:13px;color:var(--text2);line-height:1.6">${l}</div>`).join('')}
+        ${g.revenueStreams.split('\n').filter(l=>l.trim()).map((l, i) => {
+          const isFirstLine = i === 0 && !l.startsWith('-');
+          if (isFirstLine) {
+            return `<div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:10px">${l}</div>`;
+          }
+          const text = l.replace(/^[-–]\s*/, '');
+          return `<div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-light);font-size:13px;color:var(--text2);line-height:1.6">
+            <span style="flex-shrink:0;margin-top:1px">💳</span><span>${text}</span>
+          </div>`;
+        }).join('')}
       </div>
     </div>` : '';
 
