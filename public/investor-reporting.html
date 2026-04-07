@@ -1422,28 +1422,19 @@ function renderTeam() {
   const members = reportData.team.members || [];
   if (!members.length) { el.innerHTML = '<div style="color:var(--text3);font-size:13px">No team data available.</div>'; return; }
 
-  // ── Wire up hover cards via JS (CSS :hover on nested elements is unreliable) ──
-  el.querySelectorAll('[onmouseenter]').forEach(node => {
-    const card = node.querySelector('.org-hover-card');
-    if (!card) return;
-    node.addEventListener('mouseenter', () => { card.style.display = 'block'; });
-    node.addEventListener('mouseleave', () => { card.style.display = 'none'; });
-  });
-}
-
   // ── Helper: avatar ──
-  function avatar(m, size, cls) {
+  function avatar(m, size) {
     const initials = m.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-    if (m.photo) return `<img src="${m.photo}" class="${cls}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:2px solid var(--gray-light)">`;
-    const bg = m.isNew ? 'var(--green)' : 'var(--blue)';
-    return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};color:white;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.3)}px;font-weight:700;border:2px solid var(--gray-light);flex-shrink:0">${initials}</div>`;
+    if (m.photo) return `<img src="${m.photo}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:2px solid var(--gray-light);flex-shrink:0">`;
+    const bg = m.isNew ? '#10b981' : '#1a56db';
+    return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${bg};color:white;display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.3)}px;font-weight:700;flex-shrink:0">${initials}</div>`;
   }
 
-  // ── Helper: find manager name ──
-  function managerName(m) {
-    if (!m.managerId) return '—';
-    const mgr = members.find(x => x.id === m.managerId);
-    return mgr ? mgr.name : '—';
+  // ── Helper: manager names (supports array or single string) ──
+  function managerNames(m) {
+    const ids = Array.isArray(m.managerIds) ? m.managerIds : (m.managerId ? [m.managerId] : []);
+    if (!ids.length) return '—';
+    return ids.map(id => { const mgr = members.find(x => x.id === id); return mgr ? mgr.name : '—'; }).join(', ');
   }
 
   // ── New Joiners spotlight ──
@@ -1460,7 +1451,7 @@ function renderTeam() {
           <div class="newcomer-card">
             <div class="newcomer-badge">🎉 New Joiner</div>
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-              ${avatar(m, 56, 'newcomer-avatar')}
+              ${avatar(m, 56)}
               <div>
                 <div class="newcomer-name">${m.name}</div>
                 <div class="newcomer-title">${m.title}</div>
@@ -1469,7 +1460,7 @@ function renderTeam() {
             <div class="newcomer-meta"><span>📍</span><span>${m.location || '—'}</span></div>
             <div class="newcomer-meta"><span>📅</span><span>Joined ${m.joined || '—'}</span></div>
             <div class="newcomer-meta"><span>⏱</span><span>${m.status || '—'}</span></div>
-            <div class="newcomer-meta"><span>Reports to</span><span>${managerName(m)}</span></div>
+            <div class="newcomer-meta"><span>Reports to</span><span>${managerNames(m)}</span></div>
             ${m.bio ? `<div class="newcomer-bio">"${m.bio}"</div>` : ''}
           </div>`).join('')}
       </div>
@@ -1477,10 +1468,14 @@ function renderTeam() {
   }
 
   // ── Org Chart ──
-  // Build recursive tree
+  function getPrimaryManagerId(m) {
+    if (Array.isArray(m.managerIds) && m.managerIds.length) return m.managerIds[0];
+    return m.managerId || null;
+  }
+
   function buildTree(parentId) {
     return members
-      .filter(m => m.managerId === parentId)
+      .filter(m => getPrimaryManagerId(m) === parentId)
       .map(m => ({ ...m, children: buildTree(m.id) }));
   }
 
@@ -1489,9 +1484,9 @@ function renderTeam() {
     const avatarHtml = m.photo
       ? `<img src="${m.photo}" class="org-avatar">`
       : `<div class="org-avatar-initials">${initials}</div>`;
-    const hoverMgr = managerName(m);
+    const hoverMgr = managerNames(m);
     return `
-      <div class="org-node-wrap ${!m.managerId ? 'root' : ''}">
+      <div class="org-node-wrap ${!getPrimaryManagerId(m) ? 'root' : ''}">
         <div class="org-node ${m.isNew ? 'is-new' : ''}">
           ${avatarHtml}
           <div class="org-name">${m.name}</div>
@@ -1522,10 +1517,8 @@ function renderTeam() {
     </div>
     <div style="background:var(--white);border:1px solid var(--gray-light);border-radius:var(--r);padding:32px;overflow-x:auto;box-shadow:var(--shadow)">
       <div style="display:flex;justify-content:center;min-width:600px">
-        <div class="org-children" style="padding-top:0">
-          <div class="org-children" style="padding-top:0;border:none">
-            ${orgHtml}
-          </div>
+        <div class="org-children" style="padding-top:0;border:none">
+          ${orgHtml}
         </div>
       </div>
       <div style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;font-style:italic">Hover over a team member to see their profile</div>
