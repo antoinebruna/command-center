@@ -8095,8 +8095,8 @@ function irEditorGTM() {
 
     <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
       <div class="ir-field">
-        <label>KPI Methodology Note</label>
-        <textarea style="min-height:70px" placeholder="e.g. CAC is calculated as total sales & marketing spend divided by new clients signed in the period..."
+        <label>KPI Methodology Notes (one per line — start each line with an emoji to use it as a bullet)</label>
+        <textarea style="min-height:70px" placeholder="📐 CAC is calculated as total sales & marketing spend divided by new clients signed in the period&#10;📅 Payback period expressed in months"
           oninput="irReport.gtm.metricsNote=this.value;irSaveToKV()">${g.metricsNote||''}</textarea>
       </div>
     </div>
@@ -8104,8 +8104,8 @@ function irEditorGTM() {
     <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Revenue Streams</div>
       <div class="ir-field">
-        <label>How you recognise revenue & current streams</label>
-        <textarea style="min-height:100px" placeholder="e.g. CapQuest recognises revenue on a subscription basis (SaaS). Current streams include: (1) Monthly/annual platform subscriptions, (2) ..."
+        <label>How you recognise revenue & current streams (one per line — start each line with an emoji to use it as a bullet)</label>
+        <textarea style="min-height:100px" placeholder="💡 CapQuest recognises revenue on a subscription basis (SaaS)&#10;💳 Monthly / annual platform subscriptions&#10;🤝 Professional services & onboarding fees"
           oninput="irReport.gtm.revenueStreams=this.value;irSaveToKV()">${g.revenueStreams||''}</textarea>
       </div>
     </div>`;
@@ -8563,7 +8563,9 @@ function irHandleExcel(input) {
             let lbl = '';
             if (typeof h === 'number') {
               const d = new Date(Math.round((h - 25569) * 86400 * 1000));
-              lbl = d.toLocaleString('en-US', { month: 'short' }) + " '" + String(d.getFullYear()).slice(2);
+              const mon = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+              const yr  = String(d.getUTCFullYear()).slice(2);
+              lbl = mon + " '" + yr;
             } else {
               lbl = String(h);
             }
