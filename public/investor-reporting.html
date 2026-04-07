@@ -1366,6 +1366,30 @@ function renderGTM() {
       </div>
     </div>` : '';
 
+  // ── Achievements ──
+  const achievementsHtml = (g.achievementsSummary || (g.achievements && g.achievements.length)) ? `
+    <div class="narrative-card">
+      <h3>Major Achievements &amp; Events in the Last 3–6 Months</h3>
+      ${g.achievementsSummary ? `<p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">${g.achievementsSummary}</p>` : ''}
+      ${(g.achievements||[]).map(f => `
+        <div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
+          <span style="color:var(--blue);font-size:14px;margin-top:1px;flex-shrink:0">•</span>
+          <span style="font-size:13px;color:var(--text)">${f}</span>
+        </div>`).join('')}
+    </div>` : '';
+
+  // ── Sales Roadmap ──
+  const salesRoadmapHtml = (g.roadmapSummary || (g.roadmap && g.roadmap.length)) ? `
+    <div class="narrative-card">
+      <h3>Major Sales Milestones for the Next 3–6 Months</h3>
+      ${g.roadmapSummary ? `<p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">${g.roadmapSummary}</p>` : ''}
+      ${(g.roadmap||[]).map(f => `
+        <div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--gray-light)">
+          <span style="color:var(--blue);font-size:14px;margin-top:1px;flex-shrink:0">→</span>
+          <span style="font-size:13px;color:var(--text)">${f}</span>
+        </div>`).join('')}
+    </div>` : '';
+
   el.innerHTML = `
     ${metricsTableHtml}
     ${revenueHtml}
@@ -1399,7 +1423,9 @@ function renderGTM() {
           </div>
         </div>
       </div>
-    </div>`;
+    </div>
+    ${achievementsHtml}
+    ${salesRoadmapHtml}`;
 }
 
 function renderProduct() {
