@@ -7499,6 +7499,7 @@ const IR_SECTION_TYPES = {
   product:     { icon: '🚀', name: 'Product',        desc: 'Released + roadmap' },
   fundraising: { icon: '💼', name: 'Fundraising',    desc: 'SAFE round update' },
   forward:     { icon: '🔭', name: '2026 Outlook',   desc: 'Objectives + programs' },
+  team:        { icon: '👥', name: 'Team',           desc: 'Org chart + new joiners' },
   custom:      { icon: '✏️', name: 'Custom Section', desc: 'Free-text narrative' },
 };
  
@@ -7512,6 +7513,7 @@ let irReport = {
     { id: 'product',     type: 'product',     enabled: true,  expanded: false },
     { id: 'fundraising', type: 'fundraising', enabled: true,  expanded: false },
     { id: 'forward',     type: 'forward',     enabled: true,  expanded: false },
+    { id: 'team',        type: 'team',        enabled: true,  expanded: false },
   ],
   kpis: [
     { label: 'Customers Signed', value: '42',    delta: '+12 QoQ',     dir: 'up',      color: '#1a56db' },
@@ -7553,9 +7555,25 @@ let irReport = {
     ],
     pipeline: { clients: 250, value: '$673,000', target: 500 },
   },
+  generalStatus: '',
   product: {
     released: ['Scenario Modeling','Stakeholder Holdings View','Events History Ledger','Guest Users','Payment Flow Optimization','Multiple Emails Association','Perks & Partnerships'],
     roadmap: ['DocuSign integration & legal workflows','Cap table sharing & privacy controls','Portfolio Management module','Investor Reporting & real-time dashboards','Legal Templates Library'],
+  },
+  team: {
+    members: [
+      { id: 'antoine',   name: 'Antoine Bruna',     title: 'CEO',                              status: 'Full-time', location: 'Dubai, UAE',  managerId: null,      joined: '',           isNew: false, bio: '', photo: '' },
+      { id: 'marco',     name: 'Marco Banfi',        title: 'CPO',                              status: 'Full-time', location: 'Dubai, UAE',  managerId: 'antoine', joined: '',           isNew: false, bio: '', photo: '' },
+      { id: 'anvita',    name: 'Anvita Varshney',    title: 'COO',                              status: 'Full-time', location: 'Dubai, UAE',  managerId: 'antoine', joined: '',           isNew: false, bio: '', photo: '' },
+      { id: 'ammad',     name: 'Ammad Baig',         title: 'UI/UX Designer',                   status: 'Part-time', location: 'Dubai, UAE',  managerId: 'marco',   joined: '01/03/2024', isNew: false, bio: '', photo: '' },
+      { id: 'khrystyna', name: 'Khrystyna Pavlenko', title: 'Project Manager & Account Manager',status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '04/01/2025', isNew: false, bio: '', photo: '' },
+      { id: 'ivan',      name: 'Ivan Nesterenko',    title: 'Full Stack Developer',             status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '01/08/2025', isNew: false, bio: '', photo: '' },
+      { id: 'abel',      name: 'Abel Alam',          title: 'DevOps',                           status: 'Part-time', location: 'Ukraine',     managerId: 'marco',   joined: '01/09/2025', isNew: false, bio: '', photo: '' },
+      { id: 'anna',      name: 'Anna Honcharova',    title: 'Full Stack Developer',             status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
+      { id: 'kateryna',  name: 'Kateryna Osiadla',   title: 'Quality Assurance',                status: 'Full-time', location: 'Ukraine',     managerId: 'marco',   joined: '05/01/2026', isNew: true,  bio: '', photo: '' },
+      { id: 'remy',      name: 'Rémy Bezou',         title: 'Chief Revenue Officer',            status: 'Full-time', location: 'Dubai, UAE',  managerId: 'anvita',  joined: '02/03/2026', isNew: true,  bio: '', photo: '' },
+      { id: 'farah',     name: 'Farah Shehab',       title: 'Business Development Executive',   status: 'Full-time', location: 'Lebanon',     managerId: 'remy',    joined: '20/11/2025', isNew: false, bio: '', photo: '' },
+    ],
   },
   fundraising: {
     committed: '$1.75M', target: '$2M', pct: 87.5, investors: 13,
@@ -7775,6 +7793,9 @@ function irRenderEditor(sec) {
       break;
     case 'forward':
       bodyHtml = irEditorForward();
+      break;
+    case 'team':
+      bodyHtml = irEditorTeam();
       break;
     case 'custom':
       bodyHtml = irEditorCustom(sec);
@@ -8074,6 +8095,121 @@ function irEditorForward() {
     </div>`;
 }
  
+function irEditorTeam() {
+  const members = irReport.team?.members || [];
+
+  function memberOptions(selectedId) {
+    return `<option value="">— None (root) —</option>` +
+      members.map(m => `<option value="${m.id}" ${m.id === selectedId ? 'selected' : ''}>${m.name}</option>`).join('');
+  }
+
+  const cards = members.map((m, i) => {
+    const initials = m.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const avatarHtml = m.photo
+      ? `<img src="${m.photo}" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0">`
+      : `<div style="width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:white;flex-shrink:0">${initials}</div>`;
+
+    return `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0">
+          ${avatarHtml}
+          <label style="font-size:10px;color:var(--accent);cursor:pointer;text-align:center;line-height:1.2">
+            ${m.photo ? '↺ Replace' : '+ Photo'}
+            <input type="file" accept="image/*" style="display:none" onchange="irTeamUploadPhoto(${i}, this)">
+          </label>
+          ${m.photo ? `<button onclick="irReport.team.members[${i}].photo='';irSaveToKV();irRenderEditors()" style="font-size:10px;color:var(--red);background:none;border:none;cursor:pointer;padding:0">✕ Remove</button>` : ''}
+        </div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="ir-field" style="margin:0">
+            <label>Full Name</label>
+            <input value="${m.name}" oninput="irReport.team.members[${i}].name=this.value;irSaveToKV()">
+          </div>
+          <div class="ir-field" style="margin:0">
+            <label>Title / Role</label>
+            <input value="${m.title}" oninput="irReport.team.members[${i}].title=this.value;irSaveToKV()">
+          </div>
+          <div class="ir-field" style="margin:0">
+            <label>Status</label>
+            <select oninput="irReport.team.members[${i}].status=this.value;irSaveToKV()" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;width:100%">
+              <option ${m.status==='Full-time'?'selected':''}>Full-time</option>
+              <option ${m.status==='Part-time'?'selected':''}>Part-time</option>
+              <option ${m.status==='Contractor'?'selected':''}>Contractor</option>
+              <option ${m.status==='Advisor'?'selected':''}>Advisor</option>
+            </select>
+          </div>
+          <div class="ir-field" style="margin:0">
+            <label>Location</label>
+            <input value="${m.location}" oninput="irReport.team.members[${i}].location=this.value;irSaveToKV()">
+          </div>
+          <div class="ir-field" style="margin:0">
+            <label>Reporting Manager</label>
+            <select oninput="irReport.team.members[${i}].managerId=this.value||null;irSaveToKV()" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;width:100%">
+              ${memberOptions(m.managerId)}
+            </select>
+          </div>
+          <div class="ir-field" style="margin:0">
+            <label>Joining Date</label>
+            <input value="${m.joined}" placeholder="DD/MM/YYYY" oninput="irReport.team.members[${i}].joined=this.value;irSaveToKV()">
+          </div>
+          <div class="ir-field" style="margin:0;grid-column:1/-1">
+            <label>Bio <span style="font-weight:400;color:var(--text3)">(shown for new joiners)</span></label>
+            <textarea style="min-height:60px" placeholder="Short background — where they come from, previous experience..." oninput="irReport.team.members[${i}].bio=this.value;irSaveToKV()">${m.bio||''}</textarea>
+          </div>
+          <div class="ir-field" style="margin:0;grid-column:1/-1;display:flex;align-items:center;gap:10px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0">
+              <input type="checkbox" ${m.isNew?'checked':''} onchange="irReport.team.members[${i}].isNew=this.checked;irSaveToKV()" style="width:14px;height:14px;accent-color:var(--accent)">
+              <span style="font-size:12px;color:var(--text2)">🎉 Flag as New Joiner</span>
+            </label>
+            <button onclick="irTeamRemoveMember(${i})" style="margin-left:auto;font-size:11px;color:var(--red);background:none;border:1px solid var(--red);border-radius:5px;padding:4px 10px;cursor:pointer">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div style="font-size:11px;color:var(--text3);margin-bottom:14px">${members.length} team member${members.length !== 1 ? 's' : ''} · ${members.filter(m=>m.isNew).length} new joiner${members.filter(m=>m.isNew).length !== 1 ? 's' : ''}</div>
+    ${cards}
+    <button class="btn" style="font-size:12px;margin-top:4px" onclick="irTeamAddMember()">+ Add Team Member</button>`;
+}
+
+function irTeamAddMember() {
+  if (!irReport.team) irReport.team = { members: [] };
+  irReport.team.members.push({
+    id: 'member_' + Date.now(),
+    name: 'New Member',
+    title: '',
+    status: 'Full-time',
+    location: '',
+    managerId: null,
+    joined: '',
+    isNew: false,
+    bio: '',
+    photo: '',
+  });
+  irSaveToKV();
+  irRenderEditors();
+}
+
+function irTeamRemoveMember(i) {
+  if (!confirm('Remove this team member?')) return;
+  irReport.team.members.splice(i, 1);
+  irSaveToKV();
+  irRenderEditors();
+}
+
+function irTeamUploadPhoto(i, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    irReport.team.members[i].photo = e.target.result;
+    irSaveToKV();
+    irRenderEditors();
+  };
+  reader.readAsDataURL(file);
+}
+
 function irEditorCustom(sec) {
   return `
     <div class="ir-field">
@@ -8343,6 +8479,7 @@ function irBuildReportPayload() {
     generalStatus: irReport.generalStatus || '',
     gtm: irReport.gtm,
     product: irReport.product,
+    team: irReport.team,
     fundraising: irReport.fundraising,
     forward: irReport.forward,
   };
