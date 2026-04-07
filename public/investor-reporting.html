@@ -1025,7 +1025,7 @@ async function loadReportData() {
   // Fall back to hash-based URL (legacy)
   try {
     const hash = window.location.hash.slice(1);
-    if (hash) return JSON.parse(decodeURIComponent(atob(hash)));
+    if (hash) return JSON.parse(decodeURIComponent(escape(atob(hash))));
   } catch(e) { /* use defaults */ }
   return getDefaultData();
 }
