@@ -8667,6 +8667,15 @@ function irHandleExcel(input) {
       resultEl.textContent = `✓ Financials updated from ${file.name} · ${rows.length} rows · ${months.length} columns (incl. ${fyColIndices.size} FY column${fyColIndices.size !== 1 ? 's' : ''})`;
     }
 
+    // ── Store raw Excel for investor download ──
+    try {
+      const base64 = btoa(String.fromCharCode(...new Uint8Array(ab)));
+      irReport._excelFileName = file.name;
+      irReport._excelBase64   = base64;
+    } catch(e) {
+      console.warn('Could not store Excel for download:', e);
+    }
+
     irRenderAll();
     irSaveToKV();
     showToast(`✓ Financials table updated from ${file.name}`);
@@ -8724,6 +8733,8 @@ function irBuildReportPayload() {
     team: irReport.team,
     fundraising: irReport.fundraising,
     forward: irReport.forward,
+    _excelFileName: irReport._excelFileName || null,
+    _excelBase64:   irReport._excelBase64   || null,
   };
 }
   
