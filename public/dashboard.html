@@ -8524,15 +8524,24 @@ function irPreviewReport() {
   document.getElementById('ir-tab-builder')?.classList.remove('active');
   document.getElementById('ir-tab-preview')?.classList.add('active');
   document.getElementById('ir-tab-archive')?.classList.remove('active');
-  if (iframe) iframe.src = url;
+  if (iframe) {
+    // Force a full reload by blanking src first, then setting the new URL
+    iframe.src = 'about:blank';
+    setTimeout(() => { iframe.src = url; }, 50);
+  }
   if (urlBar) urlBar.textContent = url.split('#')[0];
 }
   
 function irOpenFullPreview() {
-  const url = irGenerateShareURL();
-  window.open(url, '_blank');
+  try {
+    const url = irGenerateShareURL();
+    const win = window.open(url, '_blank');
+    if (!win) showToast('Pop-up blocked — please allow pop-ups for this site', true);
+  } catch(e) {
+    showToast('Could not generate preview URL: ' + e.message, true);
+  }
 }
- 
+  
 async function irCopyShareLink() {
   const btn = document.getElementById('ir-copy-link-btn');
   if (btn) btn.textContent = '⏳ Generating…';
