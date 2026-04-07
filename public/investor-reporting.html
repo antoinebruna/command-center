@@ -1366,6 +1366,12 @@ function renderProduct() {
 
   el.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:20px">
+      ${demosHtml ? `
+        <div class="narrative-card">
+          <h3>Feature Demos</h3>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">Click below to preview upcoming features — we'd love your feedback.</p>
+          ${demosHtml}
+        </div>` : ''}
       <div class="narrative-card">
         <h3>Major Achievements &amp; Events in the Last 3–6 Months</h3>
         ${p.achievementsSummary ? `<p style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.7">${p.achievementsSummary}</p>` : ''}
@@ -1384,12 +1390,6 @@ function renderProduct() {
             <span style="font-size:13px;color:var(--text)">${f}</span>
           </div>`).join('')}
       </div>
-      ${demosHtml ? `
-        <div class="narrative-card">
-          <h3>Feature Demos</h3>
-          <p style="font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6">Click below to preview upcoming features — we'd love your feedback.</p>
-          ${demosHtml}
-        </div>` : ''}
     </div>`;
 }  
 function renderFundraising() {
