@@ -1609,8 +1609,8 @@ function renderTeam() {
       <div style="font-size:12px;color:var(--text2);margin-bottom:3px;display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">📍</span><span>${m.location || '—'}</span></div>
       <div style="font-size:12px;color:var(--text2);margin-bottom:3px;display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">⏱</span><span>${m.status || '—'}</span></div>
       ${m.joined ? `<div style="font-size:12px;color:var(--text2);margin-bottom:3px;display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">📅</span><span>Joined ${m.joined}</span></div>` : ''}
-      <div style="font-size:12px;color:var(--text2);display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">Reports to</span><span>${managerNames(m)}</span></div>
-      ${m.bio ? `<div style="font-size:12px;color:var(--text2);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--gray-light);font-style:italic">"${m.bio}"</div>` : ''}
+      ${(() => { const ids = Array.isArray(m.managerIds) ? m.managerIds : (m.managerId ? [m.managerId] : []); return ids.length ? `<div style="font-size:12px;color:var(--text2);display:flex;gap:6px"><span style="color:var(--text3);min-width:52px">Reports to</span><span>${managerNames(m)}</span></div>` : ''; })()}
+      ${m.bio ? `<div style="font-size:12px;color:var(--text2);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--gray-light);white-space:pre-line">${m.bio}</div>` : ''}
       ${linkedinBtn}
     </div>`;
   }
