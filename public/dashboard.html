@@ -8102,6 +8102,25 @@ function irEditorGTM() {
     </div>
 
     <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Subscription Split</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px;line-height:1.5">Breakdown of active clients by billing cadence. Values are used to render a visual split card in the report.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:6px">
+        <div class="ir-field">
+          <label>Monthly subscribers</label>
+          <input type="number" min="0" value="${(g.subscriptionSplit?.monthly)||0}" oninput="if(!irReport.gtm.subscriptionSplit)irReport.gtm.subscriptionSplit={};irReport.gtm.subscriptionSplit.monthly=parseInt(this.value)||0;irSaveToKV()">
+        </div>
+        <div class="ir-field">
+          <label>Yearly subscribers</label>
+          <input type="number" min="0" value="${(g.subscriptionSplit?.yearly)||0}" oninput="if(!irReport.gtm.subscriptionSplit)irReport.gtm.subscriptionSplit={};irReport.gtm.subscriptionSplit.yearly=parseInt(this.value)||0;irSaveToKV()">
+        </div>
+        <div class="ir-field">
+          <label>Context note <span style="font-weight:400;color:var(--text3)">(optional)</span></label>
+          <input type="text" placeholder="e.g. As of end of Q1 2026" value="${(g.subscriptionSplit?.note)||''}" oninput="if(!irReport.gtm.subscriptionSplit)irReport.gtm.subscriptionSplit={};irReport.gtm.subscriptionSplit.note=this.value;irSaveToKV()">
+        </div>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);padding-top:20px;margin-top:4px">
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Revenue Streams</div>
       <div class="ir-field">
         <label>How you recognise revenue & current streams (first line = intro sentence, then one stream per line — 💳 bullet added automatically)</label>
