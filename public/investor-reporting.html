@@ -1682,7 +1682,7 @@ function renderTeam() {
         <span class="section-tag" style="background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2)">🎉 New Joiners</span>
         <span class="section-title" style="font-size:16px">Welcome to the Team</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;align-items:start">
         ${newJoiners.map(m => memberCard(m)).join('')}
       </div>
     </div>`;
