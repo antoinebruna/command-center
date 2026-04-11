@@ -1425,8 +1425,47 @@ function renderGTM() {
         </div>`).join('')}
     </div>` : '';
 
+  // ── Subscription Split ──
+  const ss = g.subscriptionSplit;
+  const subscriptionSplitHtml = (ss && (ss.monthly || ss.yearly)) ? (() => {
+    const total = (ss.monthly || 0) + (ss.yearly || 0);
+    const monthlyPct = total ? Math.round((ss.monthly / total) * 100) : 0;
+    const yearlyPct  = total ? Math.round((ss.yearly  / total) * 100) : 0;
+    return `
+    <div class="narrative-card" style="margin-bottom:20px">
+      <h3>Subscription Split</h3>
+      ${ss.note ? `<p style="font-size:12px;color:var(--text3);margin-bottom:16px">${ss.note}</p>` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div style="background:var(--blue-pale);border:1px solid rgba(26,86,219,0.15);border-radius:10px;padding:20px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue)"></div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue);margin-bottom:8px">Monthly</div>
+          <div style="font-family:'Inter',sans-serif;font-size:36px;font-weight:800;color:var(--navy);line-height:1;margin-bottom:4px">${ss.monthly}</div>
+          <div style="font-size:12px;color:var(--text2)">clients · <strong>${monthlyPct}%</strong> of base</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:20px;position:relative;overflow:hidden">
+          <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--green)"></div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin-bottom:8px">Yearly</div>
+          <div style="font-family:'Inter',sans-serif;font-size:36px;font-weight:800;color:var(--navy);line-height:1;margin-bottom:4px">${ss.yearly}</div>
+          <div style="font-size:12px;color:var(--text2)">clients · <strong>${yearlyPct}%</strong> of base</div>
+        </div>
+      </div>
+      <div style="margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:6px">
+          <span>Monthly <strong style="color:var(--blue)">${monthlyPct}%</strong></span>
+          <span>Yearly <strong style="color:var(--green)">${yearlyPct}%</strong></span>
+        </div>
+        <div style="height:10px;background:var(--gray-pale);border-radius:5px;overflow:hidden;display:flex">
+          <div style="width:${monthlyPct}%;background:var(--blue);border-radius:5px 0 0 5px;transition:width 0.6s ease"></div>
+          <div style="width:${yearlyPct}%;background:var(--green);border-radius:0 5px 5px 0;transition:width 0.6s ease"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:8px;text-align:center">${total} active subscriptions total</div>
+      </div>
+    </div>`;
+  })() : '';
+
   el.innerHTML = `
     ${metricsTableHtml}
+    ${subscriptionSplitHtml}
     ${revenueHtml}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
       <div>
