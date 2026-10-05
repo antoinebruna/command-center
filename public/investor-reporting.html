@@ -1236,7 +1236,7 @@ function renderKPIs() {
     statusEl.innerHTML = reportData.generalStatus
       ? `<div class="narrative-card" style="margin-bottom:24px;border-left:3px solid var(--blue);padding-left:20px">
           <h3 style="margin-bottom:8px">General Status of the Company</h3>
-          <p>${reportData.generalStatus}</p>
+          <p style="white-space:pre-line">${reportData.generalStatus}</p>
         </div>`
       : '';
   }
