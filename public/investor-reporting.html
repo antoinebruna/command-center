@@ -610,6 +610,71 @@
     color: white;
   }
 
+    /* ── FUNDRAISING ROUNDS ── */
+  .fr-timeline { display:flex; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
+  .fr-tl-node { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; background:var(--white); border:1px solid var(--gray-light); }
+  .fr-tl-node.open { border:2px solid var(--blue); }
+  .fr-tl-icon { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .fr-tl-node.closed .fr-tl-icon { background:rgba(16,185,129,0.12); color:var(--green); }
+  .fr-tl-node.open .fr-tl-icon { background:var(--blue-pale); }
+  .fr-tl-node.open .fr-tl-icon::after { content:''; width:8px; height:8px; border-radius:50%; background:var(--blue); }
+  .fr-tl-name { font-size:13px; font-weight:600; color:var(--navy); line-height:1.2; }
+  .fr-tl-sub { font-size:11px; color:var(--text3); }
+  .fr-tl-line { flex:1; min-width:24px; height:2px; background:var(--gray-light); }
+
+  .fr-open { background:linear-gradient(135deg, var(--navy), var(--navy2)); border-radius:16px; padding:32px; color:white; margin-bottom:16px; }
+  .fr-open-head { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:24px; flex-wrap:wrap; }
+  .fr-live { display:inline-flex; align-items:center; gap:7px; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:#bfdbfe; background:rgba(74,144,217,0.18); border:1px solid rgba(74,144,217,0.45); padding:4px 12px; border-radius:20px; }
+  .fr-live-dot { width:7px; height:7px; border-radius:50%; background:#60a5fa; animation:frPulse 2s ease-in-out infinite; }
+  @keyframes frPulse { 0%,100% { opacity:1; } 50% { opacity:0.35; } }
+  .fr-open-name { font-family:'Inter',sans-serif; font-size:28px; font-weight:800; letter-spacing:-0.5px; margin-top:12px; line-height:1.1; }
+  .fr-open-sub { font-size:13px; color:rgba(255,255,255,0.6); margin-top:6px; }
+  .fr-open-target { text-align:right; }
+  .fr-open-target-lbl { font-size:11px; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:1px; }
+  .fr-open-target-val { font-family:'Inter',sans-serif; font-size:44px; font-weight:800; letter-spacing:-1.5px; line-height:1; margin-top:4px; }
+
+  .fr-tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:24px; }
+  .fr-tile { border-radius:10px; padding:14px 16px; }
+  .fr-tiles.dark .fr-tile { background:rgba(255,255,255,0.07); }
+  .fr-tiles.light .fr-tile { background:var(--gray-pale); }
+  .fr-tile-lbl { font-size:11px; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+  .fr-tiles.dark .fr-tile-lbl { color:rgba(255,255,255,0.45); }
+  .fr-tiles.light .fr-tile-lbl { color:var(--text3); }
+  .fr-tile-val { font-family:'Inter',sans-serif; font-size:20px; font-weight:700; }
+  .fr-tiles.dark .fr-tile-val { color:white; }
+  .fr-tiles.light .fr-tile-val { color:var(--navy); }
+  .fr-tile-sub { font-size:11px; color:var(--text3); margin-top:2px; }
+
+  .fr-progress { margin-bottom:24px; }
+  .fr-progress-lbl { display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,0.6); margin-bottom:8px; }
+  .fr-progress-bar { height:8px; background:rgba(255,255,255,0.1); border-radius:4px; overflow:hidden; }
+  .fr-progress-fill { height:100%; background:linear-gradient(90deg, #60a5fa, #38bdf8); border-radius:4px; }
+
+  .fr-uof-lbl { font-size:11px; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .fr-uof-bar { display:flex; height:10px; border-radius:5px; overflow:hidden; margin-bottom:10px; }
+  .fr-uof-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:rgba(255,255,255,0.75); margin-bottom:24px; }
+  .fr-uof-legend .sw { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
+
+  .fr-open-narr { font-size:13px; line-height:1.7; color:rgba(255,255,255,0.75); white-space:pre-line; margin-bottom:24px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1); }
+  .fr-ctas { display:flex; gap:10px; flex-wrap:wrap; }
+  .fr-cta-primary { display:inline-flex; align-items:center; gap:8px; background:white; color:var(--navy); font-size:13px; font-weight:600; padding:10px 18px; border-radius:8px; text-decoration:none; transition:transform 0.15s; }
+  .fr-cta-primary:hover { transform:translateY(-1px); }
+  .fr-cta-ghost { display:inline-flex; align-items:center; gap:8px; color:white; font-size:13px; font-weight:500; padding:10px 18px; border-radius:8px; border:1px solid rgba(255,255,255,0.3); text-decoration:none; transition:background 0.15s; }
+  .fr-cta-ghost:hover { background:rgba(255,255,255,0.08); }
+
+  .fr-closed { background:var(--white); border:1px solid var(--gray-light); border-radius:var(--r); padding:24px; margin-bottom:16px; box-shadow:var(--shadow); }
+  .fr-closed-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+  .fr-closed-title { display:flex; align-items:center; gap:10px; }
+  .fr-badge-closed { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--green); background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); padding:3px 10px; border-radius:20px; }
+  .fr-closed-name { font-family:'Inter',sans-serif; font-size:17px; font-weight:700; color:var(--navy); }
+  .fr-closed-date { font-size:12px; color:var(--text3); }
+  .fr-closed .fr-tiles { margin-bottom:16px; }
+  .fr-chips-lbl { font-size:11px; color:var(--text3); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .fr-chips { display:flex; gap:6px; flex-wrap:wrap; }
+  .fr-chip { font-size:12px; color:var(--text2); border:1px solid var(--gray-light); background:var(--off-white); padding:4px 12px; border-radius:20px; }
+  .fr-chip-more { font-size:12px; color:var(--text3); padding:4px; }
+  .fr-closed-narr { font-size:13px; color:var(--text2); line-height:1.7; white-space:pre-line; margin-top:16px; padding-top:16px; border-top:1px solid var(--gray-light); }
+
   /* ── FOOTER ── */
   .report-footer {
     text-align: center;
@@ -948,45 +1013,10 @@
   <div class="report-section" id="sec-fundraising">
     <div class="section-header">
       <span class="section-tag">Fundraising</span>
-      <span class="section-title">SAFE Round Update</span>
+      <span class="section-title" id="fundraising-title">Funding Rounds</span>
     </div>
 
-    <div class="raise-card" id="raise-card">
-      <div>
-        <div class="raise-stat-label">Amount Committed</div>
-        <div class="raise-stat-big" id="raise-committed">$1.75M</div>
-        <div class="raise-progress-wrap">
-          <div class="raise-progress-label">
-            <span id="raise-pct-label">87.5% of target</span>
-            <span id="raise-target-label">$2M target</span>
-          </div>
-          <div class="raise-progress-bar">
-            <div class="raise-progress-fill" id="raise-bar" style="width:87.5%"></div>
-          </div>
-        </div>
-        <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-top:16px" id="raise-investors-label">13 investors committed</div>
-      </div>
-      <div class="raise-terms">
-        <div class="raise-term">
-          <div class="raise-term-label">Instrument</div>
-          <div class="raise-term-value">SAFE</div>
-        </div>
-        <div class="raise-term">
-          <div class="raise-term-label">Post-Money Cap</div>
-          <div class="raise-term-value" id="raise-cap">$10M</div>
-        </div>
-        <div class="raise-term">
-          <div class="raise-term-label">Discount</div>
-          <div class="raise-term-value" id="raise-discount">20%</div>
-        </div>
-        <div class="raise-term">
-          <div class="raise-term-label">Round Size</div>
-          <div class="raise-term-value" id="raise-size">$2M</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="fundraising-narrative"></div>
+    <div id="fundraising-content"></div>
   </div>
 
   <!-- ── SECTION: TEAM ── -->
@@ -1550,26 +1580,193 @@ function renderProduct() {
       </div>
     </div>`;
 }  
-function renderFundraising() {
-  const d = reportData.fundraising;
-  if (!d) return;
-  if (d.committed) document.getElementById('raise-committed').textContent = d.committed;
-  if (d.pct !== undefined) {
-    document.getElementById('raise-bar').style.width = d.pct + '%';
-    document.getElementById('raise-pct-label').textContent = d.pct + '% of target';
-  }
-  if (d.target) document.getElementById('raise-target-label').textContent = d.target + ' target';
-  if (d.investors) document.getElementById('raise-investors-label').textContent = d.investors + ' investors committed';
-  if (d.cap) document.getElementById('raise-cap').textContent = d.cap;
-  if (d.discount) document.getElementById('raise-discount').textContent = d.discount;
-  if (d.target) document.getElementById('raise-size').textContent = d.target;
+// ═══════════════════════════════════════════════════════
+// FUNDRAISING ROUNDS
+// ═══════════════════════════════════════════════════════
+const FR_CALENDAR_URL = 'https://calendar.app.google/rM65SU4kzqhQsvfVA';
+const FR_UOF_COLORS = ['#378ADD', '#5DCAA5', '#AFA9EC', '#F0997B', '#888780', '#EF9F27'];
 
-  const narrativeEl = document.getElementById('fundraising-narrative');
-  if (narrativeEl && d.narrative) {
-    narrativeEl.innerHTML = `<div class="narrative-card"><p>${d.narrative}</p></div>`;
-  }
+function frEsc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function frGetRounds(d) {
+  if (Array.isArray(d.rounds)) return d.rounds;
+  return [{
+    name: 'SAFE round', status: 'closed', instrument: 'SAFE',
+    raised: d.committed || '', target: d.target || '', pct: d.pct ?? '',
+    investors: d.investors ?? '', cap: d.cap || '', discount: d.discount || '',
+    narrative: d.narrative || '', keyInvestors: '', dateNote: '',
+  }];
+}
+
+function frTiles(items, theme) {
+  const html = items
+    .filter(t => t.value !== undefined && t.value !== null && String(t.value).trim() !== '')
+    .map(t => `<div class="fr-tile">
+      <div class="fr-tile-lbl">${frEsc(t.label)}</div>
+      <div class="fr-tile-val">${frEsc(t.value)}</div>
+      ${t.sub ? `<div class="fr-tile-sub">${frEsc(t.sub)}</div>` : ''}
+    </div>`).join('');
+  return html ? `<div class="fr-tiles ${theme}">${html}</div>` : '';
+}
+
+function frParseUseOfFunds(str) {
+  return String(str || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const idx = l.lastIndexOf(':');
+    if (idx < 0) return null;
+    const label = l.slice(0, idx).trim();
+    const pct = parseFloat(l.slice(idx + 1).replace('%', ''));
+    return label && !isNaN(pct) ? { label, pct } : null;
+  }).filter(Boolean);
+}
+
+function frOpenCard(r) {
+  const pct = Math.max(0, Math.min(100, parseFloat(r.pct) || 0));
+  const hasRaised = String(r.raised || '').trim() !== '';
+  const showProgress = r.showProgress !== false && hasRaised;
+  const investorsNum = parseInt(r.investors, 10) || 0;
+  const uof = frParseUseOfFunds(r.useOfFunds);
+
+  const progressHtml = showProgress ? `
+    <div class="fr-progress">
+      <div class="fr-progress-lbl">
+        <span>Soft commitments ${frEsc(r.raised)}${investorsNum ? ' from ' + investorsNum + ' investor' + (investorsNum > 1 ? 's' : '') : ''}</span>
+        <span>${pct ? pct + '% of target' : ''}</span>
+      </div>
+      <div class="fr-progress-bar"><div class="fr-progress-fill" style="width:${pct}%"></div></div>
+    </div>` : '';
+
+  const uofHtml = uof.length ? `
+    <div class="fr-uof-lbl">Use of funds</div>
+    <div class="fr-uof-bar">
+      ${uof.map((u, i) => `<div style="width:${u.pct}%;background:${FR_UOF_COLORS[i % FR_UOF_COLORS.length]}"></div>`).join('')}
+    </div>
+    <div class="fr-uof-legend">
+      ${uof.map((u, i) => `<span><span class="sw" style="background:${FR_UOF_COLORS[i % FR_UOF_COLORS.length]}"></span>${frEsc(u.label)} ${u.pct}%</span>`).join('')}
+    </div>` : '';
+
+  const deckBtn = r.deckUrl
+    ? `<a class="fr-cta-ghost" href="${frEsc(r.deckUrl)}" target="_blank" rel="noopener noreferrer">View the deck →</a>`
+    : '';
+
+  return `
+  <div class="fr-open">
+    <div class="fr-open-head">
+      <div>
+        <span class="fr-live"><span class="fr-live-dot"></span>Now raising</span>
+        <div class="fr-open-name">${frEsc(r.name || 'New Round')}</div>
+        ${r.dateNote ? `<div class="fr-open-sub">${frEsc(r.dateNote)}</div>` : ''}
+      </div>
+      ${r.target ? `<div class="fr-open-target">
+        <div class="fr-open-target-lbl">Target raise</div>
+        <div class="fr-open-target-val">${frEsc(r.target)}</div>
+      </div>` : ''}
+    </div>
+
+    ${frTiles([
+      { label: 'Instrument',     value: r.instrument },
+      { label: 'Post Money Cap', value: r.cap },
+      { label: 'Discount',       value: r.discount },
+      { label: 'Min Ticket',     value: r.minTicket },
+      { label: 'Lead',           value: r.lead },
+      { label: 'Investors',      value: !showProgress && investorsNum ? investorsNum : '' },
+    ], 'dark')}
+
+    ${progressHtml}
+    ${uofHtml}
+    ${r.narrative ? `<div class="fr-open-narr">${frEsc(r.narrative)}</div>` : ''}
+
+    <div class="fr-ctas">
+      <a class="fr-cta-primary" href="${FR_CALENDAR_URL}" target="_blank" rel="noopener noreferrer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        Book a call with Antoine
+      </a>
+      ${deckBtn}
+    </div>
+  </div>`;
+}
+
+function frClosedCard(r) {
+  const pct = parseFloat(r.pct);
+  const investorsNum = parseInt(r.investors, 10) || 0;
+  const chips = String(r.keyInvestors || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const more = investorsNum > chips.length && chips.length ? investorsNum - chips.length : 0;
+
+  let raisedSub = '';
+  if (!isNaN(pct) && pct > 0 && r.target) raisedSub = `${pct}% of ${r.target} target`;
+  else if (r.target) raisedSub = `Target ${r.target}`;
+
+  return `
+  <div class="fr-closed">
+    <div class="fr-closed-head">
+      <div class="fr-closed-title">
+        <span class="fr-badge-closed">Closed</span>
+        <span class="fr-closed-name">${frEsc(r.name || 'Previous Round')}</span>
+      </div>
+      ${r.dateNote ? `<span class="fr-closed-date">${frEsc(r.dateNote)}</span>` : ''}
+    </div>
+
+    ${frTiles([
+      { label: 'Raised',         value: r.raised, sub: raisedSub },
+      { label: 'Investors',      value: investorsNum || '' },
+      { label: 'Instrument',     value: r.instrument },
+      { label: 'Post Money Cap', value: r.cap },
+      { label: 'Discount',       value: r.discount },
+    ], 'light')}
+
+    ${chips.length ? `
+      <div class="fr-chips-lbl">Key investors</div>
+      <div class="fr-chips">
+        ${chips.map(c => `<span class="fr-chip">${frEsc(c)}</span>`).join('')}
+        ${more ? `<span class="fr-chip-more">+${more} more</span>` : ''}
+      </div>` : ''}
+
+    ${r.narrative ? `<div class="fr-closed-narr">${frEsc(r.narrative)}</div>` : ''}
+  </div>`;
+}
+
+function renderFundraising() {
+  const el = document.getElementById('fundraising-content');
+  const d = reportData.fundraising;
+  if (!el || !d) return;
+
+  const rounds = frGetRounds(d);
+  const open   = rounds.filter(r => r.status === 'open');
+  const closed = rounds.filter(r => r.status !== 'open');
+
+  const titleEl = document.getElementById('fundraising-title');
+  if (titleEl) {
+    titleEl.textContent = open.length === 1
+      ? 'Now Raising: ' + (open[0].name || 'New Round')
+      : open.length > 1 ? 'Open Rounds' : 'Funding History';
+  }
+
+  const timelineHtml = rounds.length > 1 ? `
+    <div class="fr-timeline">
+      ${rounds.map((r, i) => {
+        const isOpen = r.status === 'open';
+        const node = `<div class="fr-tl-node ${isOpen ? 'open' : 'closed'}">
+          <div class="fr-tl-icon">${isOpen ? '' : '✓'}</div>
+          <div>
+            <div class="fr-tl-name">${frEsc(r.name || 'Round')}</div>
+            <div class="fr-tl-sub">${isOpen ? 'Open now' : frEsc(r.dateNote || 'Closed')}</div>
+          </div>
+        </div>`;
+        return (i > 0 ? '<div class="fr-tl-line"></div>' : '') + node;
+      }).join('')}
+    </div>` : '';
+
+  el.innerHTML = timelineHtml
+    + open.map(frOpenCard).join('')
+    + closed.map(frClosedCard).join('');
+}
+  
 function renderForward() {
   const el = document.getElementById('forward-content');
   if (!el || !reportData.forward) return;
