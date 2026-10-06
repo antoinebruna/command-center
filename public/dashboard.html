@@ -7497,7 +7497,7 @@ const IR_SECTION_TYPES = {
   financials:  { icon: '💰', name: 'Financials',     desc: 'P&L table + charts' },
   gtm:         { icon: '🎯', name: 'Sales & Marketing',   desc: 'Sales learnings + pipeline' },
   product:     { icon: '🚀', name: 'Product',        desc: 'Released + roadmap' },
-  fundraising: { icon: '💼', name: 'Fundraising',    desc: 'SAFE round update' },
+    fundraising: { icon: '💼', name: 'Fundraising',    desc: 'Open and closed rounds' },
   forward:     { icon: '🔭', name: '2026 Outlook',   desc: 'Objectives + programs' },
   team:        { icon: '👥', name: 'Team',           desc: 'Org chart + new joiners' },
   custom:      { icon: '✏️', name: 'Custom Section', desc: 'Free-text narrative' },
@@ -8214,43 +8214,174 @@ function irEditorProduct() {
         onclick="irReport.product.featureDemos.push({title:'',description:'',url:''});irRenderEditors()">+ Add Feature Demo</button>
     </div>`;
 }  
-function irEditorFundraising() {
+  
+// ── FUNDRAISING ROUNDS (builder) ──
+function irFrNewRound(status) {
+  return {
+    id: 'round_' + Date.now() + Math.floor(Math.random() * 1000),
+    name: status === 'open' ? 'New SAFE round' : 'Previous round',
+    status,
+    dateNote: '',
+    instrument: 'SAFE',
+    target: '', raised: '', pct: '', investors: '',
+    cap: '', discount: '', minTicket: '', lead: '',
+    keyInvestors: '', useOfFunds: '', showProgress: true, deckUrl: '',
+    narrative: '',
+  };
+}
+
+function irFrEnsureRounds() {
+  if (!irReport.fundraising) irReport.fundraising = {};
   const f = irReport.fundraising;
+  if (!Array.isArray(f.rounds)) {
+    const legacy = irFrNewRound('closed');
+    Object.assign(legacy, {
+      name: 'SAFE round',
+      raised: f.committed || '',
+      target: f.target || '',
+      pct: f.pct ?? '',
+      investors: f.investors ?? '',
+      cap: f.cap || '',
+      discount: f.discount || '',
+      narrative: f.narrative || '',
+    });
+    f.rounds = [legacy];
+  }
+  return f.rounds;
+}
+
+function irFrEsc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function irFrSet(i, key, val, rerender) {
+  const r = irFrEnsureRounds()[i];
+  if (!r) return;
+  r[key] = val;
+  irSaveToKV();
+  if (rerender) irRenderEditors();
+}
+
+function irFrAdd(status) {
+  irFrEnsureRounds().push(irFrNewRound(status));
+  irSaveToKV();
+  irRenderEditors();
+}
+
+function irFrRemove(i) {
+  const rounds = irFrEnsureRounds();
+  if (!confirm(`Remove "${rounds[i]?.name || 'this round'}" from the report?`)) return;
+  rounds.splice(i, 1);
+  irSaveToKV();
+  irRenderEditors();
+}
+
+function irFrMove(i, dir) {
+  const rounds = irFrEnsureRounds();
+  const j = i + dir;
+  if (j < 0 || j >= rounds.length) return;
+  [rounds[i], rounds[j]] = [rounds[j], rounds[i]];
+  irSaveToKV();
+  irRenderEditors();
+}
+
+function irEditorFundraising() {
+  const rounds = irFrEnsureRounds();
+
+  const inp = (i, key, label, ph, type) => `
+    <div class="ir-field" style="margin:0">
+      <label>${label}</label>
+      <input type="${type || 'text'}" value="${irFrEsc(rounds[i][key])}" placeholder="${ph || ''}"
+        oninput="irFrSet(${i},'${key}',this.value)">
+    </div>`;
+
+  const area = (i, key, label, ph, h) => `
+    <div class="ir-field" style="margin:0;grid-column:1/-1">
+      <label>${label}</label>
+      <textarea style="min-height:${h || 70}px" placeholder="${ph || ''}"
+        oninput="irFrSet(${i},'${key}',this.value)">${irFrEsc(rounds[i][key])}</textarea>
+    </div>`;
+
+  const cards = rounds.map((r, i) => {
+    const isOpen = r.status === 'open';
+
+    const statusBtn = (val, label) => {
+      const active = r.status === val;
+      const col = val === 'open' ? 'var(--accent6)' : 'var(--green)';
+      const bg  = val === 'open' ? 'rgba(96,165,250,0.15)' : 'rgba(52,211,153,0.12)';
+      return `<button onclick="irFrSet(${i},'status','${val}',true)"
+        style="font-size:11px;padding:6px 12px;border-radius:6px;cursor:pointer;font-family:var(--font-body);
+        border:1px solid ${active ? col : 'var(--border2)'};background:${active ? bg : 'var(--bg3)'};color:${active ? col : 'var(--text3)'}">${label}</button>`;
+    };
+
+    const common = `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+        ${inp(i,'instrument','Instrument','SAFE')}
+        ${inp(i,'cap','Post Money Cap','$10M')}
+        ${inp(i,'discount','Discount','20%')}
+        ${inp(i,'target', isOpen ? 'Target Raise' : 'Round Target', '$2M')}
+        <div style="grid-column:span 2">${inp(i,'dateNote', isOpen ? 'Timing Note' : 'Closing Note', isOpen ? 'Announced Q4 2026 · target close Q1 2027' : 'Closed March 2026')}</div>
+      </div>`;
+
+    const openFields = `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+        ${inp(i,'raised','Soft Commitments','$500k')}
+        ${inp(i,'pct','Soft Commitments % of Target','25','number')}
+        ${inp(i,'investors','Investors Committed','5','number')}
+        ${inp(i,'minTicket','Minimum Ticket','$25k')}
+        ${inp(i,'lead','Lead Investor','In discussion')}
+        ${inp(i,'deckUrl','Deck Link (optional)','https://...')}
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:12px;font-size:12px;color:var(--text2)">
+        <input type="checkbox" ${r.showProgress !== false ? 'checked' : ''} onchange="irFrSet(${i},'showProgress',this.checked)" style="width:14px;height:14px;accent-color:var(--accent)">
+        Show the soft commitments progress bar in the report
+      </label>
+      <div style="display:grid;gap:10px">
+        ${area(i,'useOfFunds','Use of Funds (one per line, format Label: %)','Product: 40&#10;Go to market: 35&#10;Team: 15&#10;Operations: 10',100)}
+        ${area(i,'narrative','Round Narrative (line breaks are kept)','Why we are raising, what this round unlocks...',90)}
+      </div>`;
+
+    const closedFields = `
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
+        ${inp(i,'raised','Amount Raised','$1.75M')}
+        ${inp(i,'pct','% of Target Reached','87.5','number')}
+        ${inp(i,'investors','Number of Investors','13','number')}
+      </div>
+      <div style="display:grid;gap:10px">
+        ${area(i,'keyInvestors','Key Investors (one per line, shown as chips)','Kushal Shah&#10;Oraseya Capital&#10;Henrik Peter Bærentsen',90)}
+        ${area(i,'narrative','Round Narrative (line breaks are kept)','How the round went, who joined and why...',90)}
+      </div>`;
+
+    return `
+      <div style="background:var(--bg3);border:1px solid ${isOpen ? 'rgba(96,165,250,0.35)' : 'var(--border)'};border-radius:10px;padding:14px;margin-bottom:12px">
+        <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <div class="ir-field" style="margin:0;flex:1;min-width:200px">
+            <label>Round Name</label>
+            <input value="${irFrEsc(r.name)}" placeholder="Seed round" oninput="irFrSet(${i},'name',this.value)">
+          </div>
+          <div style="display:flex;gap:4px">${statusBtn('open','● Open')}${statusBtn('closed','✓ Closed')}</div>
+          <div style="display:flex;gap:4px">
+            <button class="todo-action-btn" onclick="irFrMove(${i},-1)" title="Move up">↑</button>
+            <button class="todo-action-btn" onclick="irFrMove(${i},1)" title="Move down">↓</button>
+            <button class="todo-action-btn danger" onclick="irFrRemove(${i})" title="Remove round">✕</button>
+          </div>
+        </div>
+        ${common}
+        ${isOpen ? openFields : closedFields}
+      </div>`;
+  }).join('');
+
   return `
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px">
-      <div class="ir-field">
-        <label>Committed</label>
-        <input value="${f.committed||'$1.75M'}" oninput="irReport.fundraising.committed=this.value;irSaveToKV()">
-      </div>
-      <div class="ir-field">
-        <label>Target</label>
-        <input value="${f.target||'$2M'}" oninput="irReport.fundraising.target=this.value;irSaveToKV()">
-      </div>
-      <div class="ir-field">
-        <label>Post-Money Cap</label>
-        <input value="${f.cap||'$10M'}" oninput="irReport.fundraising.cap=this.value;irSaveToKV()">
-      </div>
-      <div class="ir-field">
-        <label>Discount</label>
-        <input value="${f.discount||'20%'}" oninput="irReport.fundraising.discount=this.value;irSaveToKV()">
-      </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:14px;line-height:1.5">
+      Open rounds appear as the headline card with the booking button. Closed rounds appear below as track record. The order here sets the timeline order in the report.
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
-      <div class="ir-field">
-        <label>% Progress (0-100)</label>
-        <input type="number" min="0" max="100" value="${f.pct||87.5}" oninput="irReport.fundraising.pct=parseFloat(this.value)||0;irSaveToKV()">
-      </div>
-      <div class="ir-field">
-        <label>Total Investors</label>
-        <input type="number" value="${f.investors||13}" oninput="irReport.fundraising.investors=parseInt(this.value)||0;irSaveToKV()">
-      </div>
-    </div>
-    <div class="ir-field">
-      <label>Narrative / Strategy Description</label>
-      <textarea oninput="irReport.fundraising.narrative=this.value;irSaveToKV()">${f.narrative||''}</textarea>
+    ${cards}
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn" style="font-size:12px" onclick="irFrAdd('open')">+ Add open round</button>
+      <button class="btn" style="font-size:12px" onclick="irFrAdd('closed')">+ Add closed round</button>
     </div>`;
 }
- 
+  
 function irEditorForward() {
   const f = irReport.forward;
   return `
