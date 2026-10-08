@@ -176,7 +176,13 @@
     position: relative;
     z-index: 1;
     text-align: right;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    column-gap: 40px;
+    row-gap: 4px;
   }
+
+  .cover-right .cover-confidential { grid-column: 1 / -1; }
 
   .cover-stat {
     margin-bottom: 16px;
@@ -910,16 +916,19 @@
         <div class="cover-stat-label">ARR</div>
       </div>
       <div class="cover-stat">
-        <div class="cover-stat-value" id="cover-mrr">$9.5k</div>
-        <div class="cover-stat-label">MRR</div>
-      </div>
-      <div class="cover-stat">
         <div class="cover-stat-value" id="cover-customers">42</div>
         <div class="cover-stat-label">Customers</div>
       </div>
+      <div class="cover-stat">
+        <div class="cover-stat-value" id="cover-net-mrr">$9.5k</div>
+        <div class="cover-stat-label">Net MRR</div>
+      </div>
+      <div class="cover-stat">
+        <div class="cover-stat-value" id="cover-gross-mrr">—</div>
+        <div class="cover-stat-label">Gross MRR</div>
+      </div>
       <div class="cover-confidential">Strictly Private & Confidential</div>
     </div>
-  </div>
 
   <!-- SECTION NAV -->
   <nav class="section-nav" id="section-nav"></nav>
@@ -1235,7 +1244,13 @@ function renderCover() {
   }
   if (d.cover) {
     document.getElementById('cover-arr').textContent = d.cover.arr || '';
-    document.getElementById('cover-mrr').textContent = d.cover.mrr || '';
+    document.getElementById('cover-net-mrr').textContent = d.cover.netMrr || d.cover.mrr || '—';
+    let gross = d.cover.grossMrr;
+    if (!gross && Array.isArray(d.mrrSeries)) {
+      const last = [...d.mrrSeries].reverse().find(v => parseFloat(v) > 0);
+      if (last) gross = last >= 1000 ? '$' + (last / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : '$' + Math.round(last);
+    }
+    document.getElementById('cover-gross-mrr').textContent = gross || '—';
     document.getElementById('cover-customers').textContent = d.cover.customers || '';
   }
 }
