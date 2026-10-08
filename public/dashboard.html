@@ -3123,6 +3123,36 @@
       </div>
     </div>
  
+        <!-- Title card figures -->
+    <div class="card" style="margin-bottom:16px;padding:16px 20px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <span style="font-family:var(--font-head);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--text2)">Title Card Figures</span>
+        <span style="font-size:11px;color:var(--text3)">Leave a field empty to use the automatic value shown in grey</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">ARR</label>
+          <input id="ir-cover-arr" type="text" oninput="irSetCover('arr',this.value)"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">Net MRR</label>
+          <input id="ir-cover-net-mrr" type="text" oninput="irSetCover('netMrr',this.value)"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">Gross MRR</label>
+          <input id="ir-cover-gross-mrr" type="text" oninput="irSetCover('grossMrr',this.value)"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+        <div>
+          <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:block;margin-bottom:5px">Customers</label>
+          <input id="ir-cover-customers" type="text" oninput="irSetCover('customers',this.value)"
+            style="width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none">
+        </div>
+      </div>
+    </div>
+
     <!-- Section manager + Excel upload row -->
     <div style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start">
  
@@ -7664,6 +7694,7 @@ function irRenderAll() {
   irRenderSectionList();
   irRenderEditors();
   irRenderArchive();
+  irSyncCoverFields();
   // Update subtitle
   const sub = document.getElementById('investor-subtitle');
   if (sub) sub.textContent = `${irArchive.length} saved report${irArchive.length !== 1 ? 's' : ''} · ${irReport.sections.filter(s=>s.enabled).length} sections active`;
@@ -7672,6 +7703,39 @@ function irRenderAll() {
   if (badge) { badge.textContent = irArchive.length; badge.style.display = irArchive.length ? 'inline-block' : 'none'; }
 }
  
+// ── TITLE CARD FIGURES ──
+function irSetCover(key, val) {
+  if (!irReport.cover) irReport.cover = {};
+  irReport.cover[key] = val;
+  irSaveToKV();
+}
+
+function irAutoGrossMrr() {
+  const s = irReport.mrrSeries || [];
+  for (let i = s.length - 1; i >= 0; i--) {
+    const n = parseFloat(s[i]);
+    if (n > 0) return n >= 1000 ? '$' + (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : '$' + Math.round(n);
+  }
+  return '—';
+}
+
+function irSyncCoverFields() {
+  // Compute the automatic values by building the payload with no manual overrides
+  const saved = irReport.cover;
+  irReport.cover = {};
+  let auto = {};
+  try { auto = irBuildReportPayload().cover || {}; } catch (e) {}
+  irReport.cover = saved || {};
+
+  const map = { arr: 'ir-cover-arr', netMrr: 'ir-cover-net-mrr', grossMrr: 'ir-cover-gross-mrr', customers: 'ir-cover-customers' };
+  Object.entries(map).forEach(([key, id]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (document.activeElement !== el) el.value = irReport.cover[key] || '';
+    el.placeholder = auto[key] && auto[key] !== '—' ? 'Auto: ' + auto[key] : 'Auto';
+  });
+}
+
 function irSyncMetaFromFields() {
   const t = document.getElementById('ir-title');
   const p = document.getElementById('ir-period');
@@ -8866,11 +8930,18 @@ function irBuildReportPayload() {
 
   return {
     meta: irReport.meta,
-    cover: {
-      arr:       irReport.kpis.find(k => k.label === 'ARR')?.value || '—',
-      mrr:       coverMrr,
-      customers: irReport.kpis.find(k => k.label === 'Customers Signed')?.value || '—',
-    },
+    cover: (() => {
+      const c = irReport.cover || {};
+      const pick = (v, fallback) => (v && String(v).trim()) ? String(v).trim() : fallback;
+      const netMrr = pick(c.netMrr, coverMrr);
+      return {
+        arr:       pick(c.arr, irReport.kpis.find(k => k.label === 'ARR')?.value || '—'),
+        netMrr,
+        grossMrr:  pick(c.grossMrr, irAutoGrossMrr()),
+        customers: pick(c.customers, irReport.kpis.find(k => k.label === 'Customers Signed')?.value || '—'),
+        mrr:       netMrr,
+      };
+    })(),
     sections: irReport.sections.filter(s => s.enabled).map(s => s.type),
     kpis: irReport.kpis,
     geography: irReport.geography,
